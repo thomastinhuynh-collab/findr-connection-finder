@@ -98,4 +98,40 @@ describe("message digest rules", () => {
       expect(html).not.toContain("a".repeat(81));
     }
   });
+  it("single-exchange email: thread reply link, facts, safety note and standard footer (FR/EN)", () => {
+    const fr = buildEmail("message_digest", { locale: "fr", firstName: "Léa", ...groupMessageDigest([message("1"), message("2")]) }).html;
+    expect(fr).toContain("Nouveau message");
+    expect(fr).toContain("Marc t&#39;a écrit".replace("&#39;", "'"));
+    expect(fr).toContain("Salut Léa,");
+    expect(fr).toContain("<strong>Marc</strong> t'a envoyé 2 messages à propos de « Livre ».");
+    expect(fr).toContain("Marc (findr)");
+    expect(fr).toContain(`href="${SITE_URL}/messagerie/search?with=findr"`);
+    expect(fr).toContain("Répondre sur findr");
+    expect(fr).toContain("Voir toute ma messagerie");
+    expect(fr).toContain("ne paie jamais en dehors de la plateforme.");
+    expect(fr).toContain("findr — L'objet que tu cherches existe quelque part.");
+    expect(fr).toContain("Gérer mes emails de messages");
+    expect(fr).not.toContain("rue du Perche");
+    const en = buildEmail("message_digest", { locale: "en", firstName: "Lea", ...groupMessageDigest([message("1")]) });
+    expect(en.subject).toBe("You have 1 new message on findr");
+    expect(en.html).toContain("Marc wrote to you");
+    expect(en.html).toContain("sent you 1 message about");
+    expect(en.html).toContain("Manage my message emails");
+  });
+  it("multi-exchange email: cards, at most five, 'and N more', inbox button (FR/EN)", () => {
+    const digest = groupMessageDigest(Array.from({ length: 7 }, (_, i) => message(`${i}`, "buyr", `findr-${i}`)));
+    const fr = buildEmail("message_digest", { locale: "fr", ...digest });
+    expect(fr.subject).toBe("Tu as 7 nouveaux messages sur findr");
+    expect(fr.html).toContain("Nouveaux messages");
+    expect(fr.html).toContain("Tu as 7 nouveaux messages");
+    expect(fr.html).toContain("Voici les conversations qui t'attendent :");
+    expect(fr.html.match(/<strong>Marc<\/strong> · findr/g)).toHaveLength(5);
+    expect(fr.html).toContain("et 2 autres");
+    expect(fr.html).toContain("Ouvrir ma messagerie");
+    expect(fr.html).not.toContain("a".repeat(81));
+    const en = buildEmail("message_digest", { locale: "en", ...digest }).html;
+    expect(en).toContain("You have 7 new messages");
+    expect(en).toContain("and 2 more");
+    expect(en).toContain("Open my messages");
+  });
 });

@@ -38,8 +38,8 @@ const esc = (v: unknown) =>
 
 interface Block {
   lang?: "fr" | "en";
-  /** Custom, escaped footer for message digests only. */
-  messageFooter?: { label: string; url: string; address: string };
+  /** Discreet link shown above the standard footer (escaped). */
+  footerLink?: { label: string; url: string };
   /** surtitre doré — omis pour les emails minimalistes */
   eyebrow?: string;
   /** titre serif — omis pour les emails minimalistes */
@@ -145,14 +145,13 @@ export function renderEmail(block: Block): string {
       ${block.footnote ? `<p style="margin:18px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.5;color:#6B7280;">${esc(block.footnote)}</p>` : ""}
     </td></tr>
     <tr><td bgcolor="${CREAM}" style="padding:20px 24px;text-align:center;">
-      ${block.messageFooter ? `<p style="margin:0 0 8px;font-family:Arial,Helvetica,sans-serif;font-size:12px;"><a href="${esc(block.messageFooter.url)}" style="color:${NAVY};">${esc(block.messageFooter.label)}</a></p><p style="font-family:Arial,Helvetica,sans-serif;font-size:12px;color:${NAVY};">${esc(block.messageFooter.address)}</p>` : `
-      <p style="margin:0 0 6px 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#6B7280;">Findr — L'objet que tu cherches existe quelque part.</p>
+      ${block.footerLink ? `<p style="margin:0 0 10px 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;"><a href="${esc(block.footerLink.url)}" style="color:#6B7280;text-decoration:underline;">${esc(block.footerLink.label)}</a></p>` : ""}
+      <p style="margin:0 0 6px 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#6B7280;">${block.lang === "en" ? "findr — The item you're looking for exists somewhere." : "findr — L'objet que tu cherches existe quelque part."}</p>
       <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#9CA3AF;">
         <a href="mailto:${CONTACT_EMAIL}" style="color:#9CA3AF;text-decoration:underline;">${CONTACT_EMAIL}</a>
         &nbsp;·&nbsp;
-        <a href="${SITE_URL}/mon-espace" style="color:#9CA3AF;text-decoration:underline;">Mon espace</a>
+        <a href="${SITE_URL}/mon-espace" style="color:#9CA3AF;text-decoration:underline;">${block.lang === "en" ? "My account" : "Mon espace"}</a>
       </p>
-      `}
     </td></tr>
   </table>
 </td></tr></table>
@@ -232,25 +231,68 @@ export function buildEmail(
         : `Tu as ${count} nouveau${count === 1 ? "" : "x"} message${count === 1 ? "" : "s"} sur findr`;
       const exchanges = (Array.isArray(data.exchanges) ? data.exchanges : []) as DigestExchange[];
       const otherCount = Math.max(0, Number(data.otherCount) || 0) + Math.max(0, exchanges.length - 5);
+      const hi = en ? (first ? `Hi ${first},` : "Hi,") : hello;
+      const preview = (e: DigestExchange) => Array.from(String(e.preview ?? "")).slice(0, 80).join("");
+      const nameOf = (e: DigestExchange) => String(e.name || (en ? "User" : "Utilisateur")).trim();
+      const role = (e: DigestExchange) => (e.role === "buyr" ? "buyr" : "findr");
+      const msgCount = (n: number) => `${n} message${n === 1 ? "" : "s"}`;
+      const safety = en
+        ? "For your safety, always reply through findr: do not reply to this email, and never pay outside the platform."
+        : "Pour ta sécurité, réponds toujours depuis findr : ne réponds pas à cet email, et ne paie jamais en dehors de la plateforme.";
+      const footerLink = {
+        label: en ? "Manage my message emails" : "Gérer mes emails de messages",
+        url: `${SITE_URL}/mon-espace?section=compte#notifications`,
+      };
+      const inboxUrl = `${SITE_URL}/messagerie`;
+      if (exchanges.length === 1 && !otherCount) {
+        const e = exchanges[0];
+        const name = nameOf(e);
+        const n = Math.max(1, Number(e.count) || 0);
+        const threadUrl = `${inboxUrl}/${encodeURIComponent(String(e.searchId))}?with=${encodeURIComponent(String(e.partnerId))}`;
+        return {
+          subject,
+          html: renderEmail({
+            lang: en ? "en" : "fr",
+            eyebrow: en ? "New message" : "Nouveau message",
+            title: en ? `${name} wrote to you` : `${name} t'a écrit`,
+            paragraphs: [
+              hi,
+              en
+                ? `<strong>${esc(name)}</strong> sent you ${msgCount(n)} about “${esc(e.title)}”.`
+                : `<strong>${esc(name)}</strong> t'a envoyé ${msgCount(n)} à propos de « ${esc(e.title)} ».`,
+            ],
+            facts: [
+              { label: en ? "From" : "De", value: `${name} (${role(e)})` },
+              { label: en ? "Item" : "Objet", value: String(e.title ?? "") },
+              { label: en ? "Last message" : "Dernier message", value: en ? `“${preview(e)}”` : `« ${preview(e)} »` },
+            ],
+            cta: { label: en ? "Reply on findr" : "Répondre sur findr", url: threadUrl },
+            secondary: { label: en ? "See all my messages" : "Voir toute ma messagerie", url: inboxUrl },
+            footnote: safety,
+            footerLink,
+          }),
+        };
+      }
+      const card = (e: DigestExchange) => {
+        const n = Math.max(0, Number(e.count) || 0);
+        const quoted = en ? `“${esc(preview(e))}”` : `« ${esc(preview(e))} »`;
+        return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${CREAM};border-radius:10px;margin:0 0 10px 0;"><tr><td style="padding:14px 18px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:${NAVY};"><div><strong>${esc(nameOf(e))}</strong> · ${role(e)}</div><div style="color:#6B7280;">${esc(e.title)}</div><div style="margin:4px 0;">${quoted}</div><div style="font-size:12px;color:#6B7280;">${msgCount(n)}</div></td></tr></table>`;
+      };
       return {
         subject,
         html: renderEmail({
           lang: en ? "en" : "fr",
-          title: subject,
+          eyebrow: en ? "New messages" : "Nouveaux messages",
+          title: en ? `You have ${count} new messages` : `Tu as ${count} nouveaux messages`,
           paragraphs: [
-            en ? `Hello${first ? ` ${first}` : ""},` : `Bonjour${first ? ` ${first}` : ""},`,
-            ...exchanges.slice(0, 5).map((e) => `${esc(e.name || (en ? "User" : "Utilisateur"))} — ${e.role === "buyr" ? "buyr" : "findr"} — ${esc(e.title)}<br />${esc(Array.from(String(e.preview ?? "")).slice(0, 80).join(""))}<br />${Math.max(0, Number(e.count) || 0)} message${Number(e.count) === 1 ? "" : "s"}`),
+            hi,
+            en ? "Here are the conversations waiting for you:" : "Voici les conversations qui t'attendent :",
+            exchanges.slice(0, 5).map(card).join(""),
             ...(otherCount ? [en ? `and ${otherCount} more` : `et ${otherCount} autres`] : []),
-            en
-              ? "For your safety, always reply through findr: do not reply to this email, and never pay outside the platform."
-              : "Pour ta sécurité, réponds toujours depuis findr : ne réponds pas à cet email, et ne paie jamais en dehors de la plateforme.",
           ],
-          cta: { label: en ? "Reply on findr" : "Répondre sur findr", url: `${SITE_URL}/messagerie` },
-          messageFooter: {
-            label: en ? "Manage my message emails" : "Gérer mes emails de messages",
-            url: `${SITE_URL}/mon-espace?section=compte#notifications`,
-            address: "FINDR APP SAS — 4 rue du Perche, 75003 Paris, France",
-          },
+          cta: { label: en ? "Open my messages" : "Ouvrir ma messagerie", url: inboxUrl },
+          footnote: safety,
+          footerLink,
         }),
       };
     }
