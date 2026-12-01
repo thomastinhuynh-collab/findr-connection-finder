@@ -288,7 +288,9 @@ export function buildEmail(
             hi,
             en ? "Here are the conversations waiting for you:" : "Voici les conversations qui t'attendent :",
             exchanges.slice(0, 5).map(card).join(""),
-            ...(otherCount ? [en ? `and ${otherCount} more` : `et ${otherCount} autres`] : []),
+            ...(otherCount ? [en
+              ? `and ${otherCount} more conversation${otherCount === 1 ? "" : "s"}`
+              : otherCount === 1 ? "et 1 autre conversation" : `et ${otherCount} autres conversations`] : []),
           ],
           cta: { label: en ? "Open my messages" : "Ouvrir ma messagerie", url: inboxUrl },
           footnote: safety,

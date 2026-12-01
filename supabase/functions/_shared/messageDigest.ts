@@ -76,5 +76,24 @@ export async function deliverMessageDigest(recipient: string, deps: DigestDepend
   return { sent: true, count: digest.count };
 }
 
-/** No live sends until explicitly enabled after the owner's approval. */
-export const MESSAGE_DIGEST_SEND_ENABLED = false;
+/** Rollout mode read from app_settings.message_digest_mode on every run; anything unknown is "off". */
+export type DigestMode = "off" | "test" | "all";
+export function parseDigestMode(value: unknown): DigestMode {
+  return value === "test" || value === "all" ? value : "off";
+}
+
+/** In "test" mode only listed addresses are processed; others are skipped and never marked. */
+export function isDigestRecipientAllowed(mode: DigestMode, email: string | null | undefined, testEmails: ReadonlySet<string>): boolean {
+  if (mode === "all") return true;
+  if (mode === "test") return !!email && testEmails.has(email.trim().toLowerCase());
+  return false;
+}
+
+/** Applies the rollout mode, then delivers (or dry-runs) one recipient's digest. */
+export async function processDigestRecipient(
+  mode: DigestMode, email: string | null | undefined, testEmails: ReadonlySet<string>,
+  recipient: string, deps: DigestDependencies, dryRun = true,
+) {
+  if (!isDigestRecipientAllowed(mode, email, testEmails)) return { sent: false, count: 0, skipped: true };
+  return { ...await deliverMessageDigest(recipient, deps, dryRun), skipped: false };
+}

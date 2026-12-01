@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { webcrypto } from "node:crypto";
-import { deliverMessageDigest, groupMessageDigest, messageDigestKey, MESSAGE_DIGEST_SEND_ENABLED, type DigestMessage } from "../../supabase/functions/_shared/messageDigest";
+import { deliverMessageDigest, groupMessageDigest, messageDigestKey, parseDigestMode, processDigestRecipient, type DigestMessage } from "../../supabase/functions/_shared/messageDigest";
 import { buildEmail, SITE_URL } from "../../supabase/functions/_shared/emails";
 import { sendEmailTo } from "../../supabase/functions/_shared/brevo";
 
@@ -87,7 +87,8 @@ describe("message digest rules", () => {
     const send = vi.fn(); const mark = vi.fn();
     await deliverMessageDigest("buyr", { snapshot: async () => [message("1")], send, mark });
     expect(send).not.toHaveBeenCalled(); expect(mark).not.toHaveBeenCalled();
-    expect(MESSAGE_DIGEST_SEND_ENABLED).toBe(false);
+    expect(parseDigestMode(undefined)).toBe("off");
+    expect(parseDigestMode("bogus")).toBe("off");
   });
   it("email reply and preference links are internal in both languages", () => {
     for (const locale of ["fr", "en"]) {
@@ -126,12 +127,66 @@ describe("message digest rules", () => {
     expect(fr.html).toContain("Tu as 7 nouveaux messages");
     expect(fr.html).toContain("Voici les conversations qui t'attendent :");
     expect(fr.html.match(/<strong>Marc<\/strong> · findr/g)).toHaveLength(5);
-    expect(fr.html).toContain("et 2 autres");
+    expect(fr.html).toContain("et 2 autres conversations");
     expect(fr.html).toContain("Ouvrir ma messagerie");
     expect(fr.html).not.toContain("a".repeat(81));
     const en = buildEmail("message_digest", { locale: "en", ...digest }).html;
     expect(en).toContain("You have 7 new messages");
-    expect(en).toContain("and 2 more");
+    expect(en).toContain("and 2 more conversations");
     expect(en).toContain("Open my messages");
+  });
+  it("agrees 'other conversations' in the singular for one (FR/EN)", () => {
+    const digest = groupMessageDigest(Array.from({ length: 6 }, (_, i) => message(`${i}`, "buyr", `findr-${i}`)));
+    expect(buildEmail("message_digest", { locale: "fr", ...digest }).html).toContain("et 1 autre conversation<");
+    expect(buildEmail("message_digest", { locale: "en", ...digest }).html).toContain("and 1 more conversation<");
+  });
+  describe("rollout modes (fake addresses, simulated provider)", () => {
+    const list = new Set(["tester@example.invalid"]);
+    const deps = () => {
+      const pending = new Map<string, DigestMessage[]>();
+      const send = vi.fn(async (_r: string, _d: ReturnType<typeof groupMessageDigest>) => true);
+      const mark = vi.fn(async (ids: string[]) => { for (const [r, msgs] of pending) pending.set(r, msgs.filter((m) => !ids.includes(m.id))); });
+      const snapshot = async (r: string) => pending.get(r) ?? [];
+      return { pending, send, mark, d: { snapshot, send, mark } };
+    };
+    it("off: nothing sent, nothing marked, even live", async () => {
+      const { pending, send, mark, d } = deps(); pending.set("a", [message("1", "a")]);
+      const r = await processDigestRecipient("off", "tester@example.invalid", list, "a", d, false);
+      expect(r.skipped).toBe(true); expect(send).not.toHaveBeenCalled(); expect(mark).not.toHaveBeenCalled();
+    });
+    it("test: only listed addresses get an email; others stay pending", async () => {
+      const { pending, send, d } = deps();
+      pending.set("a", [message("1", "a")]); pending.set("b", [message("2", "b")]);
+      await processDigestRecipient("test", "Tester@Example.invalid", list, "a", d, false);
+      const other = await processDigestRecipient("test", "someone@example.invalid", list, "b", d, false);
+      expect(send.mock.calls.map((c) => c[0])).toEqual(["a"]);
+      expect(other.skipped).toBe(true);
+      expect(pending.get("a")).toEqual([]); expect(pending.get("b")).toHaveLength(1);
+    });
+    it("test dry run counts only listed addresses", async () => {
+      const { pending, send, d } = deps();
+      pending.set("a", [message("1", "a")]); pending.set("b", [message("2", "b"), message("3", "b")]);
+      const a = await processDigestRecipient("test", "tester@example.invalid", list, "a", d);
+      const b = await processDigestRecipient("test", "x@example.invalid", list, "b", d);
+      expect(a.count + b.count).toBe(1); expect(send).not.toHaveBeenCalled();
+    });
+    it("all: every eligible recipient", async () => {
+      const { pending, send, d } = deps();
+      pending.set("a", [message("1", "a")]); pending.set("b", [message("2", "b")]);
+      for (const r of ["a", "b"]) await processDigestRecipient("all", `${r}@example.invalid`, list, r, d, false);
+      expect(send).toHaveBeenCalledTimes(2);
+    });
+    it("no email when messages were read in between", async () => {
+      const snapshot = vi.fn().mockResolvedValueOnce([message("1")]).mockResolvedValueOnce([]);
+      const send = vi.fn(); const mark = vi.fn();
+      await processDigestRecipient("all", "a@example.invalid", list, "buyr", { snapshot, send, mark }, false);
+      expect(send).not.toHaveBeenCalled(); expect(mark).not.toHaveBeenCalled();
+    });
+    it("a second run never sends the same messages again", async () => {
+      const { pending, send, d } = deps(); pending.set("a", [message("1", "a")]);
+      await processDigestRecipient("all", "a@example.invalid", list, "a", d, false);
+      await processDigestRecipient("all", "a@example.invalid", list, "a", d, false);
+      expect(send).toHaveBeenCalledTimes(1);
+    });
   });
 });

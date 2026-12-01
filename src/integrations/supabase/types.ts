@@ -20,16 +20,19 @@ export type Database = {
           gamification_enabled: boolean
           id: boolean
           label_flow_enabled: boolean
+          message_digest_mode: string
           subcategories_browse_enabled: boolean
           subcategories_post_enabled: boolean
           updated_at: string
           waitlist_invite_enabled: boolean
         }
+        ComputedFields: never
         Insert: {
           beta_open?: boolean
           gamification_enabled?: boolean
           id?: boolean
           label_flow_enabled?: boolean
+          message_digest_mode?: string
           subcategories_browse_enabled?: boolean
           subcategories_post_enabled?: boolean
           updated_at?: string
@@ -40,6 +43,7 @@ export type Database = {
           gamification_enabled?: boolean
           id?: boolean
           label_flow_enabled?: boolean
+          message_digest_mode?: string
           subcategories_browse_enabled?: boolean
           subcategories_post_enabled?: boolean
           updated_at?: string
@@ -57,6 +61,7 @@ export type Database = {
           search_id: string | null
           to_user_id: string
         }
+        ComputedFields: never
         Insert: {
           comment?: string | null
           created_at?: string
@@ -92,6 +97,7 @@ export type Database = {
           search_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           hidden_at?: string
           partner_id: string
@@ -113,6 +119,7 @@ export type Database = {
           search_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -148,6 +155,7 @@ export type Database = {
           status: string
           stripe_dispute_id: string | null
         }
+        ComputedFields: never
         Insert: {
           admin_notes?: string | null
           amount?: number
@@ -189,6 +197,7 @@ export type Database = {
           keyword: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -203,10 +212,26 @@ export type Database = {
         }
         Relationships: []
       }
+      message_digest_test_recipients: {
+        Row: {
+          created_at: string
+          email: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+        }
+        Relationships: []
+      }
       message_reports: {
         Row: {
           comment: string | null
-          context_snapshot: Json
+          context_snapshot: NonNullable<Json>
           created_at: string
           handled_at: string | null
           handled_by: string | null
@@ -216,9 +241,10 @@ export type Database = {
           reporter_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           comment?: string | null
-          context_snapshot?: Json
+          context_snapshot?: NonNullable<Json>
           created_at?: string
           handled_at?: string | null
           handled_by?: string | null
@@ -230,7 +256,7 @@ export type Database = {
         }
         Update: {
           comment?: string | null
-          context_snapshot?: Json
+          context_snapshot?: NonNullable<Json>
           created_at?: string
           handled_at?: string | null
           handled_by?: string | null
@@ -264,6 +290,7 @@ export type Database = {
           search_id: string
           sender_id: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -311,6 +338,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -362,6 +390,7 @@ export type Database = {
           user_id: string
           xp_points: number | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           banner_url?: string | null
@@ -431,6 +460,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -478,6 +508,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -585,6 +616,7 @@ export type Database = {
           tracking_status: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           approved_duration_days?: number | null
@@ -638,12 +670,12 @@ export type Database = {
           stripe_payment_intent_id?: string | null
           stripe_transfer_id?: string | null
           total_buyr_amount?: number | null
-          tracking_carrier_key?: string | null
+          tracking_carrier_key?: never
           tracking_checked_at?: string | null
           tracking_first_event_at?: string | null
           tracking_last_attempt_at?: string | null
           tracking_number?: string | null
-          tracking_number_key?: string | null
+          tracking_number_key?: never
           tracking_recognized?: boolean
           tracking_review_notified_at?: string | null
           tracking_status?: string | null
@@ -702,12 +734,12 @@ export type Database = {
           stripe_payment_intent_id?: string | null
           stripe_transfer_id?: string | null
           total_buyr_amount?: number | null
-          tracking_carrier_key?: string | null
+          tracking_carrier_key?: never
           tracking_checked_at?: string | null
           tracking_first_event_at?: string | null
           tracking_last_attempt_at?: string | null
           tracking_number?: string | null
-          tracking_number_key?: string | null
+          tracking_number_key?: never
           tracking_recognized?: boolean
           tracking_review_notified_at?: string | null
           tracking_status?: string | null
@@ -741,6 +773,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -791,6 +824,7 @@ export type Database = {
           urgency: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           budget_max?: number | null
           budget_min?: number | null
@@ -840,6 +874,7 @@ export type Database = {
           price_eur: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           carrier: string
           id?: string
@@ -869,6 +904,7 @@ export type Database = {
           reservation_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string
@@ -907,6 +943,7 @@ export type Database = {
           id: string
           reservation_id: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -938,6 +975,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -966,6 +1004,7 @@ export type Database = {
           role: string | null
           source: string
         }
+        ComputedFields: never
         Insert: {
           confirm_sent_at?: string | null
           confirm_token?: string | null
@@ -1000,6 +1039,7 @@ export type Database = {
           id: string
           ip_hash: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1017,6 +1057,7 @@ export type Database = {
           invited_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           invited_at?: string
           user_id: string
@@ -1034,6 +1075,7 @@ export type Database = {
           sent_at: string
           waitlist_id: string | null
         }
+        ComputedFields: never
         Insert: {
           email: string
           id?: string
@@ -1054,6 +1096,7 @@ export type Database = {
           name: string
           secret: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           name: string
@@ -1071,6 +1114,7 @@ export type Database = {
           sent_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           sent_at?: string
           user_id: string
@@ -1109,14 +1153,14 @@ export type Database = {
         Returns: string
       }
       exchange_filter_counts: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           filter: string
           total: number
         }[]
       }
       get_my_profile: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           avatar_url: string | null
           banner_url: string | null
@@ -1152,7 +1196,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      get_waitlist_count: { Args: never; Returns: number }
+      get_waitlist_count: { Args: Record<PropertyKey, never>; Returns: number }
       handle_message_report: {
         Args: { _action: string; _report_id: string }
         Returns: undefined
@@ -1206,16 +1250,25 @@ export type Database = {
         Args: { _at?: string; _recipient: string }
         Returns: Json
       }
-      message_email_rollout_at: { Args: never; Returns: string }
-      purge_reservation_ship_from: { Args: never; Returns: number }
+      message_email_rollout_at: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      purge_reservation_ship_from: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       report_message: {
         Args: { _comment?: string; _message_id: string; _reason: string }
         Returns: string
       }
-      show_limit: { Args: never; Returns: number }
+      show_limit: { Args: Record<PropertyKey, never>; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
       tracking_carrier_key: { Args: { value: string }; Returns: string }
-      unread_exchanges_count: { Args: never; Returns: number }
+      unread_exchanges_count: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       update_message_email_preference: {
         Args: { _enabled: boolean }
         Returns: boolean
