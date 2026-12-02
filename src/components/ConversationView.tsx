@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Send, Loader2, CheckCheck, Check, Info, Paperclip, X, Plus, ChevronLeft, ChevronRight } from "lucide-react";
 import { unreadIdsFromPartner } from "@/lib/messageRead";
 import { conversationScrollTop } from "@/lib/conversationScroll";
+import { conversationViewport } from "@/lib/conversationViewport";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
@@ -105,16 +106,33 @@ const ConversationView = ({ searchId, withUserId, embedded = false, onDeleted }:
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const chatRef = useRef<HTMLDivElement>(null);
   const [shortPane, setShortPane] = useState(false);
-  const [viewport, setViewport] = useState({ height: window.visualViewport?.height ?? window.innerHeight, top: window.visualViewport?.offsetTop ?? 0 });
+  const [viewport, setViewport] = useState(() => conversationViewport(window.innerHeight, window.visualViewport?.height ?? window.innerHeight, window.visualViewport?.offsetTop ?? 0));
   useLayoutEffect(() => {
-    const update = () => setViewport({ height: window.visualViewport?.height ?? window.innerHeight, top: window.visualViewport?.offsetTop ?? 0 });
+    const keyboard = (navigator as Navigator & { virtualKeyboard?: EventTarget & { boundingRect: DOMRect } }).virtualKeyboard;
+    const update = () => setViewport(conversationViewport(window.innerHeight, window.visualViewport?.height ?? window.innerHeight, window.visualViewport?.offsetTop ?? 0, keyboard?.boundingRect.top));
+    // Some mobile browsers report their final keyboard geometry after focus,
+    // without another resize event. Re-measure throughout that transition.
+    let timers: ReturnType<typeof setTimeout>[] = [];
+    const afterFocus = () => {
+      timers.forEach(clearTimeout);
+      update();
+      timers = [50, 150, 300, 500, 800].map((delay) => setTimeout(update, delay));
+    };
+    update();
     window.visualViewport?.addEventListener("resize", update);
     window.visualViewport?.addEventListener("scroll", update);
     window.addEventListener("resize", update);
+    document.addEventListener("focusin", afterFocus);
+    document.addEventListener("focusout", afterFocus);
+    keyboard?.addEventListener("geometrychange", update);
     return () => {
+      timers.forEach(clearTimeout);
       window.visualViewport?.removeEventListener("resize", update);
       window.visualViewport?.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
+      document.removeEventListener("focusin", afterFocus);
+      document.removeEventListener("focusout", afterFocus);
+      keyboard?.removeEventListener("geometrychange", update);
     };
   }, []);
   useLayoutEffect(() => {
@@ -548,12 +566,12 @@ const ConversationView = ({ searchId, withUserId, embedded = false, onDeleted }:
   }
 
   return (
-    <div className={`conversation-view ${embedded ? "conversation-embedded" : "conversation-fullscreen"} min-h-0 min-w-0 flex flex-col bg-background`}
+    <div className={`conversation-view ${embedded ? "conversation-embedded" : "conversation-fullscreen"} ${!embedded && viewport.keyboardOpen ? "conversation-keyboard-open" : ""} min-h-0 min-w-0 flex flex-col bg-background`}
       style={embedded ? undefined : { height: viewport.height, top: viewport.top }}>
         
 
-      <main className={embedded ? "min-h-0 min-w-0 flex-1 p-2" : "min-h-0 min-w-0 flex-1 pt-[88px]"}>
-        <div className={embedded ? "h-full min-h-0 min-w-0 flex flex-col" : "mx-auto px-2 h-full min-h-0 min-w-0 flex flex-col max-w-3xl"}>
+      <main className={`min-h-0 min-w-0 flex flex-col flex-1 ${embedded ? "p-2" : viewport.keyboardOpen ? "pt-0" : "pt-[88px]"}`}>
+        <div className={embedded ? "flex-1 min-h-0 min-w-0 flex flex-col" : "mx-auto w-full px-2 flex-1 min-h-0 min-w-0 flex flex-col max-w-3xl"}>
           {!embedded && (
             <div className="shrink-0">
               <Link to="/messagerie"
@@ -1034,7 +1052,7 @@ const ConversationView = ({ searchId, withUserId, embedded = false, onDeleted }:
                     }}
                     onKeyDown={handleKeyPress}
                     placeholder={findrWithProposal ? t("exchangeCard.placeholder", { name: firstName }) : `Écris un message à ${firstName}...`}
-                    className="resize-none min-h-[48px] pr-10 rounded-lg border bg-white"
+                    className="resize-none min-h-[48px] pr-10 rounded-lg border bg-white text-base sm:text-sm"
                     style={{ borderColor: "#D9D2C2" }}
                     rows={1}
                   />

@@ -61,4 +61,23 @@ describe("conversation sending rules remain unchanged", () => {
     await waitFor(() => expect(insert).toHaveBeenCalledWith({ search_id: "search", sender_id: "buyr", receiver_id: "findr", content: "Appelle-moi au 06 12 34 56 78", images: [] }));
     await waitFor(() => expect(input).toHaveValue(""));
   });
+  it("remeasures delayed keyboard geometry after focus even without resize", async () => {
+    const visual = Object.assign(new EventTarget(), { height: window.innerHeight, offsetTop: 0 });
+    vi.stubGlobal("visualViewport", visual);
+    try {
+      render(<MemoryRouter><ConversationView searchId="search" withUserId="findr" /></MemoryRouter>);
+      const input = await screen.findByRole("textbox");
+      fireEvent.focusIn(input);
+      visual.height = 350;
+      await waitFor(() => expect((document.querySelector(".conversation-fullscreen") as HTMLElement)?.style.height).toBe("350px"));
+      fireEvent.change(input, { target: { value: "Mon message reste présent" } });
+      visual.height = window.innerHeight;
+      fireEvent.focusOut(input);
+      await waitFor(() => expect((document.querySelector(".conversation-fullscreen") as HTMLElement)?.style.height).toBe(`${window.innerHeight}px`));
+      expect(input).toHaveValue("Mon message reste présent");
+      expect(insert).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });

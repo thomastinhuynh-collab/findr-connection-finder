@@ -1,5 +1,7 @@
 # Saisie visible dans la conversation
 
+- [x] Corriger l’adaptation au clavier mobile et vérifier ouverture, saisie et fermeture sans écriture réelle (320, 390 et 430 px ; clavier simulé).
+
 - [x] Recomposer les volets et le plein écran, limiter les cartes et préserver le défilement des messages.
 - [x] Vérifier les six formats avec historique, vente, suivi, photos et avertissement sans écriture réelle.
 - [x] Tests et compilation ; compte rendu des résultats et limites.
