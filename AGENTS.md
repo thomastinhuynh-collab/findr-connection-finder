@@ -1,7 +1,7 @@
 # Architecture rules
 
 - ConversationView owns a bounded flex-column viewport (VisualViewport on full screen); only messages and the capped sale context scroll, so composer growth never clips sending controls. ParcelTrackingCard collapsibility is an optional conversation-only prop, leaving transaction rendering unchanged.
-- Conversation keyboard bounds use `conversationViewport` with VisualViewport and optional VirtualKeyboard geometry; delayed focus measurements cover mobile keyboard transitions without reloading messages.
+- Conversation keyboard bounds use `conversationViewport` with VisualViewport and optional VirtualKeyboard geometry; fullscreen conversations temporarily request Android layout resizing and measure throughout input focus, restoring browser settings on unmount without reloading messages.
 
 Subdirectories have their own `AGENTS.md` (e.g. `supabase/functions/`); read it before changing files there.
 

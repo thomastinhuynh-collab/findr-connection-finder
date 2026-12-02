@@ -80,4 +80,32 @@ describe("conversation sending rules remain unchanged", () => {
       vi.unstubAllGlobals();
     }
   });
+  it("requests Android layout resizing only while the fullscreen conversation is mounted", async () => {
+    const meta = document.createElement("meta");
+    meta.name = "viewport";
+    meta.content = "width=device-width, initial-scale=1.0";
+    document.head.append(meta);
+    const { unmount } = render(<MemoryRouter><ConversationView searchId="search" withUserId="findr" /></MemoryRouter>);
+    await screen.findByRole("textbox");
+    expect(meta.content).toContain("interactive-widget=resizes-content");
+    unmount();
+    expect(meta.content).toBe("width=device-width, initial-scale=1.0");
+    meta.remove();
+  });
+  it("keeps measuring while typing after a slow keyboard opening", async () => {
+    const visual = Object.assign(new EventTarget(), { height: window.innerHeight, offsetTop: 0 });
+    vi.stubGlobal("visualViewport", visual);
+    const { unmount } = render(<MemoryRouter><ConversationView searchId="search" withUserId="findr" /></MemoryRouter>);
+    try {
+      const input = await screen.findByRole("textbox");
+      fireEvent.focusIn(input);
+      await new Promise((resolve) => setTimeout(resolve, 950));
+      visual.height = 280;
+      await waitFor(() => expect((document.querySelector(".conversation-fullscreen") as HTMLElement)?.style.height).toBe("280px"));
+      expect(insert).not.toHaveBeenCalled();
+    } finally {
+      unmount();
+      vi.unstubAllGlobals();
+    }
+  });
 });

@@ -108,15 +108,34 @@ const ConversationView = ({ searchId, withUserId, embedded = false, onDeleted }:
   const [shortPane, setShortPane] = useState(false);
   const [viewport, setViewport] = useState(() => conversationViewport(window.innerHeight, window.visualViewport?.height ?? window.innerHeight, window.visualViewport?.offsetTop ?? 0));
   useLayoutEffect(() => {
-    const keyboard = (navigator as Navigator & { virtualKeyboard?: EventTarget & { boundingRect: DOMRect } }).virtualKeyboard;
-    const update = () => setViewport(conversationViewport(window.innerHeight, window.visualViewport?.height ?? window.innerHeight, window.visualViewport?.offsetTop ?? 0, keyboard?.boundingRect.top));
+    const keyboard = (navigator as Navigator & { virtualKeyboard?: EventTarget & { boundingRect: DOMRect; overlaysContent: boolean } }).virtualKeyboard;
+    // Android Chrome otherwise shrinks only the visual viewport, leaving fixed
+    // content under the keyboard. Request layout resizing for this screen only.
+    const viewportMeta = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
+    const previousContent = viewportMeta?.getAttribute("content") ?? null;
+    const previousOverlay = keyboard?.overlaysContent;
+    if (!embedded) {
+      if (viewportMeta) {
+        const settings = (previousContent ?? "width=device-width, initial-scale=1.0").split(",").filter((setting) => !setting.trim().startsWith("interactive-widget"));
+        viewportMeta.setAttribute("content", `${settings.join(",")}, interactive-widget=resizes-content`);
+      }
+      if (keyboard) keyboard.overlaysContent = false;
+    }
+    const update = () => {
+      const next = conversationViewport(window.innerHeight, window.visualViewport?.height ?? window.innerHeight, window.visualViewport?.offsetTop ?? 0, keyboard?.boundingRect.top);
+      setViewport((previous) => previous.height === next.height && previous.top === next.top && previous.keyboardOpen === next.keyboardOpen ? previous : next);
+    };
     // Some mobile browsers report their final keyboard geometry after focus,
     // without another resize event. Re-measure throughout that transition.
     let timers: ReturnType<typeof setTimeout>[] = [];
-    const afterFocus = () => {
+    let measurement: ReturnType<typeof setInterval> | undefined;
+    const afterFocus = (event: FocusEvent) => {
       timers.forEach(clearTimeout);
+      clearInterval(measurement);
       update();
       timers = [50, 150, 300, 500, 800].map((delay) => setTimeout(update, delay));
+      // Keyboard animations/suggestion bars can change height after 800 ms.
+      if (event.type === "focusin" && event.target === textareaRef.current) measurement = setInterval(update, 100);
     };
     update();
     window.visualViewport?.addEventListener("resize", update);
@@ -127,6 +146,12 @@ const ConversationView = ({ searchId, withUserId, embedded = false, onDeleted }:
     keyboard?.addEventListener("geometrychange", update);
     return () => {
       timers.forEach(clearTimeout);
+      clearInterval(measurement);
+      if (!embedded && viewportMeta) {
+        if (previousContent === null) viewportMeta.removeAttribute("content");
+        else viewportMeta.setAttribute("content", previousContent);
+      }
+      if (!embedded && keyboard && previousOverlay !== undefined) keyboard.overlaysContent = previousOverlay;
       window.visualViewport?.removeEventListener("resize", update);
       window.visualViewport?.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
@@ -134,7 +159,7 @@ const ConversationView = ({ searchId, withUserId, embedded = false, onDeleted }:
       document.removeEventListener("focusout", afterFocus);
       keyboard?.removeEventListener("geometrychange", update);
     };
-  }, []);
+  }, [embedded]);
   useLayoutEffect(() => {
     const pane = chatRef.current;
     if (!pane) return;
