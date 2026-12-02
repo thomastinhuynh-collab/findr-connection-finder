@@ -230,10 +230,6 @@ const MessagingList = ({ wide, selectedId, selectedWith }: { wide: boolean; sele
                         </span>
                         <span className="mt-1.5 flex items-center gap-2">
                           <span className={`min-w-0 flex-1 truncate text-sm ${unread ? "font-semibold" : ""}`} style={{ color: unread ? NAVY : "#374151" }}>{previewText}</span>
-                          {unread && (
-                            <span className="inline-flex h-6 min-w-[24px] shrink-0 items-center justify-center rounded-full px-1.5 text-xs font-bold"
-                              style={{ backgroundColor: GOLD, color: NAVY }}>{r.unread_count}</span>
-                          )}
                         </span>
                       </span>
                     </Link>
