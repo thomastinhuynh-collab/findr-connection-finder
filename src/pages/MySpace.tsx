@@ -38,7 +38,6 @@ import { useTranslation } from "react-i18next";
 import ContainedPhoto from "@/components/ContainedPhoto";
 import BuyrSearchesPanel from "@/components/BuyrSearchesPanel";
 import { useUnreadExchanges } from "@/hooks/useUnreadExchanges";
-import { todoNavCount } from "@/lib/todoActions";
 import { classifySearchTab, excludeWithdrawn } from "@/lib/buyrSearchRows";
 import MessageEmailPreference from "@/components/MessageEmailPreference";
 
@@ -836,7 +835,6 @@ const MySpace = () => {
   }
 
   const sectionCounts: Record<MySpaceSection, { n: number; gold: boolean }> = {
-    aujourdhui: { n: todoNavCount(todoItems, unreadExchanges), gold: true },
     recherches: { n: searches.filter((x: any) => classifySearchTab(x.paid_status ?? null) === "active").length, gold: false },
     compte: { n: (todoItems || []).filter((it) => ACCOUNT_TODO_KINDS.includes(it.kind)).length, gold: true },
   };
@@ -993,8 +991,8 @@ const MySpace = () => {
                   </Link>
                 </div>
 
-                {/* c. À propos — bio (rubrique « Aujourd'hui » seulement) */}
-                {activeSection === "aujourdhui" && (
+                {/* c. À propos — bio */}
+                {(
                 <div className="mt-5">
                   <h3
                     className="text-xs font-semibold uppercase tracking-wider mb-2"
@@ -1077,7 +1075,7 @@ const MySpace = () => {
             {/* Separator */}
             <div className="border-b mb-6" style={{ borderColor: '#E5E1D8' }} />
 
-            {activeSection === "aujourdhui" && (<>
+            {(<>
             <TodoNowBlock
               items={todoItems}
               error={todoError}
@@ -1131,7 +1129,7 @@ const MySpace = () => {
                 {MY_SPACE_SECTIONS.map((key) => {
                   const selected = activeSection === key;
                   const { n, gold } = sectionCounts[key];
-                  const label = t(`mySpace.sections.${{ aujourdhui: "today", recherches: "searches", compte: "account" }[key]}`);
+                  const label = t(`mySpace.sections.${{ recherches: "searches", compte: "account" }[key]}`);
                   return (
                     <li key={key} className="shrink-0">
                       <Link
@@ -1341,7 +1339,7 @@ const MySpace = () => {
       <Footer />
       <MySpaceBottomBar
         active={activeSection}
-        actionCounts={{ aujourdhui: sectionCounts.aujourdhui.n, compte: sectionCounts.compte.n }}
+        actionCounts={{ compte: sectionCounts.compte.n }}
       />
 
       <Dialog open={editOpen} onOpenChange={setEditOpen}>

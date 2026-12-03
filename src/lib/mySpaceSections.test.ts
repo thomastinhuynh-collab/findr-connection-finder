@@ -15,19 +15,20 @@ describe("rubriques de Mon espace", () => {
     expect(href("/mon-espace#notifications")).toBe("/mon-espace?section=compte#notifications");
     expect(href("/mon-espace?section=compte#notifications")).toBe("/mon-espace?section=compte#notifications");
   });
-  it("ouvre « Aujourd'hui » par défaut", () => {
-    expect(href("/mon-espace")).toBe("/mon-espace?section=aujourdhui");
+  it("ouvre « Mes recherches » par défaut", () => {
+    expect(href("/mon-espace")).toBe("/mon-espace?section=recherches");
     expect(r("", "").redirect).toBe(true);
   });
   it("garde une rubrique valide sans redirection", () => {
-    for (const s of ["aujourdhui", "recherches", "compte"]) {
+    for (const s of ["recherches", "compte"]) {
       const x = r(`section=${s}`, "");
       expect(x.section).toBe(s);
       expect(x.redirect).toBe(false);
     }
   });
-  it("remplace une rubrique inconnue par « Aujourd'hui »", () => {
-    expect(href("/mon-espace?section=xyz")).toBe("/mon-espace?section=aujourdhui");
+  it("remplace une rubrique inconnue ou ?section=aujourdhui par « Mes recherches »", () => {
+    expect(href("/mon-espace?section=xyz")).toBe("/mon-espace?section=recherches");
+    expect(href("/mon-espace?section=aujourdhui")).toBe("/mon-espace?section=recherches");
   });
   it("redirige ?onglet=recherches ; ?onglet=propositions et ?section=propositions vers la Messagerie « En attente »", () => {
     expect(href("/mon-espace?onglet=recherches")).toBe("/mon-espace?section=recherches");
@@ -52,7 +53,7 @@ describe("rubriques de Mon espace", () => {
   it("les liens des notifications serveur restent valides", () => {
     // stripe-webhook, ProposalList : /mon-espace?onglet=propositions ; auto-release, admin : /mon-espace
     expect(href("/mon-espace?onglet=propositions")).toBe("/messagerie");
-    expect(href("/mon-espace")).toBe("/mon-espace?section=aujourdhui");
+    expect(href("/mon-espace")).toBe("/mon-espace?section=recherches");
   });
   it("construit les liens canoniques", () => {
     expect(mySpaceHref("compte", "adresse")).toBe("/mon-espace?section=compte#adresse");
@@ -67,7 +68,7 @@ describe("rubriques de Mon espace", () => {
     expect(fs.readFileSync("supabase/functions/stripe-webhook/index.ts", "utf8")).toContain('link: "/messagerie"');
   });
   it("trois rubriques seulement", () => {
-    expect(MY_SPACE_SECTIONS).toEqual(["aujourdhui", "recherches", "compte"]);
+    expect(MY_SPACE_SECTIONS).toEqual(["recherches", "compte"]);
   });
   it("chiffre d'« Aujourd'hui » : actions hors messages + échanges non lus", () => {
     const items = [{ key: "a", kind: "label", deadline: null }, { key: "m1", kind: "message", deadline: null }, { key: "m2", kind: "message", deadline: null }] as any;

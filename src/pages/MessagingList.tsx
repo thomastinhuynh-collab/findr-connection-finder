@@ -271,7 +271,7 @@ const MessagingList = ({ wide, selectedId, selectedWith }: { wide: boolean; sele
     </main>
     {!wide && (
       <MySpaceBottomBar active="messagerie"
-        actionCounts={{ aujourdhui: todoItems.length, compte: todoItems.filter((i) => ACCOUNT_TODO_KINDS.includes(i.kind)).length }} />
+        actionCounts={{ compte: todoItems.filter((i) => ACCOUNT_TODO_KINDS.includes(i.kind)).length }} />
     )}
     </>
   );

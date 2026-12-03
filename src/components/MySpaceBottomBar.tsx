@@ -4,8 +4,8 @@ import type { MySpaceSection } from "@/lib/mySpaceSections";
 import { useUnreadExchanges } from "@/hooks/useUnreadExchanges";
 
 /** Éléments de la barre du bas : « Messagerie » remplace « Propositions ». */
-export type BottomBarItem = "aujourdhui" | "recherches" | "messagerie" | "compte";
-export const BOTTOM_BAR_ITEMS: BottomBarItem[] = ["aujourdhui", "recherches", "messagerie", "compte"];
+export type BottomBarItem = "recherches" | "messagerie" | "compte";
+export const BOTTOM_BAR_ITEMS: BottomBarItem[] = ["recherches", "messagerie", "compte"];
 export const bottomBarHref = (k: BottomBarItem) => (k === "messagerie" ? "/messagerie" : `/mon-espace?section=${k}`);
 
 const NAVY = "#070E42";
@@ -16,7 +16,6 @@ const Icon = ({ k }: { k: BottomBarItem }) => {
   const p = { fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   return (
     <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" {...p}>
-      {k === "aujourdhui" && (<><circle cx="12" cy="12" r="4" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" /></>)}
       {k === "recherches" && (<><circle cx="10.5" cy="10.5" r="6" /><path d="m15 15 5 5" /></>)}
       {k === "messagerie" && (<><rect x="3.5" y="5.5" width="17" height="13" rx="2" /><path d="m4 7 8 6 8-6" /></>)}
       {k === "compte" && (<><circle cx="12" cy="8.5" r="3.5" /><path d="M5 20c1.2-3.5 4-5 7-5s5.8 1.5 7 5" /></>)}
@@ -25,7 +24,6 @@ const Icon = ({ k }: { k: BottomBarItem }) => {
 };
 
 const LABEL: Record<BottomBarItem, string> = {
-  aujourdhui: "mySpace.sections.today",
   recherches: "mySpace.sections.mobileSearches",
   messagerie: "messagingList.bottomLabel",
   compte: "mySpace.sections.mobileAccount",
@@ -43,7 +41,7 @@ const MySpaceBottomBar = ({ active, actionCounts }: Props) => {
   const { t } = useTranslation();
   const unreadExchanges = useUnreadExchanges();
   const counts: Partial<Record<BottomBarItem, number>> = {
-    aujourdhui: actionCounts.aujourdhui, compte: actionCounts.compte, messagerie: unreadExchanges,
+    compte: actionCounts.compte, messagerie: unreadExchanges,
   };
   return (
     <div className="min-[641px]:hidden">

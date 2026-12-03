@@ -1,9 +1,9 @@
 // Rubriques de Mon espace et redirection des anciens liens (?onglet=…, #adresse-expedition).
-export type MySpaceSection = "aujourdhui" | "recherches" | "compte";
-export const MY_SPACE_SECTIONS: MySpaceSection[] = ["aujourdhui", "recherches", "compte"];
+export type MySpaceSection = "recherches" | "compte";
+export const MY_SPACE_SECTIONS: MySpaceSection[] = ["recherches", "compte"];
 /** L'ancienne rubrique « Mes propositions » est remplacée par la Messagerie, filtre « En attente ». */
 export const PROPOSALS_REDIRECT = "/messagerie";
-export const DEFAULT_SECTION: MySpaceSection = "aujourdhui";
+export const DEFAULT_SECTION: MySpaceSection = "recherches";
 
 const LEGACY_TABS: Record<string, { section: MySpaceSection; hash?: string }> = {
   recherches: { section: "recherches" },
