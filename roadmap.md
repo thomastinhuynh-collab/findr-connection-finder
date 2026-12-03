@@ -2,6 +2,7 @@
 
 - [x] Corriger l’adaptation au clavier mobile et vérifier ouverture, saisie et fermeture sans écriture réelle (320, 390 et 430 px ; clavier simulé).
 - [x] Reprendre le cas Android signalé : redimensionnement temporaire de la page et suivi pendant toute la saisie ; 14 tests et simulations connectées à 320/390/430 px réussis, confirmation sur appareil réel encore nécessaire.
+- [x] Publier la correction : le site publié servi le script de conversation avec l'adaptation clavier Android ; confirmation de Thomas sur son téléphone encore attendue.
 
 - [x] Recomposer les volets et le plein écran, limiter les cartes et préserver le défilement des messages.
 - [x] Vérifier les six formats avec historique, vente, suivi, photos et avertissement sans écriture réelle.
