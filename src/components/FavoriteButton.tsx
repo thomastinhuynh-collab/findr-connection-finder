@@ -69,13 +69,13 @@ const FavoriteButton = ({ searchId, className = "" }: FavoriteButtonProps) => {
 
   return (
     <button
-      className={`w-10 h-10 rounded-full bg-card/90 backdrop-blur-sm flex items-center justify-center shadow-sm hover:bg-card transition-colors ${className}`}
+      className={`relative w-8 h-8 rounded-full bg-card/90 backdrop-blur-sm flex items-center justify-center shadow-sm hover:bg-card transition-colors after:content-[''] after:absolute after:inset-[-6px] ${className}`}
       onClick={toggleFavorite}
       disabled={loading}
       aria-label={isFavorited ? t("favorites.remove") : t("favorites.add")}
     >
       <Heart
-        className={`w-5 h-5 transition-colors ${
+        className={`w-4 h-4 transition-colors ${
           isFavorited ? "text-destructive fill-destructive" : "text-primary"
         }`}
       />

@@ -193,7 +193,7 @@ const ActiveRequests = () => {
         </div>
 
         {/* Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
 
           {searches.map((search) => {
             const profile = profiles[search.user_id];
@@ -211,7 +211,7 @@ const ActiveRequests = () => {
                 onMouseLeave={(e) => { e.currentTarget.style.boxShadow = "none"; e.currentTarget.style.transform = "translateY(0)"; }}
               >
                 {/* Image */}
-                <div className="relative h-[200px] overflow-hidden">
+                <div className="relative h-32 sm:h-[200px] overflow-hidden">
                   <div className="absolute top-2.5 left-2.5 z-10" onClick={(e) => e.stopPropagation()}>
                     <FavoriteButton searchId={search.id} />
                   </div>
@@ -224,6 +224,7 @@ const ActiveRequests = () => {
 
                   {/* Category badge */}
                   <Badge
+                    className="max-sm:!hidden"
                     style={{
                       position: "absolute", top: "10px", right: "10px",
                       background: "#070E42", color: "#FFFFFF",
@@ -251,15 +252,15 @@ const ActiveRequests = () => {
                 </div>
 
                 {/* Content */}
-                <div className="p-4">
+                <div className="p-3 sm:p-4">
                   <TranslatedContent type="search" id={search.id} title={search.title} sourceLang={search.source_lang}>
-                    {({ title }) => <h3 className="line-clamp-1" style={{ fontSize: "16px", fontWeight: 600, color: "#1B2A4A", marginBottom: "8px" }}>{title}</h3>}
+                    {({ title }) => <h3 className="line-clamp-1 text-[13px] sm:text-[16px]" style={{ fontWeight: 600, color: "#1B2A4A", marginBottom: "8px" }}>{title}</h3>}
                   </TranslatedContent>
 
                   <span style={{ fontSize: "10px", fontWeight: 600, letterSpacing: "0.1em", color: "#8A7A4C", textTransform: "uppercase" }}>
                     {t("card.budget")}
                   </span>
-                  <p style={{ fontSize: "20px", fontWeight: 700, color: "#1B2A4A", marginTop: "2px", marginBottom: "12px" }}>
+                  <p className="text-[15px] sm:text-[20px]" style={{ fontWeight: 700, color: "#1B2A4A", marginTop: "2px", marginBottom: "12px" }}>
                     {formatBudget(search.budget_min, search.budget_max)}
                   </p>
 
@@ -273,7 +274,7 @@ const ActiveRequests = () => {
                         {profile?.full_name || t("card.user")}
                       </span>
                     </div>
-                    <span className="flex items-center gap-1" style={{ fontSize: "12px", color: "#8A8070" }}>
+                    <span className="flex items-center gap-1 max-sm:hidden" style={{ fontSize: "12px", color: "#8A8070" }}>
                       <MapPin className="w-3 h-3" />
                       {profile?.city || t("card.country")}
                     </span>
