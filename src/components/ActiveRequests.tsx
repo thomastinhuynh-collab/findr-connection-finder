@@ -1,3 +1,4 @@
+import { SHOW_SEARCH_DEADLINE } from "@/lib/featureFlags";
 import { useState, useEffect } from "react";
 import CategoryGlyph from "@/components/CategoryGlyph";
 import { useNavigate } from "react-router-dom";
@@ -109,7 +110,7 @@ const ActiveRequests = () => {
     }
 
     const filtered = data
-      .filter(s => !s.deadline || new Date(s.deadline).getTime() > Date.now())
+      .filter(s => !SHOW_SEARCH_DEADLINE || !s.deadline || new Date(s.deadline).getTime() > Date.now())
       .slice(0, 8);
 
     setSearches(filtered);
@@ -235,7 +236,7 @@ const ActiveRequests = () => {
                   </Badge>
 
                   {/* Deadline badge */}
-                  {deadlineBadge && (
+                  {SHOW_SEARCH_DEADLINE && deadlineBadge && (
                     <div
                       className="absolute bottom-3 left-3 flex items-center gap-1.5"
                       style={{

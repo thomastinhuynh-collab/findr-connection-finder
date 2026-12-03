@@ -1,3 +1,4 @@
+import { SHOW_SEARCH_DEADLINE } from "@/lib/featureFlags";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import CategoryGlyph from "@/components/CategoryGlyph";
 import { useState, useEffect, useRef } from "react";
@@ -310,7 +311,7 @@ const Searches = () => {
     pageRef.current = page + 1;
 
     if (batch.length > 0) {
-      const filtered = batch.filter(s => !s.deadline || new Date(s.deadline).getTime() > Date.now());
+      const filtered = batch.filter(s => !SHOW_SEARCH_DEADLINE || !s.deadline || new Date(s.deadline).getTime() > Date.now());
       const userIds = [...new Set(filtered.map(s => s.user_id))];
       const searchIds = filtered.map(s => s.id);
       const [profilesRes, proposalsRes] = await Promise.all([
@@ -370,7 +371,7 @@ const Searches = () => {
     else if (title.startsWith(query)) score += 60;
     else if (title.includes(query)) score += 40;
     // deadline proximity bonus
-    if (s.deadline) {
+    if (SHOW_SEARCH_DEADLINE && s.deadline) {
       const days = (new Date(s.deadline).getTime() - Date.now()) / (1000 * 60 * 60 * 24);
       if (days > 0 && days < 14) score += Math.max(0, 10 - days);
     }
@@ -572,6 +573,7 @@ const Searches = () => {
               </Popover>
 
               {/* Deadline */}
+              {SHOW_SEARCH_DEADLINE && (
               <Popover>
                 <PopoverTrigger asChild>
                   <button style={deadlineFilter !== "all" ? pillActive : pillBase}>
@@ -605,6 +607,7 @@ const Searches = () => {
                   ))}
                 </PopoverContent>
               </Popover>
+              )}
 
               {(selectedCategory !== "Toutes" || budgetTouched || deadlineFilter !== "all" || searchQuery) && (
                 <button
@@ -644,7 +647,7 @@ const Searches = () => {
                      { v: "recent", label: t("searchesPage.recent"), show: true },
                      { v: "price-asc", label: t("searchesPage.priceAsc"), show: true },
                      { v: "price-desc", label: t("searchesPage.priceDesc"), show: true },
-                     { v: "deadline-asc", label: t("searchesPage.deadlineNear"), show: true },
+                     { v: "deadline-asc", label: t("searchesPage.deadlineNear"), show: SHOW_SEARCH_DEADLINE },
                   ] as { v: SortOption; label: string; show: boolean }[])
                     .filter((o) => o.show)
                     .map((o) => (
@@ -774,7 +777,7 @@ const Searches = () => {
                     </span>
 
                     {/* Deadline badge — bottom left */}
-                    {(() => {
+                    {SHOW_SEARCH_DEADLINE && (() => {
                       const d = getDeadlineBadge(search.deadline, t);
                       if (!d) return null;
                       return (

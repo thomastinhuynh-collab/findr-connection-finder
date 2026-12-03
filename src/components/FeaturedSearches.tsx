@@ -1,3 +1,4 @@
+import { SHOW_SEARCH_DEADLINE } from "@/lib/featureFlags";
 import { useState, useEffect } from "react";
 import CategoryGlyph from "@/components/CategoryGlyph";
 import { motion } from "framer-motion";
@@ -193,7 +194,7 @@ const FeaturedSearches = () => {
                 <FavoriteButton searchId={search.id} className="absolute top-3 right-3" />
 
                 {/* Urgency badge bottom-left */}
-                {search.urgency && search.urgency !== "no-rush" && search.urgency !== "normal" && (
+                {SHOW_SEARCH_DEADLINE && search.urgency && search.urgency !== "no-rush" && search.urgency !== "normal" && (
                   <Badge className="absolute bottom-3 left-3 bg-card/90 backdrop-blur-sm text-primary font-medium text-xs px-3 py-1.5 shadow-sm border-0 gap-1.5 !transition-none !transform-none">
                     <Clock className="w-3.5 h-3.5" />
                     {urgencyLabels[search.urgency] || search.urgency}

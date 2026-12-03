@@ -1,3 +1,4 @@
+import { SHOW_SEARCH_DEADLINE } from "@/lib/featureFlags";
 import { useState, useRef, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -213,7 +214,7 @@ const EditSearch = () => {
           category: formData.category,
           budget_min: budgetMinNum,
           budget_max: budgetMaxNum,
-          urgency: formData.deadline || "normal",
+          ...(SHOW_SEARCH_DEADLINE ? { urgency: formData.deadline || "normal" } : {}),
           image_url: imageUrl,
           status: formData.status,
           source_lang: sourceLang,
@@ -516,6 +517,7 @@ const EditSearch = () => {
             </div>
 
             {/* Deadline */}
+            {SHOW_SEARCH_DEADLINE && (
             <div className="space-y-2">
                <Label>{t("postSearch.deadline")}</Label>
               {!deadlineOpen ? (
@@ -570,6 +572,7 @@ const EditSearch = () => {
                 </div>
               )}
             </div>
+            )}
 
             {/* Actions */}
             <div className="flex flex-col sm:flex-row gap-3">

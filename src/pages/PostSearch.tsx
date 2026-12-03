@@ -1,3 +1,4 @@
+import { SHOW_SEARCH_DEADLINE } from "@/lib/featureFlags";
 import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -153,7 +154,7 @@ const PostSearch = () => {
         category: formData.category,
         budget_min: budgetMinNum,
         budget_max: budgetMaxNum,
-        urgency: formData.deadline || "no-rush",
+        ...(SHOW_SEARCH_DEADLINE ? { urgency: formData.deadline || "no-rush" } : {}),
         image_url: imageUrl,
         status: "active",
         source_lang: i18n.resolvedLanguage?.startsWith("en") ? "en" : "fr",
@@ -557,6 +558,7 @@ const PostSearch = () => {
                     )}
                   </div>
 
+                  {SHOW_SEARCH_DEADLINE && (
                   <div className="space-y-2">
                      <Label>{t("postSearch.deadline")}</Label>
                     {!deadlineOpen ? (
@@ -637,6 +639,7 @@ const PostSearch = () => {
                       </div>
                     )}
                   </div>
+                  )}
 
                   <div className="space-y-2">
                      <Label>{t("postSearch.location")}</Label>

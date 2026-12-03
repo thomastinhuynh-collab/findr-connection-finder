@@ -1,3 +1,4 @@
+import { SHOW_SEARCH_DEADLINE } from "@/lib/featureFlags";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -225,7 +226,7 @@ const SearchDetailCarousel = ({ search, activeReservation, isReserved }: {
         )}
 
         {/* Badges overlay */}
-        {search.urgency === "3-days" && (
+        {SHOW_SEARCH_DEADLINE && search.urgency === "3-days" && (
           <Badge className="absolute top-4 left-4 bg-destructive text-destructive-foreground text-sm px-3 py-1">{t("searchDetail.urgent")}</Badge>
         )}
         <div className="absolute top-3 right-3 flex gap-2">
@@ -633,7 +634,7 @@ const SearchDetail = () => {
         <Euro className="w-4 h-4" style={{ color: '#C9A84C' }} />
         {formatBudget(search.budget_min, search.budget_max)}
       </span>
-      {deadlineBadge && (
+      {SHOW_SEARCH_DEADLINE && deadlineBadge && (
         <span
           className="flex items-center gap-2 rounded-[20px] px-[14px] py-[6px]"
           style={{ backgroundColor: deadlineBadge.bg, color: deadlineBadge.color, fontSize: '13px', fontWeight: 600, border: `1.5px solid ${deadlineBadge.border}` }}
