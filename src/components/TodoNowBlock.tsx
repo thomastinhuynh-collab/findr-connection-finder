@@ -176,7 +176,7 @@ const TodoNowBlock = ({ items, error, onRetry, onStripe, onShipFrom }: Props) =>
     <section aria-labelledby="todo-now-title" className="mb-8 rounded-xl bg-white p-5 md:p-6" style={{ border: "1px solid #E5E1D8" }}>
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
         <div>
-          <h2 id="todo-now-title" className="text-xl md:text-2xl" style={{ fontFamily: "'Playfair Display', serif", color: "#070E42" }}>
+          <h2 id="todo-now-title" className="text-xl md:text-2xl" style={{ color: "#070E42" }}>
             {total === 0 ? t("todoNow.emptyTitle") : t("todoNow.count", { count: total })}
           </h2>
           {total === 0 && <p className="text-sm mt-1" style={{ color: "#4B5563" }}>{t("todoNow.emptyText")}</p>}
