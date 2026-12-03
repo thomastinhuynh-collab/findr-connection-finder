@@ -11,6 +11,7 @@ import VintageBackground from "@/components/VintageBackground";
 import ScrollToTop from "@/components/ScrollToTop";
 import BackButton from "./components/BackButton";
 import Navbar from "./components/Navbar";
+import MySpaceBottomBar from "./components/MySpaceBottomBar";
 import ProtectedRoute, { AuthCallback, AuthContinuation } from "@/components/ProtectedRoute";
 
 const Index = lazy(() => import("./pages/Index"));
@@ -99,6 +100,7 @@ const App = () => (
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
+          <MySpaceBottomBar />
         </BrowserRouter>
       </TooltipProvider>
     </AuthProvider>

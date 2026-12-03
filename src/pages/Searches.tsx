@@ -714,7 +714,7 @@ const Searches = () => {
 
           {/* Search Grid */}
           {!loading && filteredAndSortedSearches.length > 0 && (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
               {filteredAndSortedSearches.map((search, index) => {
                 const initials = (search.profiles?.full_name || "U")
                   .split(" ")
@@ -742,7 +742,7 @@ const Searches = () => {
                   }}
                 >
                   {/* Image */}
-                  <div className="relative h-48 overflow-hidden bg-secondary">
+                  <div className="relative h-32 sm:h-48 overflow-hidden bg-secondary">
                     <div className="absolute top-2.5 left-2.5 z-10" onClick={(e) => e.stopPropagation()}>
                       <FavoriteButton searchId={search.id} />
                     </div>
@@ -755,7 +755,7 @@ const Searches = () => {
 
                     {/* Category badge — top right */}
                     <span
-                      className="absolute"
+                      className="absolute max-w-[calc(100%-56px)] truncate max-sm:!hidden"
                       style={{
                         top: "10px",
                         right: "10px",
@@ -804,7 +804,7 @@ const Searches = () => {
                   </div>
 
                   {/* Content */}
-                  <div style={{ padding: "14px 16px 12px" }}>
+                  <div className="max-sm:!px-2.5" style={{ padding: "14px 16px 12px" }}>
                      <TranslatedContent type="search" id={search.id} title={search.title} sourceLang={search.source_lang}>
                        {({ title }) => <h3 className="truncate" style={{ fontSize: "15px", fontWeight: 700, color: "#1B2A4A", marginBottom: "8px" }}>{title}</h3>}
                      </TranslatedContent>
@@ -834,7 +834,7 @@ const Searches = () => {
                           e.stopPropagation();
                           navigate(`/profil/${search.user_id}`);
                         }}
-                        className="flex items-center hover:opacity-80 transition-opacity"
+                        className="flex min-w-0 items-center hover:opacity-80 transition-opacity"
                         style={{ gap: "7px" }}
                       >
                         {search.profiles?.avatar_url ? (
@@ -870,7 +870,7 @@ const Searches = () => {
                         >
                           {initials}
                         </span>
-                        <span style={{ fontSize: "12px", fontWeight: 500, color: "#1B2A4A" }}>
+                        <span className="truncate" style={{ fontSize: "12px", fontWeight: 500, color: "#1B2A4A" }}>
                            {search.profiles?.full_name || t("card.user")}
                         </span>
                       </button>

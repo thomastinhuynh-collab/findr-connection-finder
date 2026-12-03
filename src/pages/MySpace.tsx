@@ -32,7 +32,6 @@ import ShipFromCard from "@/components/ShipFromCard";
 import { EmptySection, LoadError, RowSkeletons } from "@/components/MySpaceStates";
 import TodoNowBlock, { useTodoItems, ACCOUNT_TODO_KINDS } from "@/components/TodoNowBlock";
 import { resolveMySpaceLocation, MY_SPACE_SECTIONS, type MySpaceSection } from "@/lib/mySpaceSections";
-import MySpaceBottomBar from "@/components/MySpaceBottomBar";
 import OngoingSalesBlock from "@/components/OngoingSalesBlock";
 import { useTranslation } from "react-i18next";
 import ContainedPhoto from "@/components/ContainedPhoto";
@@ -844,7 +843,7 @@ const MySpace = () => {
     : "N/A";
 
   return (
-    <div className="min-h-screen max-[640px]:pb-[calc(72px+16px+68px+env(safe-area-inset-bottom))]" style={{ backgroundColor: '#F5F1E8' }}>
+    <div className="min-h-screen max-[640px]:pb-4" style={{ backgroundColor: '#F5F1E8' }}>
       <Navbar />
       
       <main className="pt-24 pb-16">
@@ -1337,10 +1336,6 @@ const MySpace = () => {
       </main>
 
       <Footer />
-      <MySpaceBottomBar
-        active={activeSection}
-        actionCounts={{ compte: sectionCounts.compte.n }}
-      />
 
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
         <DialogContent className="sm:max-w-md">

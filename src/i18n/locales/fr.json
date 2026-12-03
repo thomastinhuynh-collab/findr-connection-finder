@@ -2103,5 +2103,13 @@
     "error": "Action impossible. Réessaie.",
     "loadMore": "Charger plus",
     "disputesLink": "Litiges"
+  },
+  "bottomBar": {
+    "nav": "Navigation principale",
+    "accueil": "Accueil",
+    "poster": "Poster",
+    "postFull": "Poster une recherche",
+    "messagerie": "Messagerie",
+    "compte": "Mon compte"
   }
 }

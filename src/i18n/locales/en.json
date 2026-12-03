@@ -2103,5 +2103,13 @@
     "error": "Action failed. Try again.",
     "loadMore": "Load more",
     "disputesLink": "Disputes"
+  },
+  "bottomBar": {
+    "nav": "Main navigation",
+    "accueil": "Home",
+    "poster": "Post",
+    "postFull": "Post a search",
+    "messagerie": "Messages",
+    "compte": "My account"
   }
 }

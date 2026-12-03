@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import ConversationView from "@/components/ConversationView";
-import MySpaceBottomBar from "@/components/MySpaceBottomBar";
-import { useTodoItems, ACCOUNT_TODO_KINDS } from "@/components/TodoNowBlock";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -94,8 +92,6 @@ const MessagingList = ({ wide, selectedId, selectedWith }: { wide: boolean; sele
     if (!uid || wide) return;
     supabase.rpc("get_my_profile").then(({ data }) => setProfile(data ?? null));
   }, [uid, wide]);
-  const todo = useTodoItems(!wide && profile ? uid : undefined, profile);
-  const todoItems = todo.items ?? [];
 
   const loadMore = async () => {
     setLoadingMore(true);
@@ -269,10 +265,6 @@ const MessagingList = ({ wide, selectedId, selectedWith }: { wide: boolean; sele
         </section>
       )}
     </main>
-    {!wide && (
-      <MySpaceBottomBar active="messagerie"
-        actionCounts={{ compte: todoItems.filter((i) => ACCOUNT_TODO_KINDS.includes(i.kind)).length }} />
-    )}
     </>
   );
 };
