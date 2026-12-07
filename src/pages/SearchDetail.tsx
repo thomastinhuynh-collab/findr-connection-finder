@@ -1075,7 +1075,7 @@ const SearchDetail = () => {
           </div>
 
           {/* ===== Mobile layout ===== */}
-          <div className="lg:hidden" style={{ paddingBottom: !isOwner && canInteract ? '84px' : undefined }}>
+          <div className={`lg:hidden ${!isOwner && canInteract ? "pb-[calc(157px+env(safe-area-inset-bottom))] min-[641px]:pb-[84px]" : ""}`}>
             {carousel}
             {titleBlock}
             {badgesBlock}
@@ -1099,7 +1099,7 @@ const SearchDetail = () => {
       {/* Mobile fixed action bar */}
       {!isOwner && canInteract && !proposals.some((p) => p.status === "accepted_pending" || p.status === "completed") && (
         <div
-          className="lg:hidden fixed bottom-0 left-0 right-0 z-50 px-4 py-3"
+          className="lg:hidden fixed bottom-[calc(73px+env(safe-area-inset-bottom))] min-[641px]:bottom-0 left-0 right-0 z-50 px-4 py-3"
           style={{ backgroundColor: '#070E42', boxShadow: '0 -4px 16px rgba(10,22,40,0.25)' }}
         >
           <Button
