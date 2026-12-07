@@ -28,7 +28,6 @@ interface Props {
   refreshKey?: number;
   /** Variante conversation : ligne de résumé, détails repliés par défaut à toutes les largeurs. */
   conversation?: boolean;
-  collapsible?: boolean;
 }
 
 export default function ParcelTrackingCard({ reservationId, carrier, trackingNumber, children, refreshKey, conversation = false }: Props) {

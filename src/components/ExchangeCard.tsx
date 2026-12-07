@@ -27,11 +27,10 @@ interface Props {
   /** Prévient la conversation qu'une proposition existe (suggestions et champ adaptés). */
   onState?: (s: ExchangeCardState | null) => void;
   compact?: boolean;
-  collapsibleTracking?: boolean;
 }
 
 /** Carte épinglée en haut d'une conversation : objet, prix, situation, une seule action. */
-const ExchangeCard = ({ searchId, searchTitle, searchImage, buyrId, findrId, iAmBuyr, partnerFirstName, onState, compact = false, collapsibleTracking = false }: Props) => {
+const ExchangeCard = ({ searchId, searchTitle, searchImage, buyrId, findrId, iAmBuyr, partnerFirstName, onState, compact = false }: Props) => {
   const { t, i18n } = useTranslation();
   const [state, setState] = useState<ExchangeCardState | null>(null);
   const [image, setImage] = useState<string | null>(searchImage);
@@ -163,7 +162,6 @@ const ExchangeCard = ({ searchId, searchTitle, searchImage, buyrId, findrId, iAm
           trackingNumber={state.tracking.trackingNumber}
           refreshKey={refreshKey}
           conversation
-          collapsible={collapsibleTracking}
         />
       </div>
     )}

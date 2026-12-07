@@ -105,7 +105,6 @@ const ConversationView = ({ searchId, withUserId, embedded = false, onDeleted }:
   const [guardOpen, setGuardOpen] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const chatRef = useRef<HTMLDivElement>(null);
-  const [shortPane, setShortPane] = useState(false);
   const [viewport, setViewport] = useState(() => conversationViewport(window.innerHeight, window.visualViewport?.height ?? window.innerHeight, window.visualViewport?.offsetTop ?? 0));
   useLayoutEffect(() => {
     const keyboard = (navigator as Navigator & { virtualKeyboard?: EventTarget & { boundingRect: DOMRect; overlaysContent: boolean } }).virtualKeyboard;
@@ -160,13 +159,6 @@ const ConversationView = ({ searchId, withUserId, embedded = false, onDeleted }:
       keyboard?.removeEventListener("geometrychange", update);
     };
   }, [embedded]);
-  useLayoutEffect(() => {
-    const pane = chatRef.current;
-    if (!pane) return;
-    const observer = new ResizeObserver(() => setShortPane(pane.clientHeight < 800));
-    observer.observe(pane);
-    return () => observer.disconnect();
-  }, [loading]);
   // Position de défilement à restaurer après l'ajout de messages plus anciens en tête de liste.
   const prependScrollRef = useRef<{ height: number; top: number } | null>(null);
 
@@ -686,7 +678,6 @@ const ConversationView = ({ searchId, withUserId, embedded = false, onDeleted }:
                 partnerFirstName={firstName}
                 onState={setCardState}
                 compact={!embedded}
-                collapsibleTracking={shortPane}
               />
             )}
             {sentBannerOpen && (
