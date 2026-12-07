@@ -1,10 +1,8 @@
 import { SHOW_SEARCH_DEADLINE } from "@/lib/featureFlags";
 import { useState, useEffect } from "react";
-import CategoryGlyph from "@/components/CategoryGlyph";
 import { useNavigate } from "react-router-dom";
 import { Clock, MapPin, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import ContainedPhoto from "@/components/ContainedPhoto";
 import FavoriteButton from "@/components/FavoriteButton";
@@ -222,20 +220,6 @@ const ActiveRequests = () => {
                     </div>
                   )}
 
-                  {/* Category badge */}
-                  <Badge
-                    className="max-sm:!hidden"
-                    style={{
-                      position: "absolute", top: "10px", right: "10px",
-                      background: "#070E42", color: "#FFFFFF",
-                      fontSize: "11px", fontWeight: 500, borderRadius: "20px",
-                      padding: "4px 12px", border: "none",
-                    }}
-                  >
-                    <CategoryGlyph slug={search.category} size={14} />
-                    <span style={{ marginLeft: 4 }}>{search.category}</span>
-                  </Badge>
-
                   {/* Deadline badge */}
                   {SHOW_SEARCH_DEADLINE && deadlineBadge && (
                     <div
@@ -260,9 +244,14 @@ const ActiveRequests = () => {
                   <span style={{ fontSize: "10px", fontWeight: 600, letterSpacing: "0.1em", color: "#8A7A4C", textTransform: "uppercase" }}>
                     {t("card.budget")}
                   </span>
-                  <p className="text-[15px] sm:text-[20px]" style={{ fontWeight: 700, color: "#1B2A4A", marginTop: "2px", marginBottom: "12px" }}>
-                    {formatBudget(search.budget_min, search.budget_max)}
-                  </p>
+                  <div className="mt-0.5 mb-3 flex items-baseline justify-between gap-2">
+                    <p className="min-w-0 text-[15px] sm:text-[20px]" style={{ fontWeight: 700, color: "#1B2A4A" }}>
+                      {formatBudget(search.budget_min, search.budget_max)}
+                    </p>
+                    <span className="ml-auto min-w-0 max-w-[48%] text-right text-xs font-normal leading-4 text-muted-foreground [overflow-wrap:anywhere]">
+                      {search.category}
+                    </span>
+                  </div>
 
                   {/* User + location */}
                   <div className="flex items-center justify-between pt-3 border-t border-[#E8E0D4]">

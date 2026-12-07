@@ -753,29 +753,6 @@ const Searches = () => {
                       alt={search.title}
                     />
 
-                    {/* Category badge — top right */}
-                    <span
-                      className="absolute max-w-[calc(100%-56px)] truncate max-sm:!hidden"
-                      style={{
-                        top: "10px",
-                        right: "10px",
-                        backgroundColor: "#070E42",
-                        color: "#FFFFFF",
-                        fontSize: "11px",
-                        fontWeight: 600,
-                        letterSpacing: "0.04em",
-                        padding: "5px 12px",
-                        borderRadius: "20px",
-                        zIndex: 5,
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 4,
-                      }}
-                    >
-                      <CategoryGlyph slug={search.category} size={14} />
-                      {search.category}
-                    </span>
-
                     {/* Deadline badge — bottom left */}
                     {SHOW_SEARCH_DEADLINE && (() => {
                       const d = getDeadlineBadge(search.deadline, t);
@@ -813,10 +790,15 @@ const Searches = () => {
                     <span style={{ fontSize: "10px", fontWeight: 600, letterSpacing: "0.1em", color: "#8A7A4C", textTransform: "uppercase" }}>
                        {t("card.budget")}
                     </span>
-                    <div className="flex items-center" style={{ gap: "4px", marginTop: "2px" }}>
-                      <Euro style={{ width: "13px", height: "13px", color: "#C9A84C" }} />
-                      <span style={{ fontSize: "14px", fontWeight: 700, color: "#1B2A4A" }}>
-                        {formatBudget(search.budget_min, search.budget_max)}
+                    <div className="mt-0.5 flex items-baseline justify-between gap-2">
+                      <div className="flex min-w-0 items-center gap-1">
+                        <Euro style={{ width: "13px", height: "13px", color: "#C9A84C" }} />
+                        <span style={{ fontSize: "14px", fontWeight: 700, color: "#1B2A4A" }}>
+                          {formatBudget(search.budget_min, search.budget_max)}
+                        </span>
+                      </div>
+                      <span className="ml-auto min-w-0 max-w-[48%] text-right text-xs font-normal leading-4 text-muted-foreground [overflow-wrap:anywhere]">
+                        {search.category}
                       </span>
                     </div>
 
