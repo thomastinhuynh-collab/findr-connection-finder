@@ -9,7 +9,7 @@
 .conversation-fullscreen { position: fixed; inset-inline: 0; overflow: hidden; }
 .conversation-keyboard-open { z-index: 60; }
 .conversation-chat, .conversation-composer { background: hsl(var(--success-foreground)); }
-.conversation-context { max-height: 40%; flex-shrink: 1; }
+.conversation-context { max-height: 60%; flex-shrink: 1; }
 .conversation-fullscreen .conversation-composer { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
 @media (max-width: 900px) {
   .conversation-guard p { font-size: 12px; line-height: 16px; }

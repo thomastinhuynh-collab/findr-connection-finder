@@ -156,7 +156,7 @@ const ExchangeCard = ({ searchId, searchTitle, searchImage, buyrId, findrId, iAm
       )}
     </section>
     {state.kind === "vente" && state.tracking && (
-      <div className="border-b px-4 py-3" style={{ borderColor: "#ECE6DA", backgroundColor: "#FFFFFF" }}>
+      <div>
         <ParcelTrackingCard
           reservationId={state.tracking.reservationId}
           carrier={state.tracking.carrier}
