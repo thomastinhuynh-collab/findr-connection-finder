@@ -162,6 +162,7 @@ const ExchangeCard = ({ searchId, searchTitle, searchImage, buyrId, findrId, iAm
           trackingNumber={state.tracking.trackingNumber}
           refreshKey={refreshKey}
           conversation
+          floating={!compact}
         />
       </div>
     )}

@@ -28,9 +28,11 @@ interface Props {
   refreshKey?: number;
   /** Variante conversation : ligne de résumé, détails repliés par défaut à toutes les largeurs. */
   conversation?: boolean;
+  /** Conversation sur ordinateur : le détail s'ouvre par-dessus les messages, sans créer de seconde zone de défilement. */
+  floating?: boolean;
 }
 
-export default function ParcelTrackingCard({ reservationId, carrier, trackingNumber, children, refreshKey, conversation = false }: Props) {
+export default function ParcelTrackingCard({ reservationId, carrier, trackingNumber, children, refreshKey, conversation = false, floating = false }: Props) {
   const { t, i18n } = useTranslation();
   const [events, setEvents] = useState<TrackingEvent[] | null>(null);
   const [copied, setCopied] = useState(false);
@@ -83,7 +85,8 @@ export default function ParcelTrackingCard({ reservationId, carrier, trackingNum
     const dot = summary.key === "Delivered" ? "#2E7D4F" : summary.key === "awaiting" ? GOLD : NAVY;
     const updatedText = updatedAt ? short.format(new Date(updatedAt)) : null;
     return (
-      <section className="border-b" style={{ borderColor: "#ECE6DA", backgroundColor: "#FFFFFF" }} aria-label={t("parcelTracking.title")}>
+      <section className="relative border-b" style={{ borderColor: "#ECE6DA", backgroundColor: "#FFFFFF" }} aria-label={t("parcelTracking.title")}
+        onKeyDown={(e) => { if (e.key === "Escape" && open) { e.stopPropagation(); setOpen(false); } }}>
         <button type="button"
           className="flex min-h-[44px] w-full items-center gap-3 px-4 py-2 text-left transition-colors hover:bg-[#FAF7F1] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2"
           style={{ outlineColor: NAVY }}
@@ -100,7 +103,8 @@ export default function ParcelTrackingCard({ reservationId, carrier, trackingNum
           </span>
           <ChevronDown aria-hidden="true" className={`h-4 w-4 shrink-0 transition-transform duration-200 ${open ? "rotate-180" : ""}`} style={{ color: NAVY }} />
         </button>
-        <div id={bodyId} className={`${open ? "block" : "hidden"} px-4 pb-3`}>
+        <div id={bodyId} className={`${open ? "block" : "hidden"} px-4 pb-3 ${floating ? "absolute inset-x-0 top-full z-20 rounded-b-lg border-b bg-white pt-1 shadow-lg" : ""}`}
+          style={floating ? { borderColor: "#ECE6DA" } : undefined}>
           <div className="space-y-3 rounded-xl p-3" style={{ backgroundColor: "#FAF7F1" }}>
             <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
               <div className="min-w-0">
