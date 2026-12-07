@@ -4,14 +4,13 @@
 @tailwind components;
 @tailwind utilities;
 
-/* A bounded conversation keeps the composer outside both scrollable regions. */
+/* A bounded conversation keeps the composer outside the scrollable messages. */
 .conversation-embedded { height: 100%; }
 .conversation-fullscreen { position: fixed; inset-inline: 0; overflow: hidden; }
 .conversation-keyboard-open { z-index: 60; }
 .conversation-chat, .conversation-composer { background: hsl(var(--success-foreground)); }
-.conversation-context { max-height: 60%; flex-shrink: 1; }
-/* Split pane: the sale context never scrolls; tracking details float over the messages instead. */
-.conversation-embedded .conversation-context { max-height: none; overflow: visible; flex-shrink: 0; position: relative; z-index: 10; }
+/* The sale context never scrolls: its details float over the messages, the only scroll area. */
+.conversation-context { position: relative; z-index: 10; }
 .conversation-fullscreen .conversation-composer { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
 @media (max-width: 900px) {
   .conversation-guard p { font-size: 12px; line-height: 16px; }

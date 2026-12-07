@@ -1,6 +1,6 @@
 # Architecture rules
 
-- ConversationView owns a bounded flex-column viewport (VisualViewport on full screen); only messages and the capped sale context scroll, so composer growth never clips sending controls. In conversations ParcelTrackingCard is a one-line summary strip, collapsed by default at every width, and in the embedded split pane its details float over the messages while the sale context never scrolls (messages are the only scroll area there); transaction rendering is unchanged.
+- ConversationView owns a bounded flex-column viewport (VisualViewport on full screen); only messages scroll, so composer growth never clips sending controls. In conversations ParcelTrackingCard is a one-line summary strip, collapsed by default at every width, and sale details (tracking in the split pane, the whole ExchangeCard detail on full screen) float over the messages, so the sale context never scrolls; transaction rendering is unchanged.
 - Conversation keyboard bounds use `conversationViewport` with VisualViewport and optional VirtualKeyboard geometry; fullscreen conversations temporarily request Android layout resizing and measure throughout input focus, restoring browser settings on unmount without reloading messages.
 
 Subdirectories have their own `AGENTS.md` (e.g. `supabase/functions/`); read it before changing files there.

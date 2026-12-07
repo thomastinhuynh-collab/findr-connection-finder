@@ -666,7 +666,7 @@ const ConversationView = ({ searchId, withUserId, embedded = false, onDeleted }:
               )}
             </div>
 
-            <div className="conversation-context min-h-0 shrink-0 overflow-y-auto overscroll-contain">
+            <div className="conversation-context shrink-0">
             {user && partnerId && (
               <ExchangeCard
                 searchId={search.id}

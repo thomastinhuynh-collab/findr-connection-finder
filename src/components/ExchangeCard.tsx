@@ -111,6 +111,7 @@ const ExchangeCard = ({ searchId, searchTitle, searchImage, buyrId, findrId, iAm
 
   return (
     <>
+    <div className={compact ? "relative" : undefined}>
     {compact && (
       <Button variant="ghost" className="h-auto min-h-[44px] w-full justify-between gap-2 rounded-none px-3 text-left text-xs"
         aria-expanded={expanded} aria-controls={`exchange-details-${searchId}`} onClick={() => setExpanded((value) => !value)}>
@@ -118,7 +119,8 @@ const ExchangeCard = ({ searchId, searchTitle, searchImage, buyrId, findrId, iAm
         <span className="shrink-0">{t(expanded ? "exchangeCard.collapse" : "exchangeCard.expand")} <span aria-hidden="true">{expanded ? "−" : "+"}</span></span>
       </Button>
     )}
-    <div id={`exchange-details-${searchId}`} className={compact && !expanded ? "hidden" : undefined}>
+    {/* Plein écran : le détail s'ouvre par-dessus les messages, qui restent la seule zone de défilement. */}
+    <div id={`exchange-details-${searchId}`} className={!compact ? undefined : expanded ? "absolute inset-x-0 top-full z-20 max-h-[45vh] overflow-y-auto overscroll-contain bg-white shadow-lg" : "hidden"}>
     <section aria-label={t("exchangeCard.aria")} className="flex flex-wrap items-center gap-3 border-b px-4 py-3" style={{ borderColor: "#ECE6DA", backgroundColor: "#FFFFFF" }}>
       <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg" style={{ backgroundColor: "#F5F1E8" }}>
         {image && <ContainedPhoto src={image} alt={searchTitle} className="h-full w-full" />}
@@ -166,6 +168,7 @@ const ExchangeCard = ({ searchId, searchTitle, searchImage, buyrId, findrId, iAm
         />
       </div>
     )}
+    </div>
     </div>
     {withdrawError && (
       <p role="alert" className="border-b px-4 py-3 text-sm" style={{ borderColor: "#F3D3C4", backgroundColor: "#FEF1EA", color: "#7A2E14" }}>{withdrawError}</p>
