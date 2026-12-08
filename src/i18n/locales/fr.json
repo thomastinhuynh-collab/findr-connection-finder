@@ -1867,6 +1867,19 @@
     "latest": "Dernier événement",
     "toggleShow": "Afficher le suivi du colis",
     "toggleHide": "Masquer le suivi du colis",
+    "step": {
+      "InfoReceived": "Étiquette créée",
+      "PickedUp": "Pris en charge par le transporteur",
+      "InTransit": "En transit",
+      "AvailableForPickup": "Disponible en point relais",
+      "OutForDelivery": "En cours de livraison",
+      "Delivered": "Livré",
+      "DeliveryFailure": "Échec de livraison",
+      "Exception": "Incident de livraison",
+      "Returning": "Retour à l'expéditeur",
+      "Expired": "Suivi expiré",
+      "other": "Mise à jour du transporteur"
+    },
     "summary": "{{status}} · mis à jour le {{date}}",
     "status": {
       "awaiting": "En attente de prise en charge",

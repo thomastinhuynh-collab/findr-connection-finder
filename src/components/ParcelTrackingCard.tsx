@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { trackingUrl } from "@/lib/tracking";
 import { parcelSummary } from "@/lib/parcelSummary";
+import { trackingStepKey, trackingStepPlace } from "@/lib/trackingStep";
 
 const NAVY = "#070E42";
 const GOLD = "#D9BB87";
@@ -131,8 +132,8 @@ export default function ParcelTrackingCard({ reservationId, carrier, trackingNum
                   {dateFormat.format(new Date(summary.latest.occurred_at))}
                   {summary.latest.is_test ? ` — ${t("parcelTracking.testEvent")}` : ""}
                 </p>
-                <p style={{ color: NAVY }}>{summary.latest.description || summary.latest.status}</p>
-                {summary.latest.location && <p className="text-xs" style={{ color: "#6B6B6B" }}>{summary.latest.location}</p>}
+                <p style={{ color: NAVY }}>{t(`parcelTracking.step.${trackingStepKey(summary.latest.status)}`)}</p>
+                {trackingStepPlace(summary.latest.location) && <p className="text-xs" style={{ color: "#6B6B6B" }}>{trackingStepPlace(summary.latest.location)}</p>}
               </div>
             ) : (
               <p className="border-l-2 pl-3 text-sm" style={{ borderColor: GOLD, color: "#5A5A5A" }}>{t("parcelTracking.awaitingPickup")}</p>
@@ -207,8 +208,8 @@ export default function ParcelTrackingCard({ reservationId, carrier, trackingNum
                   {dateFormat.format(new Date(e.occurred_at))}
                   {e.is_test ? ` — ${t("parcelTracking.testEvent")}` : ""}
                 </p>
-                <p style={{ color: NAVY }}>{e.description || e.status}</p>
-                {e.location && <p className="text-xs" style={{ color: "#666666" }}>{e.location}</p>}
+                <p style={{ color: NAVY }}>{t(`parcelTracking.step.${trackingStepKey(e.status)}`)}</p>
+                {trackingStepPlace(e.location) && <p className="text-xs" style={{ color: "#666666" }}>{trackingStepPlace(e.location)}</p>}
               </li>
             ))}
           </ol>

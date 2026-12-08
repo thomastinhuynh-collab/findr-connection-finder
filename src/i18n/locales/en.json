@@ -1867,6 +1867,19 @@
     "latest": "Latest event",
     "toggleShow": "Show parcel tracking",
     "toggleHide": "Hide parcel tracking",
+    "step": {
+      "InfoReceived": "Label created",
+      "PickedUp": "Picked up by the carrier",
+      "InTransit": "In transit",
+      "AvailableForPickup": "Available at pickup point",
+      "OutForDelivery": "Out for delivery",
+      "Delivered": "Delivered",
+      "DeliveryFailure": "Delivery failed",
+      "Exception": "Delivery incident",
+      "Returning": "Return to sender",
+      "Expired": "Tracking expired",
+      "other": "Carrier update"
+    },
     "summary": "{{status}} · updated {{date}}",
     "status": {
       "awaiting": "Waiting for pickup",
