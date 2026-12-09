@@ -4,6 +4,7 @@ import { classifyProposalTab, netAmount, type FindrProposalFlags } from "./findr
 export interface AccountSaleRow extends FindrProposalFlags {
   id: string;
   title?: string | null;
+  image_url?: string | null;
   reservation_id?: string | null;
   reservation_updated_at?: string | null;
   object_price?: number | null;
@@ -20,7 +21,7 @@ export const pendingEarnings = (rows: AccountSaleRow[]): number =>
 /** « Ventes finalisées » : ventes terminées, de la plus récente à la plus ancienne. */
 export const finalizedSales = (rows: AccountSaleRow[]) =>
   rows.filter((r) => r.payment_status === "termine")
-    .map((r) => ({ id: r.reservation_id ?? r.id, title: r.title ?? null, finalizedAt: r.reservation_updated_at ?? null, net: netAmount(r.object_price, r.findr_fee) }))
+    .map((r) => ({ id: r.reservation_id ?? r.id, title: r.title ?? null, finalizedAt: r.reservation_updated_at ?? null, net: netAmount(r.object_price, r.findr_fee), imageUrl: r.image_url ?? null }))
     .sort((a, b) => new Date(b.finalizedAt ?? 0).getTime() - new Date(a.finalizedAt ?? 0).getTime());
 
 /** Profil complété : photo, nom, ville et description comptent chacun pour un quart. */

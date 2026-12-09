@@ -2124,5 +2124,18 @@
     "postFull": "Post a search",
     "messagerie": "Messages",
     "compte": "My account"
+  },
+  "accountPages": {
+    "back": "My space",
+    "walletTitle": "My wallet",
+    "myFavorites": "My favorites",
+    "keywordAlerts": "Keyword alerts",
+    "settingsTitle": "Settings",
+    "settingsNav": "Settings sections",
+    "sections": {
+      "profil": "My profile",
+      "adresse": "Shipping address",
+      "notifications": "Notifications"
+    }
   }
 }

@@ -2124,5 +2124,18 @@
     "postFull": "Poster une recherche",
     "messagerie": "Messagerie",
     "compte": "Mon compte"
+  },
+  "accountPages": {
+    "back": "Mon espace",
+    "walletTitle": "Mon porte-monnaie",
+    "myFavorites": "Mes favoris",
+    "keywordAlerts": "Alertes mots-clés",
+    "settingsTitle": "Paramètres",
+    "settingsNav": "Rubriques des paramètres",
+    "sections": {
+      "profil": "Mon profil",
+      "adresse": "Adresse d'expédition",
+      "notifications": "Notifications"
+    }
   }
 }

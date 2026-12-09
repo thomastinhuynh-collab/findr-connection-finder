@@ -40,44 +40,18 @@ import { useUnreadExchanges } from "@/hooks/useUnreadExchanges";
 import { classifySearchTab, excludeWithdrawn } from "@/lib/buyrSearchRows";
 import MessageEmailPreference from "@/components/MessageEmailPreference";
 
-type StripeSyncStatus = { complete: boolean; details_submitted: boolean; payouts_enabled: boolean; transfers: string | null };
-const FindrEmptyState = ({ text }: { text: string }) => {
-  const { t } = useTranslation();
-  return (
-    <div className="py-12 text-center rounded-xl" style={{ border: "1px dashed #D4CCBC", backgroundColor: "#FAF7F2" }}>
-      <p className="mb-4 text-sm max-w-md mx-auto" style={{ color: "#374151" }}>{text}</p>
-      <Link to="/je-deviens-findr" className="inline-flex items-center min-h-11 text-sm font-semibold underline-offset-4 hover:underline" style={{ color: "#070E42" }}>
-        {t("mySpace.tabs.empty.cta")} →
-      </Link>
-    </div>
-  );
-};
+import { useMyProfile } from "@/hooks/useMyProfile";
+import { useFindrSales, enrichProposals } from "@/hooks/useFindrSales";
+import { useStripeOnboarding } from "@/hooks/useStripeOnboarding";
+import StripeInfoDialog from "@/components/account/StripeInfoDialog";
+import StripeStatus from "@/components/account/StripeStatus";
+import PendingEarnings from "@/components/account/PendingEarnings";
+import FinalizedSalesList from "@/components/account/FinalizedSalesList";
+import FavoritesList from "@/components/account/FavoritesList";
+import ProfileAbout from "@/components/account/ProfileAbout";
+import EditProfileDialog from "@/components/account/EditProfileDialog";
+import { ACCOUNT_CARD, ACCOUNT_CARD_STYLE, ACCOUNT_H2, ACCOUNT_H3 } from "@/components/account/ui";
 
-
-interface Profile {
-  id: string;
-  notify_message_emails?: boolean;
-  full_name: string | null;
-  ship_from_first_name?: string | null;
-  ship_from_last_name?: string | null;
-  ship_from_street?: string | null;
-  ship_from_postal_code?: string | null;
-  ship_from_city?: string | null;
-  ship_from_updated_at?: string | null;
-  avatar_url: string | null;
-  banner_url: string | null;
-  bio: string | null;
-  is_findr: boolean;
-  is_premium: boolean | null;
-  xp_points: number;
-  level: number;
-  city: string | null;
-  stripe_account_id?: string | null;
-  stripe_onboarding_complete?: boolean | null;
-  negative_balance?: number | null;
-  payout_hold?: boolean | null;
-
-}
 
 
 interface SearchItem {
@@ -122,24 +96,14 @@ const MySpace = () => {
   const { user, loading } = useAuth();
   const { toast } = useToast();
   const { t, i18n } = useTranslation();
-  const { startOnboarding, loading: stripeLoading } = useStripeConnect();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const bannerInputRef = useRef<HTMLInputElement>(null);
-  const [stripeVerifying, setStripeVerifying] = useState(false);
-  const [stripeStatus, setStripeStatus] = useState<StripeSyncStatus | null>(null);
-  const [stripeCompleteBanner, setStripeCompleteBanner] = useState(
-    () => typeof window !== "undefined" && sessionStorage.getItem("findr_stripe_banner") === "show"
-  );
-  const stripeReturnHandled = useRef(false);
-  const stripeAutoSynced = useRef(false);
-  const [profile, setProfile] = useState<Profile | null>(null);
+  const { profile, refetch: fetchProfile } = useMyProfile(user?.id);
   const [searches, setSearches] = useState<SearchItem[]>([]);
   const [loadingSearches, setLoadingSearches] = useState(true);
   const [searchesError, setSearchesError] = useState(false);
-  const [proposalsError, setProposalsError] = useState(false);
   const [evaluations, setEvaluations] = useState<Evaluation[]>([]);
-  const [favorites, setFavorites] = useState<any[]>([]);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [uploadingBanner, setUploadingBanner] = useState(false);
   // Repositionnement de la bannière
@@ -160,16 +124,7 @@ const MySpace = () => {
   const [findrActionByProposal, setFindrActionByProposal] = useState<Record<string, "dispute" | "ship">>({});
   const [hasCommission, setHasCommission] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
-  const [stripeModalOpen, setStripeModalOpen] = useState(false);
-  const [editForm, setEditForm] = useState({ full_name: "", bio: "", city: "" });
-  const [savingProfile, setSavingProfile] = useState(false);
-  const [myProposals, setMyProposals] = useState<any[]>([]);
-  const [loadingProposals, setLoadingProposals] = useState(false);
-  const PANEL_PAGE_SIZE = 20;
-  const [hasMoreProposals, setHasMoreProposals] = useState(false);
-  const [loadingMoreProposals, setLoadingMoreProposals] = useState(false);
-  const [hasMoreFavorites, setHasMoreFavorites] = useState(false);
-  const [loadingMoreFavorites, setLoadingMoreFavorites] = useState(false);
+  const { sales: myProposals } = useFindrSales(user?.id);
   const [searchParams, setSearchParams] = useSearchParams();
   const unreadExchanges = useUnreadExchanges();
   const location = useLocation();
@@ -197,37 +152,7 @@ const MySpace = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.hash, activeSection, !!profile]);
 
-  const openEditProfile = () => {
-    setEditForm({
-      full_name: profile?.full_name || "",
-      bio: profile?.bio || "",
-      city: profile?.city || "",
-    });
-    setEditOpen(true);
-  };
-
-  const handleSaveProfile = async () => {
-    if (!user) return;
-    setSavingProfile(true);
-    try {
-      const { error } = await supabase
-        .from("profiles")
-        .update({
-          full_name: editForm.full_name.trim() || null,
-          bio: editForm.bio.trim() || null,
-          city: editForm.city.trim() || null,
-        } as any)
-        .eq("user_id", user.id);
-      if (error) throw error;
-      await fetchProfile();
-      toast({ title: t("mySpace.profileUpdated") });
-      setEditOpen(false);
-    } catch (err: any) {
-      toast({ title: t("common.error"), description: err.message, variant: "destructive" });
-    } finally {
-      setSavingProfile(false);
-    }
-  };
+  const openEditProfile = () => setEditOpen(true);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -235,89 +160,17 @@ const MySpace = () => {
     }
   }, [user, loading, navigate]);
 
-  // Synchronise l'état de l'inscription Stripe depuis Stripe
-  const syncStripeAccount = async (): Promise<StripeSyncStatus | null> => {
-    try {
-      const { data } = await supabase.functions.invoke("sync-stripe-account");
-      if (!data || typeof data.complete !== "boolean") return null;
-      setStripeStatus(data);
-      return data;
-    } catch {
-      return null;
-    }
-  };
-
-  const showStripeBanner = () => {
-    sessionStorage.setItem("findr_stripe_banner", "show");
-    setStripeCompleteBanner(true);
-  };
-  const dismissStripeBanner = () => {
-    sessionStorage.setItem("findr_stripe_banner", "dismissed");
-    setStripeCompleteBanner(false);
-  };
-
-  // Vérification : synchro immédiate puis toutes les 3 s pendant 30 s au plus
-  const stripeVerifyCancelled = useRef(false);
-  const runStripeVerification = async (poll = true) => {
-    stripeVerifyCancelled.current = false;
-    setStripeVerifying(true);
-    const start = Date.now();
-    let status = await syncStripeAccount();
-    while (poll && !status?.complete && !stripeVerifyCancelled.current && Date.now() - start < 30000) {
-      await new Promise((r) => setTimeout(r, 3000));
-      if (stripeVerifyCancelled.current) return;
-      status = await syncStripeAccount();
-    }
-    if (stripeVerifyCancelled.current) return;
-    await fetchProfile();
-    setStripeVerifying(false);
-    if (status?.complete) showStripeBanner();
-  };
-
-  // Retour depuis l'onboarding Stripe (attend que l'utilisateur soit chargé)
-  useEffect(() => {
-    if (!user) return;
-    const status = new URLSearchParams(window.location.search).get("stripe");
-    if (!status) return;
-    window.history.replaceState({}, "", "/mon-espace");
-    if (status === "success") {
-      stripeReturnHandled.current = true;
-      runStripeVerification();
-      return () => { stripeVerifyCancelled.current = true; setStripeVerifying(false); };
-    }
-    if (status === "refresh") {
-      toast({
-        title: t("mySpace.setupIncomplete"),
-        description: t("mySpace.setupResume"),
-        variant: "destructive",
-      });
-    }
-    fetchProfile();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.id]);
-
-  // Compte Stripe existant mais incomplet à l'ouverture : une synchronisation
-  useEffect(() => {
-    if (!user || !profile || stripeReturnHandled.current || stripeAutoSynced.current) return;
-    if (profile.stripe_account_id && profile.stripe_onboarding_complete !== true) {
-      stripeAutoSynced.current = true;
-      syncStripeAccount().then((s) => { if (s?.complete) fetchProfile(); });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.id, profile?.stripe_account_id, profile?.stripe_onboarding_complete]);
+  const stripe = useStripeOnboarding({ userId: user?.id, profile, refetchProfile: fetchProfile, path: "/mon-espace" });
 
 
 
   useEffect(() => {
     if (user) {
       lastFocusRefresh.current = Date.now();
-      fetchProfile();
       fetchSearches();
       fetchEvaluations();
-      fetchFavorites();
       fetchGamificationFlag();
       fetchActivityFlags();
-      fetchMyProposals();
       fetchFindrActions();
     }
   }, [user]);
@@ -330,61 +183,6 @@ const MySpace = () => {
     if (data) setGamificationEnabled(!!data.gamification_enabled);
   };
 
-  const fetchMyProposals = async (from = 0, append = false) => {
-    if (!user) return;
-    if (append) setLoadingMoreProposals(true);
-    else setLoadingProposals(true);
-    setProposalsError(false);
-    const { data, error: propError } = await supabase
-      .from("proposals")
-      .select("id, title, description, proposed_price, image_urls, status, created_at, search_id, source_lang")
-      .eq("findr_id", user.id)
-      .order("created_at", { ascending: false })
-      .limit(500);
-    if (propError) { setProposalsError(true); setLoadingProposals(false); setLoadingMoreProposals(false); return; }
-    const rows = data || [];
-    setHasMoreProposals(false);
-    const withSearch = await enrichProposals(rows);
-    const ids = rows.map((r) => r.id);
-    const { data: resRows } = ids.length
-      ? await supabase.from("reservations")
-          .select("id, proposal_id, payment_status, delivery_type, label_provided_at, label_deadline_at, shipped_at, delivered_at, tracking_review_notified_at, dispute_open, object_price, findr_fee, updated_at")
-          .eq("findr_id", user.id).in("proposal_id", ids).order("updated_at", { ascending: false })
-      : { data: [] as any[] };
-    const resByProposal = new Map<string, any>();
-    for (const r of resRows || []) {
-      const prev = resByProposal.get(r.proposal_id);
-      if (!prev || (prev.payment_status === "annule" && r.payment_status !== "annule")) resByProposal.set(r.proposal_id, r);
-    }
-    setMyProposals(withSearch.map((p: any) => {
-      const r = resByProposal.get(p.id);
-      return {
-        ...p, proposalStatus: p.status, image_url: p.image_urls?.[0] ?? null, category: p.search?.category ?? null,
-        buyr_first_name: p.search?.owner_name ? String(p.search.owner_name).trim().split(/\s+/)[0] : null,
-        reservation_id: r?.id ?? null, payment_status: r?.payment_status ?? null, delivery_type: r?.delivery_type ?? null,
-        label_provided_at: r?.label_provided_at ?? null, label_deadline_at: r?.label_deadline_at ?? null,
-        shipped_at: r?.shipped_at ?? null, delivered_at: r?.delivered_at ?? null,
-        tracking_review_notified_at: r?.tracking_review_notified_at ?? null, dispute_open: r?.dispute_open ?? false,
-        object_price: r?.object_price ?? null, findr_fee: r?.findr_fee ?? null, reservation_updated_at: r?.updated_at ?? null,
-      };
-    }));
-    setLoadingProposals(false);
-    setLoadingMoreProposals(false);
-  };
-
-  const enrichProposals = async (rows: any[]) => {
-    const searchIds = [...new Set(rows.map((p) => p.search_id))];
-    const { data: searchRows } = searchIds.length
-      ? await supabase.from("searches").select("id, title, description, source_lang, user_id, category").in("id", searchIds)
-      : { data: [] as any[] };
-    const ownerIds = [...new Set((searchRows || []).map((r: any) => r.user_id))];
-    const { data: ownerRows } = ownerIds.length
-      ? await supabase.from("profiles").select("user_id, full_name").in("user_id", ownerIds)
-      : { data: [] as any[] };
-    const ownerName = new Map((ownerRows || []).map((o: any) => [o.user_id, o.full_name]));
-    const searchById = new Map((searchRows || []).map((r: any) => [r.id, { ...r, owner_name: ownerName.get(r.user_id) || null }]));
-    return rows.map((p) => ({ ...p, search: searchById.get(p.search_id) || null }));
-  };
 
   const fetchFindrActions = async () => {
     if (!user) return;
@@ -476,11 +274,6 @@ const MySpace = () => {
   };
 
 
-  const fetchProfile = async () => {
-    if (!user) return;
-    const { data } = await supabase.rpc("get_my_profile");
-    if (data) setProfile(data as any);
-  };
 
   const fetchSearches = async () => {
     if (!user) return;
@@ -615,48 +408,6 @@ const MySpace = () => {
     if (data) setEvaluations(data as any);
   };
 
-  const fetchFavorites = async (from = 0, append = false) => {
-    if (!user) return;
-    if (append) setLoadingMoreFavorites(true);
-    const { data: favData } = await supabase
-      .from("favorites")
-      .select("search_id, created_at")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false })
-      .range(from, from + PANEL_PAGE_SIZE - 1);
-
-    setHasMoreFavorites((favData?.length ?? 0) === PANEL_PAGE_SIZE);
-
-    if (favData && favData.length > 0) {
-      const searchIds = favData.map(f => f.search_id);
-      const { data: searchesData } = await supabase
-        .from("searches")
-        .select("id, title, description, category, budget_min, budget_max, urgency, image_url, user_id, source_lang")
-        .in("id", searchIds);
-
-      if (searchesData) {
-        const userIds = [...new Set(searchesData.map(s => s.user_id))];
-        const { data: profiles } = await supabase
-          .from("profiles")
-          .select("user_id, city")
-          .in("user_id", userIds);
-
-        const cityMap = new Map(profiles?.map(p => [p.user_id, p.city]) || []);
-
-        const order = new Map(searchIds.map((id, i) => [id, i]));
-        const enriched = searchesData
-          .map(s => ({
-            ...s,
-            city: cityMap.get(s.user_id) || "France",
-          }))
-          .sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
-        setFavorites((prev) => (append ? [...prev, ...enriched] : enriched));
-      }
-    } else if (!append) {
-      setFavorites([]);
-    }
-    setLoadingMoreFavorites(false);
-  };
 
   const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -848,14 +599,14 @@ const MySpace = () => {
       
       <main className="pt-24 pb-16">
         <div className="px-6 md:px-12 lg:px-16 mx-auto">
-          {stripeCompleteBanner && (
+          {stripe.banner && (
             <div role="status" className="mb-6 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 border border-success/40 bg-success/10">
               <p className="text-sm font-medium text-success">{t("mySpace.stripeCompleteBanner")}</p>
               <div className="flex items-center gap-4">
                 <button type="button" className="text-sm font-semibold underline text-success" onClick={() => selectSection("compte", "paiements")}>
                   {t("mySpace.stripeCompleteLink")}
                 </button>
-                <button type="button" aria-label={t("mySpace.stripeCompleteClose")} className="text-lg leading-none text-success" onClick={dismissStripeBanner}>
+                <button type="button" aria-label={t("mySpace.stripeCompleteClose")} className="text-lg leading-none text-success" onClick={stripe.dismissBanner}>
                   ×
                 </button>
               </div>
@@ -1079,7 +830,7 @@ const MySpace = () => {
               items={todoItems}
               error={todoError}
               onRetry={retryTodos}
-              onStripe={() => setStripeModalOpen(true)}
+              onStripe={stripe.openModal}
               onShipFrom={() => {
                 selectSection("compte", "adresse");
               }}
@@ -1088,39 +839,7 @@ const MySpace = () => {
             <OngoingSalesBlock userId={user.id} />
             </>)}
 
-            {/* Modale d'information avant redirection Stripe */}
-            <Dialog open={stripeModalOpen} onOpenChange={setStripeModalOpen}>
-              <DialogContent className="sm:max-w-md" style={{ backgroundColor: '#FBFAF6' }}>
-                <DialogHeader>
-                  <DialogTitle style={{ fontFamily: "'Playfair Display', serif", color: '#070E42' }}>
-                    {t("mySpace.payments.modalTitle")}
-                  </DialogTitle>
-                </DialogHeader>
-                <p className="text-sm leading-relaxed" style={{ color: '#4B5563' }}>
-                  {t("mySpace.payments.modalBody")}
-                </p>
-                <DialogFooter className="flex items-center justify-between gap-3 sm:justify-between">
-                  <Button
-                    variant="ghost"
-                    onClick={() => setStripeModalOpen(false)}
-                    style={{ color: '#6B7280' }}
-                  >
-                    {t("mySpace.payments.cancel")}
-                  </Button>
-                  <Button
-                    onClick={() => { setStripeModalOpen(false); startOnboarding(); }}
-                    disabled={stripeLoading}
-                    style={{ backgroundColor: '#070E42', color: '#F5F0EA' }}
-                  >
-                    {stripeLoading ? (
-                      <><Loader2 className="w-4 h-4 mr-2 animate-spin" />{t("mySpace.payments.redirecting")}</>
-                    ) : (
-                      <>{t("mySpace.payments.continue")}</>
-                    )}
-                  </Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
+            <StripeInfoDialog stripe={stripe} />
 
             {/* Navigation entre les rubriques */}
             <nav aria-label={t("mySpace.sections.nav")} className="mb-6 border-b max-[640px]:hidden" style={{ borderColor: "#E5E1D8" }}>
@@ -1163,77 +882,22 @@ const MySpace = () => {
             </nav>
 
             <div>
-            {activeSection === "compte" && (() => {
-              const completion = profileCompletion(profile);
-              const finalized = finalizedSales(myProposals);
-              const pill = (text: string, done: boolean) => (
-                <span className="inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold" style={done ? { backgroundColor: "#E7F3EC", color: "#1F6B47", border: "1px solid #B7D9C5" } : { backgroundColor: "#FBF3E2", color: "#6B4F12", border: "1px solid #D9BB87" }}>{text}</span>
-              );
-              const card = "rounded-xl p-5 bg-white scroll-mt-28";
-              const cardStyle = { border: "1px solid #E5E1D8" };
-              const h2 = { fontSize: 17, fontWeight: 600, color: "#070E42" } as const;
-              return (
+            {activeSection === "compte" && (
               <div className="w-full space-y-6">
-                <section aria-labelledby="about-heading" className={card} style={cardStyle}>
-                  <h2 id="about-heading" className="mb-3" style={h2}>{t("mySpace.account.aboutTitle")}</h2>
-                  <p className="text-sm leading-relaxed" style={{ color: profile.bio ? "#374151" : "#6B7280" }}>{profile.bio || t("mySpace.account.noBio")}</p>
-                  <div className="mt-4">
-                    <p className="text-xs mb-1.5" style={{ color: "#4B5563" }}>{t("mySpace.account.completion", { n: completion })}</p>
-                    <div role="progressbar" aria-valuenow={completion} aria-valuemin={0} aria-valuemax={100} aria-label={t("mySpace.account.completion", { n: completion })} className="h-2 w-full rounded-full overflow-hidden" style={{ backgroundColor: "#ECE6DA" }}>
-                      <div className="h-full rounded-full" style={{ width: `${completion}%`, backgroundColor: "#070E42" }} />
-                    </div>
-                  </div>
-                  <button type="button" onClick={openEditProfile} className="mt-3 min-h-[44px] text-sm font-semibold underline" style={{ color: "#070E42" }}>
-                    {t("mySpace.account.editBio")}
-                  </button>
-                </section>
+                <ProfileAbout profile={profile} onEdit={openEditProfile} />
 
-                <section id="paiements" aria-labelledby="payments-heading" className={card} style={cardStyle}>
-                  <h2 id="payments-heading" className="mb-1" style={h2}>{t("mySpace.account.paymentsTitle")}</h2>
+                <section id="paiements" aria-labelledby="payments-heading" className={ACCOUNT_CARD} style={ACCOUNT_CARD_STYLE}>
+                  <h2 id="payments-heading" className="mb-1" style={ACCOUNT_H2}>{t("mySpace.account.paymentsTitle")}</h2>
                   <p className="text-sm mb-3" style={{ color: "#4B5563" }}>{t("mySpace.payments.description")}</p>
-                  <div className="flex flex-wrap items-center gap-3" role="status">
-                    {profile.stripe_onboarding_complete ? pill(t("mySpace.account.stripeDone"), true)
-                      : stripeVerifying ? (
-                        <span className="text-sm inline-flex items-center" style={{ color: "#4B5563" }}><Loader2 className="w-4 h-4 mr-2 animate-spin" />{t("mySpace.payments.verifying")}</span>
-                      ) : profile.stripe_account_id && stripeStatus?.details_submitted ? (<>
-                        {pill(t("mySpace.account.stripeReview"), false)}
-                        <Button variant="outline" onClick={() => runStripeVerification(false)}>{t("mySpace.payments.checkAgain")}</Button>
-                      </>) : (<>
-                        {pill(t("mySpace.account.stripeTodo"), false)}
-                        <Button onClick={() => setStripeModalOpen(true)} disabled={stripeLoading} style={{ backgroundColor: "#070E42", color: "#F5F0EA" }}>
-                          {stripeLoading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />{t("mySpace.payments.redirecting")}</> : t("mySpace.account.stripeFinish")}
-                        </Button>
-                      </>)}
-                  </div>
+                  <StripeStatus profile={profile} stripe={stripe} />
 
                   <div className="mt-5 space-y-3">
                     {user && <NegativeBalanceBanner userId={user.id} negativeBalance={Number(profile?.negative_balance ?? 0)} />}
-                    <div className="rounded-xl p-4" style={{ backgroundColor: "#FAF7F2", border: "1px solid #ECE6DA" }}>
-                      <h3 className="text-xs font-semibold uppercase tracking-wider" style={{ color: "#4B5563" }}>{t("mySpace.account.pendingTitle")}</h3>
-                      <p className="mt-1" style={{ fontSize: 22, fontWeight: 700, color: "#070E42" }}>{formatPrice(pendingEarnings(myProposals), i18n.language)}</p>
-                      <p className="text-xs mt-1" style={{ color: "#4B5563" }}>{t("mySpace.account.pendingText")}</p>
-                    </div>
+                    <PendingEarnings amount={pendingEarnings(myProposals)} />
                   </div>
 
-                  <h3 className="mt-6 mb-2" style={{ fontSize: 15, fontWeight: 600, color: "#070E42" }}>{t("mySpace.account.finalizedTitle")}</h3>
-                  {finalized.length === 0 ? (
-                    <p className="text-sm" style={{ color: "#6B7280" }}>{t("mySpace.account.finalizedEmpty")}</p>
-                  ) : (
-                    <ul className="divide-y rounded-lg border" style={{ borderColor: "#E5E1D8" }}>
-                      {finalized.map((f) => (
-                        <li key={f.id} className="flex items-center justify-between gap-3 p-3">
-                          <div className="min-w-0">
-                            <p className="text-sm font-medium break-words" style={{ color: "#070E42" }}>{f.title}</p>
-                            {f.finalizedAt && <p className="text-xs" style={{ color: "#4B5563" }}>{t("mySpace.account.finalizedOn", { date: new Date(f.finalizedAt).toLocaleDateString(i18n.language) })}</p>}
-                          </div>
-                          <div className="text-right shrink-0">
-                            <p className="text-xs" style={{ color: "#4B5563" }}>{t("mySpace.account.youReceive")}</p>
-                            <p className="text-sm font-semibold" style={{ color: "#070E42" }}>{f.net == null ? "—" : formatPrice(f.net, i18n.language)}</p>
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+                  <h3 className="mt-6 mb-2" style={ACCOUNT_H3}>{t("mySpace.account.finalizedTitle")}</h3>
+                  <FinalizedSalesList sales={finalizedSales(myProposals)} />
                   <p className="text-xs mt-4" style={{ color: "#4B5563" }}>{t("mySpace.account.bankDelay")}</p>
                 </section>
 
@@ -1243,47 +907,17 @@ const MySpace = () => {
 
                 <MessageEmailPreference enabled={profile.notify_message_emails ?? true} onSaved={fetchProfile} />
 
-                <section id="favoris" aria-labelledby="fav-section-heading" className={card} style={cardStyle}>
-                  <h2 id="fav-section-heading" className="mb-4" style={h2}>{t("mySpace.account.favTitle")}</h2>
-                  <h3 className="mb-3" style={{ fontSize: 15, fontWeight: 600, color: "#070E42" }}>{t("mySpace.tabs.favoritesTitle")}</h3>
-                  {favorites.length === 0 ? (
-                    <FindrEmptyState text={t("mySpace.tabs.empty.favorites")} />
-                  ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      {favorites.map((search) => (
-                        <Link key={search.id} to={`/recherche/${search.id}`} className="flex items-center gap-3 rounded-lg p-2 bg-white border hover:shadow-md transition-shadow min-h-[44px]" style={{ borderColor: "#E5E1D8" }}>
-                          <div className="w-16 h-16 flex-shrink-0 rounded-md overflow-hidden" style={{ backgroundColor: "#F5F0EA" }}>
-                            {search.image_url && <img src={search.image_url} alt="" className="w-full h-full object-cover" loading="lazy" />}
-                          </div>
-                          <div className="min-w-0">
-                            <TranslatedContent type="search" id={search.id} title={search.title} description={search.description} sourceLang={search.source_lang}>
-                              {({ title }) => <p className="font-semibold text-sm line-clamp-2" style={{ color: "#070E42" }}>{title}</p>}
-                            </TranslatedContent>
-                            <p className="text-xs mt-0.5" style={{ color: "#4B5563" }}>
-                              {search.budget_min != null && search.budget_max != null
-                                ? `${formatPrice(Number(search.budget_min), i18n.language)} – ${formatPrice(Number(search.budget_max), i18n.language)}`
-                                : t("mySpace.ui.budgetUndefined")}
-                            </p>
-                          </div>
-                        </Link>
-                      ))}
-                      {hasMoreFavorites && (
-                        <div className="md:col-span-2 flex justify-center pt-1">
-                          <Button variant="outline" size="sm" disabled={loadingMoreFavorites} onClick={() => fetchFavorites(favorites.length, true)}>
-                            {loadingMoreFavorites ? t("common.loading") : t("mySpace.loadMore")}
-                          </Button>
-                        </div>
-                      )}
-                    </div>
-                  )}
+                <section id="favoris" aria-labelledby="fav-section-heading" className={ACCOUNT_CARD} style={ACCOUNT_CARD_STYLE}>
+                  <h2 id="fav-section-heading" className="mb-4" style={ACCOUNT_H2}>{t("mySpace.account.favTitle")}</h2>
+                  <h3 className="mb-3" style={ACCOUNT_H3}>{t("mySpace.tabs.favoritesTitle")}</h3>
+                  <FavoritesList userId={user.id} />
                   <div className="pt-6 mt-6 border-t" style={{ borderColor: "#E5E1D8" }}>
-                    <h3 className="mb-3" style={{ fontSize: 15, fontWeight: 600, color: "#070E42" }}>{t("keywordAlerts.title")}</h3>
+                    <h3 className="mb-3" style={ACCOUNT_H3}>{t("keywordAlerts.title")}</h3>
                     <KeywordAlertsPanel />
                   </div>
                 </section>
               </div>
-              );
-            })()}
+            )}
 
             {activeSection === "recherches" && (
               <div>
@@ -1337,59 +971,7 @@ const MySpace = () => {
 
       <Footer />
 
-      <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle style={{ color: '#070E42' }}>{t("mySpace.ui.editProfile")}</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4 py-2 max-h-[70vh] overflow-y-auto pr-1">
-            <div className="space-y-1.5">
-              <Label htmlFor="edit-name">{t("mySpace.ui.fullName")}</Label>
-              <Input
-                id="edit-name"
-                value={editForm.full_name}
-                onChange={(e) => setEditForm((f) => ({ ...f, full_name: e.target.value }))}
-                placeholder={t("mySpace.ui.fullNamePlaceholder")}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="edit-city">{t("mySpace.ui.city")}</Label>
-              <Input
-                id="edit-city"
-                value={editForm.city}
-                onChange={(e) => setEditForm((f) => ({ ...f, city: e.target.value }))}
-                placeholder={t("mySpace.ui.cityPlaceholder")}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="edit-bio">{t("mySpace.ui.bio")}</Label>
-              <Textarea
-                id="edit-bio"
-                value={editForm.bio}
-                onChange={(e) => setEditForm((f) => ({ ...f, bio: e.target.value }))}
-                placeholder={t("mySpace.ui.bioPlaceholder")}
-                rows={4}
-                maxLength={500}
-              />
-              <p className="text-xs" style={{ color: '#9A8F84' }}>
-                {editForm.bio.length}/500
-              </p>
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setEditOpen(false)} disabled={savingProfile}>
-              {t("mySpace.payments.cancel")}
-            </Button>
-            <Button
-              onClick={handleSaveProfile}
-              disabled={savingProfile}
-              style={{ backgroundColor: '#070E42', color: '#F5F0EA' }}
-            >
-              {savingProfile ? t("mySpace.ui.saving") : t("mySpace.ui.save")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <EditProfileDialog open={editOpen} onOpenChange={setEditOpen} profile={profile} onSaved={fetchProfile} />
     </div>
   );
 };

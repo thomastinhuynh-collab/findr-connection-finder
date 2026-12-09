@@ -41,6 +41,9 @@ const AdminDisputes = lazy(() => import("./pages/AdminDisputes"));
 const AdminReports = lazy(() => import("./pages/AdminReports"));
 const AdminShippingRates = lazy(() => import("./pages/AdminShippingRates"));
 const Transaction = lazy(() => import("./pages/Transaction"));
+const Wallet = lazy(() => import("./pages/Wallet"));
+const Favorites = lazy(() => import("./pages/Favorites"));
+const Settings = lazy(() => import("./pages/Settings"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
@@ -77,6 +80,9 @@ const App = () => (
               <Route path="/mes-propositions" element={<Navigate to="/messagerie" replace />} />
               <Route path="/poster" element={<ProtectedRoute><PostSearch /></ProtectedRoute>} />
               <Route path="/mon-espace" element={<ProtectedRoute><MySpace /></ProtectedRoute>} />
+              <Route path="/portefeuille" element={<ProtectedRoute><Wallet /></ProtectedRoute>} />
+              <Route path="/favoris" element={<ProtectedRoute><Favorites /></ProtectedRoute>} />
+              <Route path="/parametres" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
               <Route path="/profil/:userId" element={<PublicProfile />} />
               <Route path="/profil/:userId/evaluations" element={<UserEvaluations />} />
               <Route path="/premium" element={<Premium />} />
