@@ -18,6 +18,11 @@ export const pendingEarnings = (rows: AccountSaleRow[]): number =>
   round(rows.filter((r) => classifyProposalTab(r) === "ongoing" && !r.dispute_open)
     .reduce((s, r) => s + (netAmount(r.object_price, r.findr_fee) ?? 0), 0));
 
+/** Ventes en cours comptées dans « Argent en attente » : payées, non finalisées, hors litige ouvert. */
+export const pendingSales = (rows: AccountSaleRow[]) =>
+  rows.filter((r) => classifyProposalTab(r) === "ongoing" && !r.dispute_open)
+    .map((r) => ({ id: r.reservation_id ?? r.id, title: r.title ?? null, finalizedAt: null as string | null, net: netAmount(r.object_price, r.findr_fee), imageUrl: r.image_url ?? null }));
+
 /** « Ventes finalisées » : ventes terminées, de la plus récente à la plus ancienne. */
 export const finalizedSales = (rows: AccountSaleRow[]) =>
   rows.filter((r) => r.payment_status === "termine")

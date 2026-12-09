@@ -11,11 +11,11 @@ vi.mock("@/components/MySpaceBottomBar", () => ({ default: () => null }));
 vi.mock("@/components/VintageBackground", () => ({ default: () => null }));
 vi.mock("@/components/BackButton", () => ({ default: () => null }));
 vi.mock("@/components/ScrollToTop", () => ({ default: () => null }));
-vi.mock("@/pages/Wallet", () => ({ default: () => <div data-testid="page-portefeuille" /> }));
+vi.mock("@/pages/Earnings", () => ({ default: () => <div data-testid="page-gains" /> }));
 vi.mock("@/pages/Favorites", () => ({ default: () => <div data-testid="page-favoris" /> }));
 vi.mock("@/pages/Settings", () => ({ default: () => <div data-testid="page-parametres" /> }));
 
-const PAGES = [["/portefeuille", "page-portefeuille"], ["/favoris", "page-favoris"], ["/parametres#adresse", "page-parametres"]] as const;
+const PAGES = [["/gains", "page-gains"], ["/favoris", "page-favoris"], ["/parametres#adresse", "page-parametres"]] as const;
 beforeEach(() => { localStorage.clear(); auth.user = null; auth.loading = false; });
 afterEach(cleanup);
 

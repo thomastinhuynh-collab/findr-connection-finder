@@ -3,9 +3,10 @@ import { formatPrice } from "@/lib/fees";
 
 export interface FinalizedSale { id: string; title: string | null; finalizedAt: string | null; net: number | null; imageUrl?: string | null }
 
-/** Liste des ventes finalisées : titre, date de finalisation, montant que le findr reçoit (photo en option). */
-const FinalizedSalesList = ({ sales, withPhoto = false }: { sales: FinalizedSale[]; withPhoto?: boolean }) => {
+/** Liste de ventes : titre, date de finalisation si connue, montant que le findr reçoit (photo en option). */
+const FinalizedSalesList = ({ sales, withPhoto = false, hideEmpty = false }: { sales: FinalizedSale[]; withPhoto?: boolean; hideEmpty?: boolean }) => {
   const { t, i18n } = useTranslation();
+  if (sales.length === 0 && hideEmpty) return null;
   if (sales.length === 0) return <p className="text-sm" style={{ color: "#6B7280" }}>{t("mySpace.account.finalizedEmpty")}</p>;
   return (
     <ul className="divide-y rounded-lg border" style={{ borderColor: "#E5E1D8" }}>

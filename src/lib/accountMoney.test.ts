@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { pendingEarnings, finalizedSales, profileCompletion } from "./accountMoney";
+import { pendingEarnings, pendingSales, finalizedSales, profileCompletion } from "./accountMoney";
 
 const b = { created_at: "2026-01-01T00:00:00Z", proposalStatus: "accepted_pending" };
 
@@ -20,6 +20,7 @@ describe("accountMoney", () => {
       { ...b, id: "2", payment_status: "livre", dispute_open: true, object_price: 100, findr_fee: 4 },
     ];
     expect(pendingEarnings(rows)).toBe(48);
+    expect(pendingSales(rows).map((r) => [r.id, r.net])).toEqual([["1", 48]]);
   });
   it("ventes finalisées : seulement terminées, montant net enregistré, plus récente d'abord", () => {
     const rows = [
