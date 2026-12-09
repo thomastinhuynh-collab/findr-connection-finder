@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Bell, Mail } from "lucide-react";
+import { Bell, Heart, Mail } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useUnreadExchanges } from "@/hooks/useUnreadExchanges";
 import {
@@ -40,9 +40,11 @@ const formatTime = (dateString: string) => {
 interface HeaderActionsProps {
   /** gold = dark header (homepage), navy = light header */
   variant?: "gold" | "navy";
+  /** Affiche le cœur « Favoris » (barre du haut sur ordinateur). */
+  favorites?: boolean;
 }
 
-const HeaderActions = ({ variant = "navy" }: HeaderActionsProps) => {
+const HeaderActions = ({ variant = "navy", favorites = false }: HeaderActionsProps) => {
   const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -51,6 +53,7 @@ const HeaderActions = ({ variant = "navy" }: HeaderActionsProps) => {
   const unreadExchanges = useUnreadExchanges();
   const { pathname } = useLocation();
   const onMessaging = pathname === "/messagerie" || pathname.startsWith("/messagerie/");
+  const onFavorites = pathname === "/favoris";
 
   const color = variant === "gold" ? GOLD : NAVY;
 
@@ -147,6 +150,18 @@ const HeaderActions = ({ variant = "navy" }: HeaderActionsProps) => {
 
   return (
     <div style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+      {favorites && (
+        <Link
+          to="/favoris"
+          aria-label={t("accountMenu.favoritesAria")}
+          aria-current={onFavorites ? "page" : undefined}
+          className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+          style={{ ...iconButtonStyle, color: onFavorites ? GOLD : color, minWidth: 44, minHeight: 44 }}
+        >
+          <Heart size={20} strokeWidth={onFavorites ? 2 : 1.6} />
+        </Link>
+      )}
+
       {/* Messagerie : lien direct, chiffre doré = conversations avec des non lus */}
       <Link
         to="/messagerie"

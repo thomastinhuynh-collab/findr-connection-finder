@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import AuthModal from "@/components/AuthModal";
 import { useAuth } from "@/hooks/useAuth";
 import HeaderActions from "@/components/HeaderActions";
+import AccountMenu from "@/components/account/AccountMenu";
 import Logo from "@/components/Logo";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { useTranslation } from "react-i18next";
@@ -154,7 +155,7 @@ const Hero = () => {
             className="hidden md:flex items-center"
             style={{ flexShrink: 0, gap: 12 }}
           >
-            {user && <HeaderActions variant="gold" />}
+            {user && <HeaderActions variant="gold" favorites />}
             <button
               onClick={() => navigate("/poster")}
               style={{
@@ -171,22 +172,26 @@ const Hero = () => {
             >
               {t("nav.postSearch")}
             </button>
-            <button
-              onClick={() => (user ? navigate("/mon-espace") : setAuthOpen(true))}
-              style={{
-                ...inter,
-                fontSize: 13,
-                fontWeight: 500,
-                color: DARK,
-                background: GOLD,
-                border: "none",
-                padding: "9px 22px",
-                borderRadius: 24,
-                cursor: "pointer",
-              }}
-            >
-              {t("nav.mySpace")}
-            </button>
+            {user ? (
+              <AccountMenu />
+            ) : (
+              <button
+                onClick={() => setAuthOpen(true)}
+                style={{
+                  ...inter,
+                  fontSize: 13,
+                  fontWeight: 500,
+                  color: DARK,
+                  background: GOLD,
+                  border: "none",
+                  padding: "9px 22px",
+                  borderRadius: 24,
+                  cursor: "pointer",
+                }}
+              >
+                {t("nav.mySpace")}
+              </button>
+            )}
             <LanguageSwitcher variant="gold" />
           </div>
 

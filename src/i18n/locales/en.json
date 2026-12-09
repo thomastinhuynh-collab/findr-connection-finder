@@ -2123,7 +2123,21 @@
     "poster": "Post",
     "postFull": "Post a search",
     "messagerie": "Messages",
-    "compte": "My account"
+    "compte": "Profile"
+  },
+  "accountMenu": {
+    "title": "My account",
+    "open": "Open my account menu",
+    "viewProfile": "View my profile",
+    "recherches": "My searches",
+    "favoris": "Favorites and alerts",
+    "gains": "My earnings",
+    "parametres": "Settings",
+    "logout": "Log out",
+    "todo": "To finish",
+    "pending_one": "{{count}} pending action",
+    "pending_other": "{{count}} pending actions",
+    "favoritesAria": "Favorites"
   },
   "accountPages": {
     "back": "My space",

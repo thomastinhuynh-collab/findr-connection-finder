@@ -1,11 +1,12 @@
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useUnreadExchanges } from "@/hooks/useUnreadExchanges";
+import { isAccountAreaPath } from "@/lib/accountMenu";
 
 /** Barre principale du téléphone, présente sur tout le site (640 px et moins). */
 export type BottomBarItem = "accueil" | "poster" | "messagerie" | "compte";
 export const BOTTOM_BAR_ITEMS: BottomBarItem[] = ["accueil", "poster", "messagerie", "compte"];
-const HREF: Record<BottomBarItem, string> = { accueil: "/", poster: "/poster", messagerie: "/messagerie", compte: "/mon-espace" };
+const HREF: Record<BottomBarItem, string> = { accueil: "/", poster: "/poster", messagerie: "/messagerie", compte: "/mon-compte" };
 export const bottomBarHref = (k: BottomBarItem) => HREF[k];
 
 /** Onglet actif selon l'adresse ; null quand aucun ne correspond. */
@@ -13,7 +14,7 @@ export function bottomBarActive(pathname: string): BottomBarItem | null {
   if (pathname === "/") return "accueil";
   if (pathname === "/poster") return "poster";
   if (pathname.startsWith("/messagerie")) return "messagerie";
-  if (pathname.startsWith("/mon-espace")) return "compte";
+  if (isAccountAreaPath(pathname)) return "compte";
   return null;
 }
 

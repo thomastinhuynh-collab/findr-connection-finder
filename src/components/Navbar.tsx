@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import AuthModal from "@/components/AuthModal";
 import HeaderActions from "@/components/HeaderActions";
+import AccountMenu from "@/components/account/AccountMenu";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import Logo from "@/components/Logo";
 import { useAuth } from "@/hooks/useAuth";
@@ -59,7 +60,7 @@ const Navbar = () => {
             </div>
 
             <div className="hidden shrink-0 items-center gap-3 lg:flex">
-              {user && <HeaderActions variant="gold" />}
+              {user && <HeaderActions variant="gold" favorites />}
               <button
                 type="button"
                 onClick={() => navigate("/poster")}
@@ -67,20 +68,15 @@ const Navbar = () => {
               >
                 {t("nav.postSearch")}
               </button>
-              <button
-                type="button"
-                onClick={openMySpace}
-                className="rounded-full bg-accent px-[22px] py-[9px] text-[13px] font-medium text-accent-foreground transition-colors hover:bg-accent/90"
-              >
-                {t("nav.mySpace")}
-              </button>
-              {user && (
+              {user ? (
+                <AccountMenu />
+              ) : (
                 <button
                   type="button"
-                  onClick={handleSignOut}
-                  className="text-[13px] font-normal text-accent/75 transition-colors hover:text-accent"
+                  onClick={openMySpace}
+                  className="rounded-full bg-accent px-[22px] py-[9px] text-[13px] font-medium text-accent-foreground transition-colors hover:bg-accent/90"
                 >
-                  {t("nav.logout")}
+                  {t("nav.mySpace")}
                 </button>
               )}
               <LanguageSwitcher variant="gold" />
