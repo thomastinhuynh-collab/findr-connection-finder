@@ -1,17 +1,18 @@
-// Rubriques de Mon espace et redirection des anciens liens (?onglet=…, #adresse-expedition).
-export type MySpaceSection = "recherches" | "compte";
-export const MY_SPACE_SECTIONS: MySpaceSection[] = ["recherches", "compte"];
-/** L'ancienne rubrique « Mes propositions » est remplacée par la Messagerie, filtre « En attente ». */
-export const PROPOSALS_REDIRECT = "/messagerie";
+// Mon espace n'a plus qu'une page (« Mes recherches ») ; les anciens liens de ses rubriques sont redirigés ici.
+export type MySpaceSection = "recherches";
+export const MY_SPACE_SECTIONS: MySpaceSection[] = ["recherches"];
 export const DEFAULT_SECTION: MySpaceSection = "recherches";
+/** L'ancienne rubrique « Mes propositions » est remplacée par la Messagerie. */
+export const PROPOSALS_REDIRECT = "/messagerie";
+/** L'ancienne rubrique « Mon compte » est répartie entre ces pages. */
+export const EARNINGS_PATH = "/gains";
+export const FAVORITES_PATH = "/favoris";
+export const SETTINGS_PATH = "/parametres";
+export const SHIP_FROM_SETTINGS_PATH = "/parametres#adresse";
+export const NOTIFICATIONS_SETTINGS_PATH = "/parametres#notifications";
 
-const LEGACY_TABS: Record<string, { section: MySpaceSection; hash?: string }> = {
-  recherches: { section: "recherches" },
-  favoris: { section: "compte", hash: "favoris" },
-  gains: { section: "compte", hash: "paiements" },
-};
-const LEGACY_ADDRESS_HASHES = ["adresse-expedition", "ship-from-card"];
-const LEGACY_PAYMENT_HASHES = ["payments-card"];
+const ADDRESS_HASHES = ["adresse", "adresse-expedition", "ship-from-card"];
+const PAYMENT_HASHES = ["paiements", "payments-card"];
 
 export interface MySpaceLocation {
   section: MySpaceSection;
@@ -21,40 +22,37 @@ export interface MySpaceLocation {
   hash: string;
   /** Vrai si l'adresse reçue doit être remplacée par l'adresse canonique. */
   redirect: boolean;
-  /** Adresse hors de Mon espace vers laquelle rediriger (ancienne rubrique « Mes propositions »). */
+  /** Adresse hors de Mon espace vers laquelle rediriger (anciennes rubriques). */
   external?: string;
 }
 
+const away = (external: string): MySpaceLocation =>
+  ({ section: DEFAULT_SECTION, search: "", hash: "", redirect: true, external });
+
 export function resolveMySpaceLocation(search: string, hash: string): MySpaceLocation {
-  const params = new URLSearchParams(search.replace(/^\?/, ""));
-  let h = hash.replace(/^#/, "");
-  const raw = params.get("section");
-  if ((raw === "propositions" || params.get("onglet") === "propositions")) {
-    return { section: DEFAULT_SECTION, search: "", hash: "", redirect: true, external: PROPOSALS_REDIRECT };
-  }
-  let section: MySpaceSection | null = raw && (MY_SPACE_SECTIONS as string[]).includes(raw) ? (raw as MySpaceSection) : null;
-
+  const original = search.replace(/^\?/, "");
+  const params = new URLSearchParams(original);
+  const h = hash.replace(/^#/, "");
+  const section = params.get("section");
   const legacy = params.get("onglet");
-  if (legacy !== null) {
-    params.delete("onglet");
-    const m = LEGACY_TABS[legacy];
-    if (m && !section) {
-      section = m.section;
-      if (m.hash && !h) h = m.hash;
-    }
+
+  if (section === "propositions" || legacy === "propositions") return away(PROPOSALS_REDIRECT);
+  // Retour de l'inscription Stripe : la page « Mes gains » le traite, paramètre conservé.
+  const stripe = params.get("stripe");
+  if (stripe) return away(`${EARNINGS_PATH}?stripe=${encodeURIComponent(stripe)}`);
+  if (ADDRESS_HASHES.includes(h)) return away(SHIP_FROM_SETTINGS_PATH);
+  if (h === "notifications") return away(NOTIFICATIONS_SETTINGS_PATH);
+  if (h === "favoris") return away(FAVORITES_PATH);
+  if (PAYMENT_HASHES.includes(h)) return away(EARNINGS_PATH);
+  if (section !== "recherches") {
+    if (legacy === "gains") return away(EARNINGS_PATH);
+    if (legacy === "favoris") return away(FAVORITES_PATH);
   }
-  if (LEGACY_ADDRESS_HASHES.includes(h)) { section = "compte"; h = "adresse"; }
-  if (LEGACY_PAYMENT_HASHES.includes(h)) { section = "compte"; h = "paiements"; }
-  if (h === "adresse" || h === "paiements" || h === "favoris" || h === "notifications") section = "compte";
-  // Retour de l'inscription Stripe : la carte « Paiements » est dans « Mon compte ».
-  if (!section && params.get("stripe")) { section = "compte"; if (!h) h = "paiements"; }
-  if (!section) section = DEFAULT_SECTION;
+  if (section === "compte") return away(SETTINGS_PATH);
 
-  params.set("section", section);
+  // Une seule page : ?section=… et ?onglet=… (recherches, aujourdhui, valeur inconnue) sont retirés.
+  params.delete("section");
+  params.delete("onglet");
   const canonical = params.toString();
-  const redirect = canonical !== search.replace(/^\?/, "") || h !== hash.replace(/^#/, "");
-  return { section, search: canonical, hash: h, redirect };
+  return { section: DEFAULT_SECTION, search: canonical, hash: h, redirect: canonical !== original };
 }
-
-export const mySpaceHref = (section: MySpaceSection, hash?: string) =>
-  `/mon-espace?section=${section}${hash ? `#${hash}` : ""}`;

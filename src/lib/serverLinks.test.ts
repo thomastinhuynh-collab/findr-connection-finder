@@ -4,12 +4,11 @@ import { buildEmail, SITE_URL } from "../../supabase/functions/_shared/emails";
 import { resolveMySpaceLocation } from "./mySpaceSections";
 
 describe("liens des notifications et emails serveur", () => {
-  it("la notification de montant réglé (admin-findr-balances) ouvre Mon compte#paiements", () => {
+  it("la notification de montant réglé (admin-findr-balances) est redirigée vers Mes gains", () => {
     const src = readFileSync("supabase/functions/admin-findr-balances/index.ts", "utf8");
     expect(src).toContain('link: "/mon-espace?section=compte#paiements"');
     expect(src).not.toContain('link: "/mon-espace",');
-    const x = resolveMySpaceLocation("?section=compte", "#paiements");
-    expect([x.section, x.hash, x.redirect]).toEqual(["compte", "paiements", false]);
+    expect(resolveMySpaceLocation("?section=compte", "#paiements").external).toBe("/gains");
   });
   it("« Renouveler ma réservation » pointe vers la page de la recherche", () => {
     const { html } = buildEmail("reservation_reminder", { searchId: "s-123", searchTitle: "Vase" });

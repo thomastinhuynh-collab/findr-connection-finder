@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import CategoryGlyph from "@/components/CategoryGlyph";
-import { useNavigate, Link, useSearchParams, useLocation } from "react-router-dom";
+import { useNavigate, Link, Navigate, useSearchParams, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import { User, Star, Search, Plus, Crown, Wallet, Package, Heart, Clock, Euro, MapPin, Pencil, CreditCard, CheckCircle2, Loader2 } from "lucide-react";
 import Navbar from "@/components/Navbar";
@@ -17,40 +17,29 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
-import { pendingEarnings, finalizedSales, profileCompletion } from "@/lib/accountMoney";
 import { formatPrice } from "@/lib/fees";
 import { useStripeConnect } from "@/hooks/useStripeConnect";
-import NegativeBalanceBanner from "@/components/NegativeBalanceBanner";
-import KeywordAlertsPanel from "@/components/KeywordAlertsPanel";
 import TranslatedContent from "@/components/TranslatedContent";
 import { isComingSoonCategory } from "@/lib/categories";
 import { needsStripeOnboarding, shouldShowStripeActionBadge } from "@/lib/stripeOnboarding";
 import { shouldShowShipFromActionBadge } from "@/lib/shipFrom";
 import { buyrMustProvideLabel } from "@/lib/buyrLabelAction";
 import { awaitsDeliveryChoice } from "@/lib/deliveryChoice";
-import ShipFromCard from "@/components/ShipFromCard";
 import { EmptySection, LoadError, RowSkeletons } from "@/components/MySpaceStates";
-import TodoNowBlock, { useTodoItems, ACCOUNT_TODO_KINDS } from "@/components/TodoNowBlock";
-import { resolveMySpaceLocation, MY_SPACE_SECTIONS, type MySpaceSection } from "@/lib/mySpaceSections";
+import TodoNowBlock, { useTodoItems } from "@/components/TodoNowBlock";
+import { resolveMySpaceLocation, EARNINGS_PATH, SHIP_FROM_SETTINGS_PATH } from "@/lib/mySpaceSections";
 import OngoingSalesBlock from "@/components/OngoingSalesBlock";
 import { useTranslation } from "react-i18next";
 import ContainedPhoto from "@/components/ContainedPhoto";
 import BuyrSearchesPanel from "@/components/BuyrSearchesPanel";
 import { useUnreadExchanges } from "@/hooks/useUnreadExchanges";
 import { classifySearchTab, excludeWithdrawn } from "@/lib/buyrSearchRows";
-import MessageEmailPreference from "@/components/MessageEmailPreference";
 
 import { useMyProfile } from "@/hooks/useMyProfile";
-import { useFindrSales, enrichProposals } from "@/hooks/useFindrSales";
+import { enrichProposals } from "@/hooks/useFindrSales";
 import { useStripeOnboarding } from "@/hooks/useStripeOnboarding";
 import StripeInfoDialog from "@/components/account/StripeInfoDialog";
-import StripeStatus from "@/components/account/StripeStatus";
-import PendingEarnings from "@/components/account/PendingEarnings";
-import FinalizedSalesList from "@/components/account/FinalizedSalesList";
-import FavoritesList from "@/components/account/FavoritesList";
-import ProfileAbout from "@/components/account/ProfileAbout";
 import EditProfileDialog from "@/components/account/EditProfileDialog";
-import { ACCOUNT_CARD, ACCOUNT_CARD_STYLE, ACCOUNT_H2, ACCOUNT_H3 } from "@/components/account/ui";
 
 
 
@@ -124,34 +113,9 @@ const MySpace = () => {
   const [findrActionByProposal, setFindrActionByProposal] = useState<Record<string, "dispute" | "ship">>({});
   const [hasCommission, setHasCommission] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
-  const { sales: myProposals } = useFindrSales(user?.id);
   const [searchParams, setSearchParams] = useSearchParams();
   const unreadExchanges = useUnreadExchanges();
-  const location = useLocation();
-  const resolvedLocation = resolveMySpaceLocation(location.search, location.hash);
-  const activeSection: MySpaceSection = resolvedLocation.section;
   const [searchTab, setSearchTab] = useState<"active" | "ongoing" | "done" | "cancelled">("active");
-  useEffect(() => {
-    if (!resolvedLocation.redirect) return;
-    if (resolvedLocation.external) { navigate(resolvedLocation.external, { replace: true }); return; }
-    navigate(
-      { pathname: "/mon-espace", search: `?${resolvedLocation.search}`, hash: resolvedLocation.hash ? `#${resolvedLocation.hash}` : "" },
-      { replace: true },
-    );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [location.search, location.hash]);
-  const selectSection = (key: MySpaceSection, hash?: string) => {
-    navigate(`/mon-espace?section=${key}${hash ? `#${hash}` : ""}`);
-    if (hash) setTimeout(() => document.getElementById(hash)?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
-  };
-  useEffect(() => {
-    const id = resolvedLocation.redirect ? "" : resolvedLocation.hash;
-    if (!id || !profile) return;
-    const timer = setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
-    return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [location.hash, activeSection, !!profile]);
-
   const openEditProfile = () => setEditOpen(true);
 
   useEffect(() => {
@@ -584,11 +548,6 @@ const MySpace = () => {
     return null;
   }
 
-  const sectionCounts: Record<MySpaceSection, { n: number; gold: boolean }> = {
-    recherches: { n: searches.filter((x: any) => classifySearchTab(x.paid_status ?? null) === "active").length, gold: false },
-    compte: { n: (todoItems || []).filter((it) => ACCOUNT_TODO_KINDS.includes(it.kind)).length, gold: true },
-  };
-
   const averageRating = evaluations.length > 0
     ? (evaluations.reduce((acc, e) => acc + e.rating, 0) / evaluations.length).toFixed(1)
     : "N/A";
@@ -603,7 +562,7 @@ const MySpace = () => {
             <div role="status" className="mb-6 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 border border-success/40 bg-success/10">
               <p className="text-sm font-medium text-success">{t("mySpace.stripeCompleteBanner")}</p>
               <div className="flex items-center gap-4">
-                <button type="button" className="text-sm font-semibold underline text-success" onClick={() => selectSection("compte", "paiements")}>
+                <button type="button" className="text-sm font-semibold underline text-success" onClick={() => navigate(EARNINGS_PATH)}>
                   {t("mySpace.stripeCompleteLink")}
                 </button>
                 <button type="button" aria-label={t("mySpace.stripeCompleteClose")} className="text-lg leading-none text-success" onClick={stripe.dismissBanner}>
@@ -830,10 +789,8 @@ const MySpace = () => {
               items={todoItems}
               error={todoError}
               onRetry={retryTodos}
-              onStripe={stripe.openModal}
-              onShipFrom={() => {
-                selectSection("compte", "adresse");
-              }}
+              onStripe={() => navigate(EARNINGS_PATH)}
+              onShipFrom={() => navigate(SHIP_FROM_SETTINGS_PATH)}
             />
 
             <OngoingSalesBlock userId={user.id} />
@@ -841,85 +798,8 @@ const MySpace = () => {
 
             <StripeInfoDialog stripe={stripe} />
 
-            {/* Navigation entre les rubriques */}
-            <nav aria-label={t("mySpace.sections.nav")} className="mb-6 border-b max-[640px]:hidden" style={{ borderColor: "#E5E1D8" }}>
-              <ul className="flex gap-1 overflow-x-auto whitespace-nowrap sm:gap-4" style={{ scrollbarWidth: "none" }}>
-                {MY_SPACE_SECTIONS.map((key) => {
-                  const selected = activeSection === key;
-                  const { n, gold } = sectionCounts[key];
-                  const label = t(`mySpace.sections.${{ recherches: "searches", compte: "account" }[key]}`);
-                  return (
-                    <li key={key} className="shrink-0">
-                      <Link
-                        to={`/mon-espace?section=${key}`}
-                        aria-current={selected ? "page" : undefined}
-                        className="inline-flex min-h-[44px] items-center gap-2 px-2 text-sm rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-                        style={{
-                          color: "#070E42",
-                          fontWeight: selected ? 600 : 500,
-                          borderBottom: `2px solid ${selected ? "#D9BB87" : "transparent"}`,
-                          marginBottom: -1,
-                          outlineColor: "#070E42",
-                        }}
-                      >
-                        {label}
-                        {n > 0 && (
-                          <span
-                            aria-label={t(gold ? "mySpace.sections.actionCount" : "mySpace.sections.plainCount", { count: n })}
-                            className="inline-flex items-center justify-center rounded-full"
-                            style={gold
-                              ? { backgroundColor: "#D9BB87", color: "#070E42", fontSize: 12, fontWeight: 600, minWidth: 20, height: 20, padding: "0 6px" }
-                              : { color: "#4B5563", fontSize: 13, fontWeight: 500 }}
-                          >
-                            {n > 99 ? "99+" : n}
-                          </span>
-                        )}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </nav>
-
             <div>
-            {activeSection === "compte" && (
-              <div className="w-full space-y-6">
-                <ProfileAbout profile={profile} onEdit={openEditProfile} />
-
-                <section id="paiements" aria-labelledby="payments-heading" className={ACCOUNT_CARD} style={ACCOUNT_CARD_STYLE}>
-                  <h2 id="payments-heading" className="mb-1" style={ACCOUNT_H2}>{t("mySpace.account.paymentsTitle")}</h2>
-                  <p className="text-sm mb-3" style={{ color: "#4B5563" }}>{t("mySpace.payments.description")}</p>
-                  <StripeStatus profile={profile} stripe={stripe} />
-
-                  <div className="mt-5 space-y-3">
-                    {user && <NegativeBalanceBanner userId={user.id} negativeBalance={Number(profile?.negative_balance ?? 0)} />}
-                    <PendingEarnings amount={pendingEarnings(myProposals)} />
-                  </div>
-
-                  <h3 className="mt-6 mb-2" style={ACCOUNT_H3}>{t("mySpace.account.finalizedTitle")}</h3>
-                  <FinalizedSalesList sales={finalizedSales(myProposals)} />
-                  <p className="text-xs mt-4" style={{ color: "#4B5563" }}>{t("mySpace.account.bankDelay")}</p>
-                </section>
-
-                <section id="adresse" className="scroll-mt-28">
-                  <ShipFromCard key={profile.ship_from_updated_at ?? "new"} profile={profile} onSaved={fetchProfile} />
-                </section>
-
-                <MessageEmailPreference enabled={profile.notify_message_emails ?? true} onSaved={fetchProfile} />
-
-                <section id="favoris" aria-labelledby="fav-section-heading" className={ACCOUNT_CARD} style={ACCOUNT_CARD_STYLE}>
-                  <h2 id="fav-section-heading" className="mb-4" style={ACCOUNT_H2}>{t("mySpace.account.favTitle")}</h2>
-                  <h3 className="mb-3" style={ACCOUNT_H3}>{t("mySpace.tabs.favoritesTitle")}</h3>
-                  <FavoritesList userId={user.id} />
-                  <div className="pt-6 mt-6 border-t" style={{ borderColor: "#E5E1D8" }}>
-                    <h3 className="mb-3" style={ACCOUNT_H3}>{t("keywordAlerts.title")}</h3>
-                    <KeywordAlertsPanel />
-                  </div>
-                </section>
-              </div>
-            )}
-
-            {activeSection === "recherches" && (
+            {(
               <div>
                 <div className="flex justify-between items-start mb-4">
                   <div>
@@ -976,4 +856,15 @@ const MySpace = () => {
   );
 };
 
-export default MySpace;
+/** Anciens liens des rubriques : redirigés avant d'afficher la page, pour que rien ne soit traité deux fois. */
+const MySpaceGate = () => {
+  const location = useLocation();
+  const target = resolveMySpaceLocation(location.search, location.hash);
+  if (target.external) return <Navigate to={target.external} replace />;
+  if (target.redirect) {
+    return <Navigate replace to={{ pathname: "/mon-espace", search: target.search ? `?${target.search}` : "", hash: target.hash ? `#${target.hash}` : "" }} />;
+  }
+  return <MySpace />;
+};
+
+export default MySpaceGate;

@@ -39,7 +39,6 @@ import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import { getSubcategoryLabelKey } from "@/lib/categories";
 import { hasShipFrom } from "@/lib/shipFrom";
 import { isLabelFlowSale } from "@/lib/deliveryChoice";
-import { SHIP_FROM_ANCHOR } from "@/components/ShipFromCard";
 import ContainedPhoto from "@/components/ContainedPhoto";
 import PhotoLightbox from "@/components/PhotoLightbox";
 
@@ -577,7 +576,7 @@ const SearchDetail = () => {
           <DialogFooter className="gap-2 sm:gap-2">
             <Button variant="outline" onClick={() => setShipFromGateOpen(false)}>{t("searchDetail.later")}</Button>
             <Button
-              onClick={() => navigate(`/mon-espace#${SHIP_FROM_ANCHOR}`)}
+              onClick={() => navigate("/parametres#adresse")}
               style={{ backgroundColor: '#070E42', color: '#F5F0EA' }}
             >
               {t("shipFrom.gateCta")}

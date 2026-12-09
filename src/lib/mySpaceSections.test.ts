@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { resolveMySpaceLocation as r, mySpaceHref, MY_SPACE_SECTIONS } from "./mySpaceSections";
+import { resolveMySpaceLocation as r, MY_SPACE_SECTIONS } from "./mySpaceSections";
 import { todoNavCount } from "./todoActions";
 import { SHIP_FROM_PATH } from "../../supabase/functions/_shared/saleMessages";
 
@@ -7,56 +7,67 @@ const href = (url: string) => {
   const u = new URL(url, "https://findr.test");
   const x = r(u.search, u.hash);
   if (x.external) return x.external;
-  return `/mon-espace?${x.search}${x.hash ? `#${x.hash}` : ""}`;
+  return `/mon-espace${x.search ? `?${x.search}` : ""}${x.hash ? `#${x.hash}` : ""}`;
 };
 
-describe("rubriques de Mon espace", () => {
-  it("ouvre Mon compte depuis l'ancre notifications de l'email", () => {
-    expect(href("/mon-espace#notifications")).toBe("/mon-espace?section=compte#notifications");
-    expect(href("/mon-espace?section=compte#notifications")).toBe("/mon-espace?section=compte#notifications");
+describe("Mon espace : une seule page et anciens liens", () => {
+  it("une seule rubrique : « Mes recherches »", () => {
+    expect(MY_SPACE_SECTIONS).toEqual(["recherches"]);
+    const x = r("", "");
+    expect([x.section, x.redirect, x.external]).toEqual(["recherches", false, undefined]);
   });
-  it("ouvre « Mes recherches » par défaut", () => {
-    expect(href("/mon-espace")).toBe("/mon-espace?section=recherches");
-    expect(r("", "").redirect).toBe(true);
-  });
-  it("garde une rubrique valide sans redirection", () => {
-    for (const s of ["recherches", "compte"]) {
-      const x = r(`section=${s}`, "");
-      expect(x.section).toBe(s);
-      expect(x.redirect).toBe(false);
+  it("?section=recherches, ?section=aujourdhui, valeur inconnue et ?onglet=recherches → /mon-espace", () => {
+    for (const q of ["section=recherches", "section=aujourdhui", "section=xyz", "onglet=recherches", "onglet=xyz"]) {
+      expect(href(`/mon-espace?${q}`)).toBe("/mon-espace");
+      expect(r(q, "").redirect).toBe(true);
     }
+    expect(href("/mon-espace?section=recherches&foo=1")).toBe("/mon-espace?foo=1");
   });
-  it("remplace une rubrique inconnue ou ?section=aujourdhui par « Mes recherches »", () => {
-    expect(href("/mon-espace?section=xyz")).toBe("/mon-espace?section=recherches");
-    expect(href("/mon-espace?section=aujourdhui")).toBe("/mon-espace?section=recherches");
-  });
-  it("redirige ?onglet=recherches ; ?onglet=propositions et ?section=propositions vers la Messagerie « En attente »", () => {
-    expect(href("/mon-espace?onglet=recherches")).toBe("/mon-espace?section=recherches");
+  it("?onglet=propositions et ?section=propositions → Messagerie", () => {
     expect(href("/mon-espace?onglet=propositions")).toBe("/messagerie");
     expect(href("/mon-espace?section=propositions")).toBe("/messagerie");
   });
-  it("redirige ?onglet=favoris vers compte#favoris", () => {
-    expect(href("/mon-espace?onglet=favoris")).toBe("/mon-espace?section=compte#favoris");
+  it("paiements → /gains", () => {
+    for (const u of ["/mon-espace?section=compte#paiements", "/mon-espace?onglet=gains", "/mon-espace?onglet=gains#paiements", "/mon-espace#payments-card", "/mon-espace#paiements"]) {
+      expect(href(u)).toBe("/gains");
+    }
   });
-  it("redirige ?onglet=gains vers compte#paiements, ancre existante conservée", () => {
-    expect(href("/mon-espace?onglet=gains")).toBe("/mon-espace?section=compte#paiements");
-    expect(href("/mon-espace?onglet=gains#paiements")).toBe("/mon-espace?section=compte#paiements");
+  it("retour de Stripe → /gains avec le paramètre ?stripe conservé", () => {
+    expect(href("/mon-espace?stripe=success")).toBe("/gains?stripe=success");
+    expect(href("/mon-espace?stripe=refresh")).toBe("/gains?stripe=refresh");
+    expect(href("/mon-espace?stripe=success&section=compte#paiements")).toBe("/gains?stripe=success");
   });
-  it("redirige le lien de l'adresse d'expédition des emails vers compte#adresse", () => {
+  it("favoris → /favoris", () => {
+    expect(href("/mon-espace?section=compte#favoris")).toBe("/favoris");
+    expect(href("/mon-espace?onglet=favoris")).toBe("/favoris");
+  });
+  it("adresse d'expédition → /parametres#adresse (lien des emails compris)", () => {
     expect(SHIP_FROM_PATH).toBe("/mon-espace#adresse-expedition");
-    expect(href(SHIP_FROM_PATH)).toBe("/mon-espace?section=compte#adresse");
-    expect(href("/mon-espace?onglet=gains#adresse-expedition")).toBe("/mon-espace?section=compte#adresse");
+    for (const u of [SHIP_FROM_PATH, "/mon-espace#adresse", "/mon-espace#ship-from-card", "/mon-espace?section=compte#adresse", "/mon-espace?onglet=gains#adresse-expedition"]) {
+      expect(href(u)).toBe("/parametres#adresse");
+    }
   });
-  it("conserve les autres paramètres (retour Stripe) et ouvre Mon compte", () => {
-    expect(href("/mon-espace?stripe=success")).toBe("/mon-espace?stripe=success&section=compte#paiements");
+  it("notifications → /parametres#notifications (lien de l'email de nouveaux messages)", () => {
+    expect(href("/mon-espace?section=compte#notifications")).toBe("/parametres#notifications");
+    expect(href("/mon-espace#notifications")).toBe("/parametres#notifications");
   });
-  it("les liens des notifications serveur restent valides", () => {
-    // stripe-webhook, ProposalList : /mon-espace?onglet=propositions ; auto-release, admin : /mon-espace
-    expect(href("/mon-espace?onglet=propositions")).toBe("/messagerie");
-    expect(href("/mon-espace")).toBe("/mon-espace?section=recherches");
+  it("?section=compte seul → /parametres", () => {
+    expect(href("/mon-espace?section=compte")).toBe("/parametres");
   });
-  it("construit les liens canoniques", () => {
-    expect(mySpaceHref("compte", "adresse")).toBe("/mon-espace?section=compte#adresse");
+  it("chaque ancien lien est une redirection, jamais une page d'erreur", () => {
+    for (const [q, h] of [["section=compte", ""], ["onglet=gains", ""], ["onglet=favoris", ""], ["", "#adresse"], ["stripe=success", ""]]) {
+      const x = r(q, h);
+      expect(x.redirect).toBe(true);
+      expect(x.external).toMatch(/^\/(gains|favoris|parametres)/);
+    }
+  });
+  it("les boutons de Mon espace mènent aux nouvelles pages, sans barre de rubriques", async () => {
+    const fs = await import("node:fs");
+    const src = fs.readFileSync("src/pages/MySpace.tsx", "utf8");
+    expect(src).toContain("onStripe={() => navigate(EARNINGS_PATH)}");
+    expect(src).toContain("onShipFrom={() => navigate(SHIP_FROM_SETTINGS_PATH)}");
+    expect(src).not.toContain("section=compte");
+    expect(src).not.toContain("mySpace.sections.nav");
   });
   it("liens serveur et site de l'ancienne rubrique mènent à la Messagerie « En attente »", async () => {
     const fs = await import("node:fs");
@@ -66,9 +77,6 @@ describe("rubriques de Mon espace", () => {
       expect(src).not.toContain("section=propositions");
     }
     expect(fs.readFileSync("supabase/functions/stripe-webhook/index.ts", "utf8")).toContain('link: "/messagerie"');
-  });
-  it("trois rubriques seulement", () => {
-    expect(MY_SPACE_SECTIONS).toEqual(["recherches", "compte"]);
   });
   it("chiffre d'« Aujourd'hui » : actions hors messages + échanges non lus", () => {
     const items = [{ key: "a", kind: "label", deadline: null }, { key: "m1", kind: "message", deadline: null }, { key: "m2", kind: "message", deadline: null }] as any;
