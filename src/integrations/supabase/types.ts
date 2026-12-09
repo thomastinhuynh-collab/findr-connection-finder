@@ -375,6 +375,8 @@ export type Database = {
           level: number | null
           negative_balance: number
           notify_message_emails: boolean
+          onboarding_dismissed_at: string | null
+          onboarding_goal: string | null
           payout_hold: boolean
           preferred_relay_point: Json | null
           ship_from_city: string | null
@@ -404,6 +406,8 @@ export type Database = {
           level?: number | null
           negative_balance?: number
           notify_message_emails?: boolean
+          onboarding_dismissed_at?: string | null
+          onboarding_goal?: string | null
           payout_hold?: boolean
           preferred_relay_point?: Json | null
           ship_from_city?: string | null
@@ -432,6 +436,8 @@ export type Database = {
           level?: number | null
           negative_balance?: number
           notify_message_emails?: boolean
+          onboarding_dismissed_at?: string | null
+          onboarding_goal?: string | null
           payout_hold?: boolean
           preferred_relay_point?: Json | null
           ship_from_city?: string | null
@@ -1174,6 +1180,8 @@ export type Database = {
           level: number | null
           negative_balance: number
           notify_message_emails: boolean
+          onboarding_dismissed_at: string | null
+          onboarding_goal: string | null
           payout_hold: boolean
           preferred_relay_point: Json | null
           ship_from_city: string | null

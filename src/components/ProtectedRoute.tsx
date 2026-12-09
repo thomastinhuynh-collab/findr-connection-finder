@@ -3,6 +3,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import AuthModal from "@/components/AuthModal";
 import { clearAuthDestination, readAuthDestination, rememberAuthDestination, safeAuthDestination } from "@/lib/authRedirect";
+import { isRecentAccount, WELCOME_PATH } from "@/lib/onboarding";
+import { needsWelcome } from "@/lib/welcomeCheck";
 
 export function AuthContinuation() {
   const { user, loading } = useAuth();
@@ -17,11 +19,22 @@ export function AuthContinuation() {
       return;
     }
     const destination = fromUrl || readAuthDestination();
-    if (destination || callback) {
+    if (!destination && !callback) return;
+    const resume = () => {
       clearAuthDestination();
       const target = destination || "/";
       if (target !== `${location.pathname}${location.search}${location.hash}`) navigate(target, { replace: true });
-    }
+    };
+    // Compte de plus de 24 h (ou déjà sur l'écran) : reprise habituelle, sans aucune lecture.
+    if (location.pathname === WELCOME_PATH || !isRecentAccount(user.created_at)) { resume(); return; }
+    let alive = true;
+    needsWelcome(user)
+      .then((show) => {
+        if (!alive) return;
+        if (show) { clearAuthDestination(); navigate(WELCOME_PATH, { replace: true }); } else resume();
+      })
+      .catch(() => { if (alive) resume(); });
+    return () => { alive = false; };
   }, [user?.id, loading, location.pathname, location.search, location.hash, navigate]);
   return null;
 }

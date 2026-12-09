@@ -43,6 +43,7 @@ const AdminShippingRates = lazy(() => import("./pages/AdminShippingRates"));
 const Transaction = lazy(() => import("./pages/Transaction"));
 const Earnings = lazy(() => import("./pages/Earnings"));
 const MyAccount = lazy(() => import("./pages/MyAccount"));
+const Welcome = lazy(() => import("./pages/Welcome"));
 const Favorites = lazy(() => import("./pages/Favorites"));
 const Settings = lazy(() => import("./pages/Settings"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -81,6 +82,7 @@ const App = () => (
               <Route path="/mes-propositions" element={<Navigate to="/messagerie" replace />} />
               <Route path="/poster" element={<ProtectedRoute><PostSearch /></ProtectedRoute>} />
               <Route path="/mon-espace" element={<ProtectedRoute><MySpace /></ProtectedRoute>} />
+              <Route path="/bienvenue" element={<ProtectedRoute><Welcome /></ProtectedRoute>} />
               <Route path="/mon-compte" element={<ProtectedRoute><MyAccount /></ProtectedRoute>} />
               <Route path="/gains" element={<ProtectedRoute><Earnings /></ProtectedRoute>} />
               <Route path="/favoris" element={<ProtectedRoute><Favorites /></ProtectedRoute>} />

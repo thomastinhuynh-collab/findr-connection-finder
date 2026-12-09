@@ -253,6 +253,13 @@
       "when": 1796150151263,
       "tag": "0035_message_digest_mode",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1796835248301,
+      "tag": "0036_profiles_onboarding_columns",
+      "breakpoints": true
     }
   ]
 }

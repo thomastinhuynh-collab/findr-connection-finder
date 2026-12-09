@@ -2125,6 +2125,22 @@
     "messagerie": "Messages",
     "compte": "Profile"
   },
+  "welcome": {
+    "eyebrow": "Welcome to findr",
+    "title": "What brings you here, {{name}}?",
+    "titleNoName": "What brings you here?",
+    "intro": "Pick what suits you: we'll then guide you, step by step. You can change your mind at any time.",
+    "legend": "What you want to do on findr",
+    "options": {
+      "buyr": { "title": "I'm looking for an item", "text": "You post your search, the findr community tracks it down for you." },
+      "findr": { "title": "I want to find items for others", "text": "You offer items and you get paid once they're received." },
+      "both": { "title": "Both", "text": "Search for yourself and find items for others." }
+    },
+    "continue": "Continue",
+    "saving": "Saving…",
+    "later": "Later",
+    "error": "Your choice couldn't be saved. Check your connection and try again."
+  },
   "accountMenu": {
     "title": "My account",
     "open": "Open my account menu",

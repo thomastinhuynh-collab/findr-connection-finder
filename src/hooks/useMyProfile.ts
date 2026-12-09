@@ -23,6 +23,8 @@ export interface MyProfile {
   stripe_onboarding_complete?: boolean | null;
   negative_balance?: number | null;
   payout_hold?: boolean | null;
+  onboarding_goal?: string | null;
+  onboarding_dismissed_at?: string | null;
 }
 
 /** Profil privé de la personne connectée, lu par `get_my_profile()` (Mon espace et pages du compte). */

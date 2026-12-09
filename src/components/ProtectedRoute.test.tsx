@@ -5,7 +5,9 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import ProtectedRoute, { AuthCallback, AuthContinuation } from "./ProtectedRoute";
 import { readAuthDestination } from "@/lib/authRedirect";
 
-const auth = vi.hoisted(() => ({ user: null as { id: string } | null, loading: false }));
+const auth = vi.hoisted(() => ({ user: null as { id: string; created_at?: string } | null, loading: false }));
+const welcome = vi.hoisted(() => ({ needs: false, calls: 0 }));
+vi.mock("@/lib/welcomeCheck", () => ({ needsWelcome: async () => { welcome.calls += 1; return welcome.needs; } }));
 vi.mock("@/hooks/useAuth", () => ({ useAuth: () => auth }));
 vi.mock("@/components/AuthModal", () => ({ default: () => null }));
 
@@ -21,9 +23,11 @@ function Flow({ start }: { start: string }) {
   return <MemoryRouter initialEntries={[start]}><AuthContinuation /><Routes>
     <Route path="/transaction/:id" element={<ProtectedRoute><Destination /></ProtectedRoute>} />
     <Route path="/auth/callback" element={<AuthCallback />} />
+    <Route path="/bienvenue" element={<Destination />} />
+    <Route path="/" element={<Destination />} />
   </Routes></MemoryRouter>;
 }
-beforeEach(() => { localStorage.clear(); auth.user = null; auth.loading = false; mounts = 0; requestedPath = ""; });
+beforeEach(() => { localStorage.clear(); auth.user = null; auth.loading = false; mounts = 0; requestedPath = ""; welcome.needs = false; welcome.calls = 0; });
 afterEach(cleanup);
 
 describe("protected transaction authentication", () => {
@@ -48,5 +52,33 @@ describe("protected transaction authentication", () => {
     auth.user = { id: "buyr" };
     view.rerender(<Flow start="/auth/callback?next=%2Ftransaction%2F456" />);
     await waitFor(() => expect(requestedPath).toBe("/transaction/456"));
+  });
+});
+
+describe("écran de bienvenue après la première connexion", () => {
+  const fresh = () => new Date(Date.now() - 5 * 60_000).toISOString();
+  const old = () => new Date(Date.now() - 30 * 24 * 3600_000).toISOString();
+  const signIn = async (start: string, user: { id: string; created_at?: string }) => {
+    const view = render(<Flow start={start} />);
+    auth.user = user;
+    view.rerender(<Flow start={start} />);
+  };
+  it("compte neuf sans objectif : /auth/callback mène à /bienvenue, destination mémorisée abandonnée", async () => {
+    welcome.needs = true;
+    await signIn("/auth/callback?next=%2Ftransaction%2F456", { id: "new", created_at: fresh() });
+    await waitFor(() => expect(requestedPath).toBe("/bienvenue"));
+    expect(readAuthDestination()).toBeNull();
+  });
+  it("compte neuf dont l'objectif est déjà rempli : reprise habituelle", async () => {
+    welcome.needs = false;
+    await signIn("/auth/callback?next=%2Ftransaction%2F456", { id: "new", created_at: fresh() });
+    await waitFor(() => expect(requestedPath).toBe("/transaction/456"));
+    expect(welcome.calls).toBe(1);
+  });
+  it("compte ancien : jamais redirigé, et le profil n'est même pas consulté", async () => {
+    welcome.needs = true;
+    await signIn("/auth/callback", { id: "old", created_at: old() });
+    await waitFor(() => expect(requestedPath).toBe("/"));
+    expect(welcome.calls).toBe(0);
   });
 });

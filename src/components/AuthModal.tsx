@@ -9,7 +9,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { translateAuthError } from "@/lib/authErrors";
 import { useTranslation } from "react-i18next";
-import { authCallbackUrl } from "@/lib/authRedirect";
+import { authCallbackUrl, clearAuthDestination } from "@/lib/authRedirect";
+import { useNavigate } from "react-router-dom";
+import { WELCOME_PATH } from "@/lib/onboarding";
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -26,6 +28,7 @@ const AuthModal = ({ isOpen, onClose, defaultMode = "login" }: AuthModalProps) =
   const { signUp, signIn } = useAuth();
   const { toast } = useToast();
   const { t } = useTranslation();
+  const navigate = useNavigate();
 
   const handleGoogleSignIn = async () => {
     const result = await lovable.auth.signInWithOAuth("google", {
@@ -88,6 +91,9 @@ const AuthModal = ({ isOpen, onClose, defaultMode = "login" }: AuthModalProps) =
           description: t("auth.welcome"),
         });
         onClose();
+        // Compte neuf déjà connecté : écran de bienvenue avant toute autre destination.
+        clearAuthDestination();
+        navigate(WELCOME_PATH, { replace: true });
       }
     } else {
       const { error } = await signIn(email, password);

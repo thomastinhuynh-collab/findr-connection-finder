@@ -2125,6 +2125,22 @@
     "messagerie": "Messagerie",
     "compte": "Profil"
   },
+  "welcome": {
+    "eyebrow": "Bienvenue sur findr",
+    "title": "Qu'est-ce qui t'amène, {{name}} ?",
+    "titleNoName": "Qu'est-ce qui t'amène ?",
+    "intro": "Choisis ce qui te ressemble : on te guide ensuite, étape par étape. Tu pourras changer d'avis à tout moment.",
+    "legend": "Ce que tu veux faire sur findr",
+    "options": {
+      "buyr": { "title": "Je cherche un objet", "text": "Tu postes ta recherche, la communauté de findrs te le déniche." },
+      "findr": { "title": "Je veux dénicher pour les autres", "text": "Tu proposes des objets et tu es payé à la réception." },
+      "both": { "title": "Les deux", "text": "Chercher pour toi et dénicher pour les autres." }
+    },
+    "continue": "Continuer",
+    "saving": "Enregistrement…",
+    "later": "Plus tard",
+    "error": "Ton choix n'a pas pu être enregistré. Vérifie ta connexion et réessaie."
+  },
   "accountMenu": {
     "title": "Mon compte",
     "open": "Ouvrir le menu de mon compte",
