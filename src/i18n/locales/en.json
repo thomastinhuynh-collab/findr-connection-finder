@@ -2125,6 +2125,20 @@
     "messagerie": "Messages",
     "compte": "Profile"
   },
+  "gettingStarted": {
+    "title": "Getting started",
+    "progress_one": "{{count}} of {{total}} step done",
+    "progress_other": "{{count}} of {{total}} steps done",
+    "progressLabel": "Progress on your first steps",
+    "done": "Done",
+    "hide": "Hide",
+    "hideError": "The card could not be hidden. Check your connection and try again.",
+    "steps": {
+      "search": { "title": "Post your first search", "help": "Tell the community what you are looking for.", "action": "Post my search" },
+      "shipFrom": { "title": "Add your shipping address", "help": "So we can create the label when you sell an item.", "action": "Add my address" },
+      "stripe": { "title": "Set up your payouts", "help": "Stripe pays you for your sales once receipt is confirmed.", "action": "Set up Stripe" }
+    }
+  },
   "welcome": {
     "eyebrow": "Welcome to findr",
     "title": "What brings you here, {{name}}?",

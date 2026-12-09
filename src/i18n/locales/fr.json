@@ -2125,6 +2125,20 @@
     "messagerie": "Messagerie",
     "compte": "Profil"
   },
+  "gettingStarted": {
+    "title": "Pour bien démarrer",
+    "progress_one": "{{count}} étape sur {{total}} terminée",
+    "progress_other": "{{count}} étapes sur {{total}} terminées",
+    "progressLabel": "Progression de tes premières étapes",
+    "done": "Fait",
+    "hide": "Masquer",
+    "hideError": "La carte n'a pas pu être masquée. Vérifie ta connexion et réessaie.",
+    "steps": {
+      "search": { "title": "Poste ta première recherche", "help": "Dis à la communauté ce que tu cherches.", "action": "Poster ma recherche" },
+      "shipFrom": { "title": "Renseigne ton adresse d'expédition", "help": "Pour qu'on génère l'étiquette quand tu vends un objet.", "action": "Ajouter mon adresse" },
+      "stripe": { "title": "Configure tes versements", "help": "Stripe te verse l'argent de tes ventes, une fois la réception confirmée.", "action": "Configurer Stripe" }
+    }
+  },
   "welcome": {
     "eyebrow": "Bienvenue sur findr",
     "title": "Qu'est-ce qui t'amène, {{name}} ?",

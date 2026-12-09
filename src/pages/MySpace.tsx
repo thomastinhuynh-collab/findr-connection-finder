@@ -29,6 +29,7 @@ import { EmptySection, LoadError, RowSkeletons } from "@/components/MySpaceState
 import TodoNowBlock, { useTodoItems } from "@/components/TodoNowBlock";
 import { resolveMySpaceLocation, EARNINGS_PATH, SHIP_FROM_SETTINGS_PATH } from "@/lib/mySpaceSections";
 import OngoingSalesBlock from "@/components/OngoingSalesBlock";
+import GettingStartedCard from "@/components/GettingStartedCard";
 import { useTranslation } from "react-i18next";
 import ContainedPhoto from "@/components/ContainedPhoto";
 import BuyrSearchesPanel from "@/components/BuyrSearchesPanel";
@@ -783,6 +784,8 @@ const MySpace = () => {
 
             {/* Separator */}
             <div className="border-b mb-6" style={{ borderColor: '#E5E1D8' }} />
+
+            <GettingStartedCard userId={user.id} profile={profile} onStripe={stripe.openModal} onDismissed={fetchProfile} />
 
             {(<>
             <TodoNowBlock
