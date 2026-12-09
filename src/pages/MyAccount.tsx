@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Footer from "@/components/Footer";
-import { AccountAvatar, AccountBadge } from "@/components/account/AccountMenu";
+import { AccountAvatar, AccountBadge, AccountMenuIcon } from "@/components/account/AccountMenu";
 import { useAccountMenu } from "@/hooks/useAccountMenu";
 
 const NAVY = "#070E42";
@@ -35,6 +35,7 @@ const MyAccount = () => {
               {entries.map((e) => (
                 <li key={e.key} style={{ borderBottom: "1px solid #E5E1D8" }}>
                   <Link to={e.href} className={rowClass} style={{ outlineColor: NAVY }}>
+                    <AccountMenuIcon name={e.key} />
                     <span className="min-w-0 flex-1 truncate">{t(`accountMenu.${e.key}`)}</span>
                     <AccountBadge badge={e.badge} />
                     <Chevron />
@@ -43,6 +44,7 @@ const MyAccount = () => {
               ))}
               <li>
                 <button type="button" className={rowClass} style={{ outlineColor: NAVY }} onClick={async () => { await signOut(); navigate("/"); }}>
+                  <AccountMenuIcon name="logout" />
                   <span className="min-w-0 flex-1 truncate">{t("accountMenu.logout")}</span>
                   <Chevron />
                 </button>

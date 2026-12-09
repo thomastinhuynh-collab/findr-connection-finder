@@ -1,13 +1,24 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { Heart, LogOut, Search, Settings, Wallet, type LucideIcon } from "lucide-react";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useAccountMenu } from "@/hooks/useAccountMenu";
-import type { AccountMenuBadge } from "@/lib/accountMenu";
+import type { AccountMenuBadge, AccountMenuKey } from "@/lib/accountMenu";
 
 const NAVY = "#070E42";
 const GOLD = "#D9BB87";
+
+/** Dessin de chaque entrée du menu (décoratif : le libellé porte le sens). */
+export const ACCOUNT_MENU_ICONS: Record<AccountMenuKey | "logout", LucideIcon> = {
+  recherches: Search, favoris: Heart, gains: Wallet, parametres: Settings, logout: LogOut,
+};
+
+export const AccountMenuIcon = ({ name }: { name: AccountMenuKey | "logout" }) => {
+  const Icon = ACCOUNT_MENU_ICONS[name];
+  return <Icon aria-hidden="true" data-testid="account-menu-icon" size={20} color={NAVY} className="!h-5 !w-5 shrink-0" />;
+};
 
 /** Avatar rond : photo du profil, sinon l'initiale. */
 export const AccountAvatar = ({ url, name, size, ring = false }: { url?: string | null; name: string; size: number; ring?: boolean }) => (
@@ -40,7 +51,7 @@ export const AccountBadge = ({ badge }: { badge: AccountMenuBadge }) => {
   );
 };
 
-const itemClass = "min-h-11 cursor-pointer gap-3 rounded-md px-3 text-sm font-medium";
+const itemClass = "min-h-12 cursor-pointer gap-3 rounded-md px-3 text-sm font-medium";
 
 /** Bouton avatar de la barre du haut et son menu déroulant (ordinateur). */
 const AccountMenu = ({ defaultOpen }: { defaultOpen?: boolean }) => {
@@ -76,6 +87,7 @@ const AccountMenu = ({ defaultOpen }: { defaultOpen?: boolean }) => {
         {entries.map((e) => (
           <DropdownMenuItem key={e.key} asChild className={itemClass}>
             <Link to={e.href}>
+              <AccountMenuIcon name={e.key} />
               <span className="min-w-0 truncate">{t(`accountMenu.${e.key}`)}</span>
               <AccountBadge badge={e.badge} />
             </Link>
@@ -83,6 +95,7 @@ const AccountMenu = ({ defaultOpen }: { defaultOpen?: boolean }) => {
         ))}
         <DropdownMenuSeparator />
         <DropdownMenuItem className={itemClass} onSelect={async () => { await signOut(); navigate("/"); }}>
+          <AccountMenuIcon name="logout" />
           {t("accountMenu.logout")}
         </DropdownMenuItem>
       </DropdownMenuContent>

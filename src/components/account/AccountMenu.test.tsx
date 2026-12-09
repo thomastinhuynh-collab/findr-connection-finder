@@ -51,5 +51,9 @@ describe("page /mon-compte (téléphone)", () => {
     expect(screen.getAllByRole("button")).toHaveLength(1);
     expect(screen.getAllByTestId("account-badge")).toHaveLength(1);
     for (const a of screen.getAllByRole("link").slice(1)) expect(a.className).toContain("min-h-14");
+    // Une icône décorative par entrée, déconnexion comprise.
+    const icons = screen.getAllByTestId("account-menu-icon");
+    expect(icons).toHaveLength(5);
+    for (const i of icons) expect(i.getAttribute("aria-hidden")).toBe("true");
   });
 });

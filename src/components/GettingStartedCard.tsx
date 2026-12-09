@@ -76,7 +76,7 @@ const GettingStartedCard = ({ userId, profile, onStripe, onDismissed }: Props) =
       <div className="p-4 sm:p-6">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 id="getting-started-title" className="text-lg font-semibold">{t("gettingStarted.title")}</h2>
+            <h2 id="getting-started-title" className="text-xl font-semibold">{t("gettingStarted.title")}</h2>
             <p className="mt-0.5 text-sm" style={{ color: MUTED }}>
               {t("gettingStarted.progress", { count: doneCount, total: steps.length })}
             </p>
@@ -97,7 +97,7 @@ const GettingStartedCard = ({ userId, profile, onStripe, onDismissed }: Props) =
           <div className="h-full rounded-full" style={{ width: `${(doneCount / steps.length) * 100}%`, backgroundColor: NAVY }} />
         </div>
 
-        <ol className="mt-4 space-y-2">
+        <ol className="mt-5 space-y-2">
           {steps.map((step) => (
             <li
               key={step.id}

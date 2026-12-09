@@ -45,7 +45,7 @@ const Settings = () => {
                     <Link
                       to={settingsHref(key)}
                       aria-current={selected ? "page" : undefined}
-                      className={`flex min-h-[44px] items-center justify-between gap-2 px-3 text-sm rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${selected ? "md:bg-[#F5F1E8]" : ""}`}
+                      className={`flex min-h-[44px] items-center justify-between gap-2 px-3 text-sm rounded-md md:border-l-[3px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${selected ? "md:rounded-l-none md:border-l-[#D9BB87] md:bg-white" : "md:border-l-transparent"}`}
                       style={{ color: "#070E42", fontWeight: selected ? 600 : 500, outlineColor: "#070E42" }}
                     >
                       <span className="min-w-0 break-words">{t(`accountPages.sections.${key}`)}</span>
