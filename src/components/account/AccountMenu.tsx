@@ -24,8 +24,8 @@ export const AccountMenuIcon = ({ name }: { name: AccountMenuKey | "logout" }) =
 export const AccountAvatar = ({ url, name, size, ring = false }: { url?: string | null; name: string; size: number; ring?: boolean }) => (
   <span
     aria-hidden="true"
-    className="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full"
-    style={{ width: size, height: size, backgroundColor: "#F5F1E8", color: NAVY, fontSize: Math.round(size * 0.42), fontWeight: 600, border: ring ? `1.5px solid ${GOLD}` : "1px solid #E5E1D8" }}
+    className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-background text-foreground ring-1 ${ring ? "ring-accent" : "ring-border"}`}
+    style={{ width: size, height: size, fontSize: Math.round(size * 0.42), fontWeight: 600 }}
   >
     {url ? <img src={url} alt="" className="h-full w-full object-cover" /> : (name.trim().charAt(0).toUpperCase() || "·")}
   </span>
@@ -67,10 +67,10 @@ const AccountMenu = ({ defaultOpen }: { defaultOpen?: boolean }) => {
         <button
           type="button"
           aria-label={t("accountMenu.open")}
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full hover:!transform-none hover:!filter-none active:!filter-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
           style={{ outlineColor: GOLD }}
         >
-          <AccountAvatar url={profile?.avatar_url} name={name} size={38} ring />
+          <AccountAvatar url={profile?.avatar_url} name={name} size={44} ring />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={8} className="w-72 bg-white p-2" style={{ color: NAVY }}>
