@@ -97,12 +97,11 @@ const BuyrSearchesPanel = ({ searches }: { searches: BuyrSearchRow[] }) => {
               </span>
             )}
           </Link></Button>}
-          <DropdownMenu>
+          {((tabKind === "active" && action !== "edit") || (s.transaction_id && action !== "transaction")) && <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="icon" aria-label={t("mySpace.buyrSearches.more", { title: s.title })} className="absolute right-1 top-1 z-10 h-11 w-11 shrink-0 rounded-full bg-account-surface/95 text-lg sm:relative sm:right-auto sm:top-auto"><span aria-hidden="true">⋯</span></Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem asChild className="min-h-[44px]"><Link to={`/recherche/${s.id}`}>{t("mySpace.buyrSearches.menu.view")}</Link></DropdownMenuItem>
               {tabKind === "active" && action !== "edit" && (
                 <DropdownMenuItem asChild className="min-h-[44px]"><Link to={`/modifier-recherche/${s.id}`}>{t("mySpace.buyrSearches.actions.edit")}</Link></DropdownMenuItem>
               )}
@@ -110,7 +109,7 @@ const BuyrSearchesPanel = ({ searches }: { searches: BuyrSearchRow[] }) => {
                 <DropdownMenuItem asChild className="min-h-[44px]"><Link to={`/transaction/${s.transaction_id}`}>{t("mySpace.buyrSearches.actions.transaction")}</Link></DropdownMenuItem>
               )}
             </DropdownMenuContent>
-          </DropdownMenu>
+          </DropdownMenu>}
         </div>
       </li>
     );
