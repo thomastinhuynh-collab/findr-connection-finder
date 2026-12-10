@@ -6,6 +6,7 @@ import {
   AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { deleteErrorKey } from "@/lib/deleteExchange";
+import { Button } from "@/components/ui/button";
 
 const NAVY = "#070E42";
 const MUTED = "#5C5648";
@@ -40,11 +41,10 @@ const DeleteExchangeMenu = ({ searchId, partnerId, partnerFirstName, canDelete, 
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <button type="button" aria-label={t("messagingList.deleteExchange.menuLabel", { name })}
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-lg font-bold transition-colors hover:bg-[#F5F0E8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-            style={{ color: NAVY, outlineColor: NAVY }}>
+          <Button type="button" variant="ghost" size="icon" aria-label={t("messagingList.deleteExchange.menuLabel", { name })}
+            className="h-11 w-11 shrink-0 rounded-md border-0 bg-transparent text-lg font-bold text-foreground shadow-none hover:bg-transparent hover:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring">
             <span aria-hidden="true">⋯</span>
-          </button>
+          </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="max-w-[280px]">
           <DropdownMenuItem disabled={!canDelete} aria-describedby={canDelete ? undefined : `del-blocked-${searchId}-${partnerId}`}
