@@ -41,6 +41,7 @@ import { enrichProposals } from "@/hooks/useFindrSales";
 import { useStripeOnboarding } from "@/hooks/useStripeOnboarding";
 import StripeInfoDialog from "@/components/account/StripeInfoDialog";
 import EditProfileDialog from "@/components/account/EditProfileDialog";
+import MySpaceMobileProfile from "@/components/MySpaceMobileProfile";
 
 
 
@@ -541,11 +542,11 @@ const MySpace = () => {
     : "N/A";
 
   return (
-    <div className="min-h-screen max-[640px]:pb-4" style={{ backgroundColor: '#F5F1E8' }}>
+    <div className="min-h-screen bg-account-surface md:bg-photo-backdrop max-[640px]:pb-4">
       <Navbar />
       
-      <main className="pt-24 pb-16">
-        <div className="px-6 md:px-12 lg:px-16 mx-auto">
+      <main className="pt-20 pb-10 md:pt-24 md:pb-16">
+        <div className="px-3 md:px-12 lg:px-16 mx-auto">
           {stripe.banner && (
             <div role="status" className="mb-6 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 border border-success/40 bg-success/10">
               <p className="text-sm font-medium text-success">{t("mySpace.stripeCompleteBanner")}</p>
@@ -564,6 +565,7 @@ const MySpace = () => {
             animate={{ opacity: 1, y: 0 }}
           >
             {/* Profile Header */}
+            <MySpaceMobileProfile profile={profile} userId={user.id} verified={!!user.email_confirmed_at} reviewCount={evaluations.length} rating={averageRating} uploading={uploadingAvatar} onPhoto={() => fileInputRef.current?.click()} onEdit={openEditProfile} />
             {(() => {
               const xpPerLevel = 500;
               const currentLevelXp = (profile.level - 1) * xpPerLevel;
@@ -573,7 +575,7 @@ const MySpace = () => {
               const firstLetter = (profile.full_name?.trim().charAt(0) || user.email?.charAt(0) || "U").toUpperCase();
               return (
             <div
-              className="relative mb-8"
+              className="relative mb-8 hidden md:block"
               style={{
                 backgroundColor: "#FFFFFF",
                 borderRadius: 14,
@@ -770,7 +772,7 @@ const MySpace = () => {
             })()}
 
             {/* Separator */}
-            <div className="border-b mb-6" style={{ borderColor: '#E5E1D8' }} />
+            <div className="hidden md:block border-b mb-6" style={{ borderColor: '#E5E1D8' }} />
 
             <GettingStartedCard userId={user.id} profile={profile} onStripe={stripe.openModal} onDismissed={fetchProfile} />
 
@@ -791,33 +793,17 @@ const MySpace = () => {
             <div>
             {(
               <div>
-                <div className="flex justify-between items-start mb-4">
-                  <div>
-                    <h2 style={{ fontSize: 18, fontWeight: 600, color: "#070E42" }}>
+                <div className="flex justify-between items-center gap-3 mb-3 md:mb-4">
+                  <div className="min-w-0">
+                    <h2 className="text-base md:text-lg font-semibold text-foreground">
                       {t("mySpace.ui.mySearchesTitle")}
                     </h2>
                     <div style={{ width: 60, height: 2, backgroundColor: "#D9BB87", borderRadius: 2, marginTop: 8 }} />
                   </div>
 
-                  <div className="flex gap-2">
-                    <Link
-                      to="/poster"
-                      className="inline-flex items-center transition-colors min-h-11"
-                      style={{
-                        backgroundColor: "#1B2A4A",
-                        color: "#FFFFFF",
-                        borderRadius: 8,
-                        padding: "10px 18px",
-                        fontSize: 13,
-                        fontWeight: 500,
-                        textDecoration: "none",
-                      }}
-                      onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "#243d6b")}
-                      onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "#1B2A4A")}
-                    >
-                      <span style={{ fontSize: 16, marginRight: 6, lineHeight: 1 }}>+</span>
-                      {t("mySpace.ui.postSearch")}
-                    </Link>
+                  <div className="shrink-0">
+                    <Button asChild size="icon" className="h-11 w-11 md:hidden"><Link to="/poster" aria-label={t("mySpace.ui.postSearch")}><span aria-hidden="true" className="text-2xl">+</span></Link></Button>
+                    <Button asChild className="hidden min-h-11 md:inline-flex"><Link to="/poster">+ {t("mySpace.ui.postSearch")}</Link></Button>
                   </div>
                 </div>
 

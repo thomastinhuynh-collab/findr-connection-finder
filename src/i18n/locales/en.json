@@ -1211,6 +1211,8 @@
       "profileCompletion": "Profile {{pct}}% complete",
       "missingHint": "Add {{items}} to reassure other collectors.",
       "editProfile": "Edit my profile",
+      "moreBio": "Show more",
+      "lessBio": "Show less",
       "budgetUndefined": "Not set",
       "noSearches": "No searches yet",
       "firstSearch": "Post my first search",

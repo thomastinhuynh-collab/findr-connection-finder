@@ -1211,6 +1211,8 @@
       "profileCompletion": "Profil complété à {{pct}}%",
       "missingHint": "Ajoute {{items}} pour rassurer les chineurs.",
       "editProfile": "Modifier mon profil",
+      "moreBio": "Voir plus",
+      "lessBio": "Voir moins",
       "budgetUndefined": "Non défini",
       "noSearches": "Aucune recherche pour le moment",
       "firstSearch": "Poster ma première recherche",

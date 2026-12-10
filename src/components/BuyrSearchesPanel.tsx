@@ -1,5 +1,6 @@
 import { EmptyFilter } from "@/components/MySpaceStates";
 import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 import { useTranslation } from "react-i18next";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import ContainedPhoto from "@/components/ContainedPhoto";
@@ -20,8 +21,6 @@ export interface BuyrSearchRow {
 
 /** Mon espace ne liste que les recherches encore ouvertes ; les achats payés sont dans « Mes commandes ». */
 const tab: SearchTab = "active";
-const NAVY = "#070E42";
-const GOLD = "#D9BB87";
 
 const flagsOf = (s: BuyrSearchRow): BuyrSearchFlags => ({
   created_at: s.created_at, paidStatus: s.paid_status ?? null, paymentPending: !!s.payment_pending,
@@ -53,7 +52,7 @@ const BuyrSearchesPanel = ({ searches }: { searches: BuyrSearchRow[] }) => {
     return i >= 0 ? t(`categoryNav.categories.c${i + 1}.name`) : slug;
   };
 
-  const actionBtn = "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
+  const actionBtn = "h-auto min-h-11 min-w-0 flex-wrap whitespace-normal rounded-full px-2 py-2 text-xs sm:px-4 sm:text-sm";
 
   const renderRow = (r: (typeof rows)[number]) => {
     const s = r.row;
@@ -72,39 +71,35 @@ const BuyrSearchesPanel = ({ searches }: { searches: BuyrSearchRow[] }) => {
     const b = budget(s);
     const tabKind = tabOf(s);
     return (
-      <li key={s.id} className="flex flex-col gap-3 rounded-xl bg-white p-3 sm:flex-row sm:items-center sm:gap-4"
-        style={{ border: urgent ? `2px solid ${GOLD}` : "1px solid #E5E1D8" }}>
-        <div className="h-[112px] w-full shrink-0 overflow-hidden rounded-lg sm:w-[112px]">
+      <li key={s.id} className={`relative flex min-w-0 flex-col gap-2 rounded-lg bg-account-surface p-2 sm:flex-row sm:items-center sm:gap-4 sm:p-3 ${urgent ? "border-2 border-accent" : "border border-border"}`}>
+        <div className="aspect-[4/3] w-full shrink-0 overflow-hidden rounded-md sm:aspect-auto sm:h-[112px] sm:w-[112px]">
           {s.image_url ? <ContainedPhoto src={s.image_url} alt={s.title} /> : <div className="h-full w-full bg-photo-backdrop" />}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="break-words font-semibold" style={{ color: NAVY, fontSize: 16 }}>{s.title}</p>
-          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]" style={{ color: "#5C5648" }}>
-            <span className="rounded-full px-2 py-0.5 text-xs font-medium" style={{ backgroundColor: "#F5F1E8", color: NAVY }}>{categoryName(s.category)}</span>
+          <p className="line-clamp-2 min-h-10 break-words text-sm leading-5 font-semibold text-foreground sm:min-h-0 sm:text-base" title={s.title}>{s.title}</p>
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-[13px] text-muted-foreground">
+            <span className="break-words text-xs font-medium text-foreground">{categoryName(s.category)}</span>
             {b && <span>{b}</span>}
             {showsSearcherBadge(r) && (
-              <span className="rounded-full px-2 py-0.5 text-xs font-medium" style={{ backgroundColor: "#EDEDED", color: "#374151" }}>
+              <span className="rounded-full bg-muted/40 text-foreground px-2 py-0.5 text-xs font-medium">
                 {t("mySpace.buyrSearches.searcherBadge")}
               </span>
             )}
-            <span>{published(s.created_at)}</span>
+            <span className="hidden sm:inline">{published(s.created_at)}</span>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <Link to={href[action]} className={actionBtn}
-            style={gold ? { backgroundColor: GOLD, color: NAVY } : { border: `1.5px solid ${NAVY}`, color: NAVY }}>
+          <Button asChild variant={gold ? "default" : "outline"} className={`${actionBtn} w-full sm:w-auto ${gold ? "bg-accent text-accent-foreground hover:bg-accent/90" : "border-primary bg-account-surface text-foreground"}`}><Link to={href[action]}>
             {t(`mySpace.buyrSearches.actions.${action}`)}
             {action === "proposals" && (s.unread_count || 0) > 0 && (
-              <span className="rounded-full px-2 py-0.5 text-xs font-semibold" style={{ backgroundColor: NAVY, color: "#FFFFFF" }}>
+              <span className="rounded-full px-2 py-0.5 text-xs font-semibold bg-primary text-primary-foreground">
                 {t("mySpace.buyrSearches.newProposals", { count: s.unread_count })}
               </span>
             )}
-          </Link>
+          </Link></Button>
           <DropdownMenu>
-            <DropdownMenuTrigger aria-label={t("mySpace.buyrSearches.more", { title: s.title })}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full text-lg font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-              style={{ border: "1px solid #D4CCBC", color: NAVY }}>
-              <span aria-hidden="true">⋯</span>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="icon" aria-label={t("mySpace.buyrSearches.more", { title: s.title })} className="absolute right-1 top-1 h-11 w-11 shrink-0 rounded-full bg-account-surface/95 text-lg sm:static"><span aria-hidden="true">⋯</span></Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem asChild className="min-h-[44px]"><Link to={`/recherche/${s.id}`}>{t("mySpace.buyrSearches.menu.view")}</Link></DropdownMenuItem>
@@ -124,15 +119,15 @@ const BuyrSearchesPanel = ({ searches }: { searches: BuyrSearchRow[] }) => {
   return (
     <div>
       {labelRow && (
-        <div className="mb-4 flex flex-col gap-3 rounded-xl p-4 sm:flex-row sm:items-center sm:justify-between" style={{ backgroundColor: "#F5F1E8", border: `1px solid ${GOLD}` }}>
-          <p className="font-semibold" style={{ color: NAVY }}>{t("mySpace.buyrSearches.labelBanner")}</p>
-          <Link to={`/transaction/${labelRow.transaction_id}`} className={actionBtn} style={{ backgroundColor: GOLD, color: NAVY }}>
+        <div className="mb-4 flex flex-col gap-3 rounded-lg p-4 bg-background border border-accent sm:flex-row sm:items-center sm:justify-between">
+          <p className="font-semibold text-foreground">{t("mySpace.buyrSearches.labelBanner")}</p>
+          <Button asChild className={`${actionBtn} bg-accent text-accent-foreground hover:bg-accent/90`}><Link to={`/transaction/${labelRow.transaction_id}`}>
             {t("mySpace.buyrSearches.actions.label")}
-          </Link>
+          </Link></Button>
         </div>
       )}
 
-      <p className="mb-4 text-xs" style={{ color: "#5C5648" }}>{t("mySpace.buyrSearches.sortNote")}</p>
+      <p className="hidden sm:block mb-3 text-xs text-muted-foreground">{t("mySpace.buyrSearches.sortNote")}</p>
 
       {rows.length === 0 ? (
         <EmptyFilter filter={t(`mySpace.searchTabs.${tab}`)} />
@@ -140,14 +135,14 @@ const BuyrSearchesPanel = ({ searches }: { searches: BuyrSearchRow[] }) => {
         <div className="space-y-5">
           {first.length > 0 && (
             <section>
-              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide" style={{ color: NAVY }}>{t("mySpace.buyrSearches.firstHeading")}</h3>
-              <ul className="space-y-3">{first.map(renderRow)}</ul>
+              <h3 className="mb-2 text-xs font-semibold uppercase text-foreground">{t("mySpace.buyrSearches.firstHeading")}</h3>
+              <ul className="grid grid-cols-2 gap-2 sm:grid-cols-1 sm:gap-3">{first.map(renderRow)}</ul>
             </section>
           )}
           {rest.length > 0 && (
             <section>
-              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide" style={{ color: "#5C5648" }}>{t("mySpace.buyrSearches.restHeading")}</h3>
-              <ul className="space-y-3">{rest.map(renderRow)}</ul>
+              <h3 className="hidden sm:block mb-2 text-xs font-semibold uppercase text-muted-foreground">{t("mySpace.buyrSearches.restHeading")}</h3>
+              <ul className="grid grid-cols-2 gap-2 sm:grid-cols-1 sm:gap-3">{rest.map(renderRow)}</ul>
             </section>
           )}
         </div>

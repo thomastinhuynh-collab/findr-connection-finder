@@ -173,15 +173,15 @@ const TodoNowBlock = ({ items, error, onRetry, onStripe, onShipFrom }: Props) =>
   const goldStyle = { backgroundColor: "#D9BB87", color: "#070E42" };
 
   return (
-    <section aria-labelledby="todo-now-title" className="mb-8 rounded-xl bg-white p-5 md:p-6" style={{ border: "1px solid #E5E1D8" }}>
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+    <section aria-labelledby="todo-now-title" className="mb-3 md:mb-8 rounded-lg bg-account-surface p-3 md:p-6 border border-border">
+      <div className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 ${total === 0 ? "md:mb-4" : "mb-3 md:mb-4"}`}>
         <div>
-          <h2 id="todo-now-title" className="text-xl md:text-2xl" style={{ color: "#070E42" }}>
+          <h2 id="todo-now-title" className="font-sans text-sm md:text-2xl text-foreground">
             {total === 0 ? t("todoNow.emptyTitle") : t("todoNow.count", { count: total })}
           </h2>
-          {total === 0 && <p className="text-sm mt-1" style={{ color: "#4B5563" }}>{t("todoNow.emptyText")}</p>}
+          {total === 0 && <p className="hidden md:block text-sm mt-1 text-muted-foreground">{t("todoNow.emptyText")}</p>}
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className={`${total === 0 ? "hidden md:flex" : "flex"} flex-wrap gap-2`}>
           <Link to="/poster" className={gold} style={goldStyle}>{t("todoNow.post")}</Link>
           {total === 0 && (
             <Link to="/recherches" className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-full text-sm font-semibold focus-visible:outline-none focus-visible:ring-2" style={{ border: "1.5px solid #070E42", color: "#070E42" }}>

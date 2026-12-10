@@ -1,3 +1,9 @@
+# Mon espace compact sur téléphone
+
+- [x] Condenser le profil, le bloc à jour et les ventes en cours sans supprimer les détails.
+- [x] Afficher les recherches sur deux colonnes : vérifié connecté à 320, 394 et 430 px, ainsi que le maintien des lignes sur ordinateur à 768 et 1280 px ; détails, modification du profil et action de recherche ouvrables sans écriture.
+- [x] 42 tests concernés réussis ; compilation sans erreur et aucune erreur à l’écran.
+
 # Saisie visible dans la conversation
 
 - [x] Corriger l’adaptation au clavier mobile et vérifier ouverture, saisie et fermeture sans écriture réelle (320, 390 et 430 px ; clavier simulé).

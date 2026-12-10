@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { PAID_STATUSES, computeSaleSteps, isOngoingSale } from "@/lib/saleSteps";
+import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
 interface Row {
   id: string; role: "buyr" | "findr"; title: string;
@@ -15,6 +17,7 @@ const COLS = "id, buyr_id, findr_id, payment_status, delivery_type, label_provid
 const OngoingSalesBlock = ({ userId }: { userId: string }) => {
   const { t } = useTranslation();
   const [rows, setRows] = useState<Row[]>([]);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -40,11 +43,15 @@ const OngoingSalesBlock = ({ userId }: { userId: string }) => {
   if (rows.length === 0) return null;
 
   return (
-    <section className="mb-8" aria-labelledby="ongoing-sales-title">
-      <h2 id="ongoing-sales-title" className="font-display text-xl mb-3" style={{ color: "#070E42" }}>
+    <Collapsible open={open} onOpenChange={setOpen} className="mb-3 md:mb-8">
+      <h2 id="ongoing-sales-title" className="hidden md:block font-display text-xl mb-3 text-foreground">
         {t("ongoingSales.title")}
       </h2>
-      <ul className="divide-y rounded-lg border" style={{ borderColor: "#E5E1D8" }}>
+      <CollapsibleTrigger asChild><Button variant="ghost" className="h-auto min-h-11 w-full justify-between gap-2 whitespace-normal px-3 py-2 text-left text-sm md:hidden">
+        <span>{t("ongoingSales.title")} <span className="text-muted-foreground">· {rows.length}</span></span><span aria-hidden="true" className="shrink-0 text-lg">{open ? "⌃" : "⌄"}</span>
+      </Button></CollapsibleTrigger>
+      <CollapsibleContent forceMount className="data-[state=closed]:hidden md:data-[state=closed]:block">
+      <ul className="divide-y rounded-lg border border-border">
         {rows.map((r) => {
           const s = computeSaleSteps(r);
           const idx = s.current === -1 ? s.keys.length - 1 : s.current;
@@ -52,21 +59,22 @@ const OngoingSalesBlock = ({ userId }: { userId: string }) => {
           return (
             <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
               <div className="min-w-0">
-                <p className="font-semibold break-words" style={{ color: "#070E42" }}>{r.title}</p>
-                <p className="text-sm" style={{ color: "#5C5648" }}>
+                <p className="font-semibold break-words text-foreground">{r.title}</p>
+                <p className="text-sm text-muted-foreground">
                   {t(r.role === "buyr" ? "ongoingSales.buying" : "ongoingSales.selling")}
                   {" · "}
                   {t("ongoingSales.step", { n: idx + 1, total: s.keys.length, name: stepName.toLowerCase() })}
                 </p>
               </div>
-              <Link to={`/transaction/${r.id}`} className="inline-flex items-center min-h-[44px] px-2 font-medium hover:underline underline-offset-4" style={{ color: "#070E42" }}>
+              <Link to={`/transaction/${r.id}`} className="inline-flex items-center min-h-[44px] px-2 font-medium text-foreground hover:underline underline-offset-4 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
                 {t("ongoingSales.open")} →
               </Link>
             </li>
           );
         })}
       </ul>
-    </section>
+      </CollapsibleContent>
+    </Collapsible>
   );
 };
 
