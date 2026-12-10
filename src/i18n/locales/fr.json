@@ -34,7 +34,14 @@
     "titleLine2": "existe quelque part.",
     "subtitle": "Décris-le. Une communauté de chineurs passionnés le déniche pour toi.",
     "ctaPost": "Poster une recherche",
-    "ctaFindr": "Devenir findr"
+    "ctaBuyr": "Devenir buyr",
+    "ctaFindr": "Devenir findr",
+    "roleModal": {
+      "createProfile": "Créer mon profil",
+      "myProfile": "Accéder à mon profil",
+      "buyrAction": "Poster une recherche",
+      "findrAction": "Voir les recherches"
+    }
   },
   "roleLanding": {
     "buyr": {

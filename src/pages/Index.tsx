@@ -5,7 +5,6 @@ import Hero from "@/components/Hero";
 import HowItWorks from "@/components/HowItWorks";
 import ActiveRequests from "@/components/ActiveRequests";
 import ExpiringSoon from "@/components/ExpiringSoon";
-import BecomeFindr from "@/components/BecomeFindr";
 import Categories from "@/components/Categories";
 import Testimonials from "@/components/Testimonials";
 import Footer from "@/components/Footer";
@@ -21,7 +20,6 @@ const Index = () => {
       {SHOW_SEARCH_DEADLINE && <ExpiringSoon />}
       <ActiveRequests />
       <HowItWorks />
-      <BecomeFindr />
       <Categories />
       <Testimonials />
       <Footer />

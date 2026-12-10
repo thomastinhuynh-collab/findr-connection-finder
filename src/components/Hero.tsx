@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import CategoryGlyph from "@/components/CategoryGlyph";
 import { Link, useNavigate } from "react-router-dom";
 import AuthModal from "@/components/AuthModal";
+import RoleRecapDialog, { type HeroRole } from "@/components/RoleRecapDialog";
 import { useAuth } from "@/hooks/useAuth";
 import HeaderActions from "@/components/HeaderActions";
 import AccountMenu from "@/components/account/AccountMenu";
@@ -30,6 +31,7 @@ const Hero = () => {
   const { user } = useAuth();
   const { subcategoriesBrowseEnabled } = useFeatureFlags();
   const [authOpen, setAuthOpen] = useState(false);
+  const [selectedRole, setSelectedRole] = useState<HeroRole | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isStuck, setIsStuck] = useState(false);
   const [searchCount, setSearchCount] = useState<number | null>(null);
@@ -527,7 +529,7 @@ const Hero = () => {
             className="flex flex-wrap justify-center gap-2 md:gap-3"
           >
             <button
-              onClick={() => navigate("/poster")}
+              onClick={() => setSelectedRole("buyr")}
               className="min-h-[40px] whitespace-nowrap px-3.5 py-2 text-xs md:min-h-0 md:px-6 md:py-3 md:text-[13px]"
               style={{
                 ...inter,
@@ -539,10 +541,10 @@ const Hero = () => {
                 cursor: "pointer",
               }}
             >
-              {t("hero.ctaPost")}
+              {t("hero.ctaBuyr")}
             </button>
             <button
-              onClick={() => navigate("/recherches")}
+              onClick={() => setSelectedRole("findr")}
               className="min-h-[40px] whitespace-nowrap px-3.5 py-2 text-xs md:min-h-0 md:px-6 md:py-3 md:text-[13px]"
               style={{
                 ...inter,
@@ -574,6 +576,13 @@ const Hero = () => {
           .hero-cta-grid { grid-template-columns: 1fr; }
         }
       `}</style>
+
+      <RoleRecapDialog
+        role={selectedRole}
+        isSignedIn={Boolean(user)}
+        onClose={() => setSelectedRole(null)}
+        onCreateProfile={() => setAuthOpen(true)}
+      />
 
       <AuthModal
         isOpen={authOpen}

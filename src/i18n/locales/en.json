@@ -34,7 +34,14 @@
     "titleLine2": "is out there somewhere.",
     "subtitle": "Describe it. A community of passionate hunters tracks it down for you.",
     "ctaPost": "Post a search",
-    "ctaFindr": "Become a findr"
+    "ctaBuyr": "Become a buyr",
+    "ctaFindr": "Become a findr",
+    "roleModal": {
+      "createProfile": "Create my profile",
+      "myProfile": "Go to my profile",
+      "buyrAction": "Post a search",
+      "findrAction": "Browse searches"
+    }
   },
   "roleLanding": {
     "buyr": {
