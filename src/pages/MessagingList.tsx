@@ -56,6 +56,13 @@ const MessagingList = ({ wide, selectedId, selectedWith }: { wide: boolean; sele
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState(false);
   const [hasMore, setHasMore] = useState(false);
+  const [searchImages, setSearchImages] = useState<Record<string, string | null>>({});
+  const fetchedSearchIds = useRef<Set<string>>(new Set());
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; };
+  }, []);
 
   const fetchPage = useCallback(async (cursor: ReturnType<typeof nextCursor>) => {
     const { data, error } = await supabase.rpc("list_my_exchanges", {
@@ -76,6 +83,27 @@ const MessagingList = ({ wide, selectedId, selectedWith }: { wide: boolean; sele
   }, [fetchPage]);
 
   useEffect(() => { if (uid) loadFirst(); }, [uid, loadFirst]);
+
+  useEffect(() => {
+    const missing = [...new Set(rows.map((r) => r.search_id))].filter((id) => !fetchedSearchIds.current.has(id));
+    if (missing.length === 0) return;
+    missing.forEach((id) => fetchedSearchIds.current.add(id));
+    supabase.from("searches").select("id, image_url, image_urls").in("id", missing).then(({ data, error: err }) => {
+      if (!mountedRef.current) return;
+      if (err || !data) {
+        missing.forEach((id) => fetchedSearchIds.current.delete(id));
+        return;
+      }
+      setSearchImages((prev) => {
+        const next = { ...prev };
+        for (const id of missing) next[id] = null;
+        for (const s of data as Array<{ id: string; image_url: string | null; image_urls: string[] | null }>) {
+          next[s.id] = s.image_urls?.[0] ?? s.image_url ?? null;
+        }
+        return next;
+      });
+    });
+  }, [rows]);
 
   // Ordinateur : à l'arrivée sans sélection, ouvrir le premier échange non lu.
   const autoSelected = useRef(false);
@@ -158,7 +186,7 @@ const MessagingList = ({ wide, selectedId, selectedWith }: { wide: boolean; sele
             <ul aria-hidden="true" className="divide-y overflow-hidden rounded-xl bg-white" style={{ border: "1px solid #E5E1D8" }}>
               {Array.from({ length: 5 }).map((_, i) => (
                 <li key={i} className="flex items-center gap-3 px-4" style={{ minHeight: ROW_MIN }}>
-                  <span className="h-12 w-12 shrink-0 animate-pulse rounded-full bg-muted" />
+                  <span className="h-14 w-14 shrink-0 animate-pulse rounded-lg bg-muted" />
                   <span className="flex-1 space-y-2">
                     <span className="block h-3 w-1/3 animate-pulse rounded bg-muted" />
                     <span className="block h-3 w-2/3 animate-pulse rounded bg-muted" />
@@ -195,6 +223,8 @@ const MessagingList = ({ wide, selectedId, selectedWith }: { wide: boolean; sele
                 const previewText = "text" in preview ? preview.text : t(`messagingList.${preview.key}`);
                 const badges = exchangeBadges(r, fmt);
                 const time = formatExchangeTime(r.last_message_at ?? r.last_activity_at, i18n.language, t("messagingList.yesterday"));
+                const rowBg = selected ? "#F5F1E8" : unread ? "#FBF7EE" : "#FFFFFF";
+                const itemImg = searchImages[r.search_id] ?? null;
                 const aria = [
                   t("messagingList.ariaRow", { name, role: r.partner_role, title: r.search_title ?? "" }),
                   unread ? t("messagingList.ariaUnread", { count: r.unread_count }) : null,
@@ -203,11 +233,17 @@ const MessagingList = ({ wide, selectedId, selectedWith }: { wide: boolean; sele
                   <li key={exchangeKey(r)} className="flex items-start"
                     style={{ backgroundColor: selected ? "#F5F1E8" : unread ? "#FBF7EE" : undefined }}>
                     <Link to={rowHref(r)} aria-label={aria} aria-current={selected ? "true" : undefined}
-                      className="flex min-w-0 flex-1 items-start gap-3 px-4 py-3 transition-colors hover:bg-[#FAF7F2] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2"
+                      className="flex min-w-0 flex-1 items-start gap-3.5 px-4 py-3.5 transition-colors hover:bg-[#FAF7F2] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2"
                       style={{ minHeight: ROW_MIN, outlineColor: NAVY, backgroundColor: selected ? "#F5F1E8" : unread ? "#FBF7EE" : undefined, boxShadow: selected ? `inset 3px 0 0 ${GOLD}` : undefined }}>
-                      <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full text-lg font-semibold"
-                        style={{ backgroundColor: "#F5F1E8", color: NAVY }}>
-                        {r.partner_avatar_url ? <img src={r.partner_avatar_url} alt="" className="h-full w-full object-cover" /> : (firstName(name).charAt(0).toUpperCase() || "?")}
+                      <span aria-hidden="true" className="relative h-14 w-14 shrink-0">
+                        <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-lg"
+                          style={{ backgroundColor: "#F5F1E8", border: "1px solid #E5E1D8" }}>
+                          {itemImg && <img src={itemImg} alt="" loading="lazy" className="h-full w-full object-cover" />}
+                        </span>
+                        <span className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center overflow-hidden rounded-full text-xs font-semibold"
+                          style={{ backgroundColor: "#F5F1E8", color: NAVY, boxShadow: `0 0 0 2px ${rowBg}` }}>
+                          {r.partner_avatar_url ? <img src={r.partner_avatar_url} alt="" loading="lazy" className="h-full w-full object-cover" /> : (firstName(name).charAt(0).toUpperCase() || "?")}
+                        </span>
                       </span>
                       <span className="min-w-0 flex-1" aria-hidden="true">
                         <span className="flex items-baseline gap-2">
