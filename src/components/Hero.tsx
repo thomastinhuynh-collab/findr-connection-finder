@@ -111,9 +111,8 @@ const Hero = () => {
       >
         {/* ============ ZONE 1: NAV ============ */}
         <nav
-          className="flex items-center gap-3 md:gap-10"
+          className="flex items-center gap-2 px-4 py-2.5 md:gap-10 md:px-8 md:py-5"
           style={{
-            padding: "20px 32px",
             borderBottom: borderLine,
             justifyContent: "space-between",
           }}
@@ -373,11 +372,11 @@ const Hero = () => {
 
         {/* ============ ZONE 2.5: SEARCH BAR (dedicated row) ============ */}
         <div
+          className="px-4 py-2 md:px-8 md:py-3.5"
           style={{
             width: "100%",
             background: "rgba(255,255,255,0.02)",
             borderBottom: borderLine,
-            padding: "14px 32px",
             display: "flex",
             justifyContent: "center",
           }}
@@ -388,16 +387,15 @@ const Hero = () => {
               const q = heroQuery.trim();
               navigate(`/recherches${q ? `?q=${encodeURIComponent(q)}` : ""}`);
             }}
+            className="gap-2 py-1 pr-1 pl-3.5 md:gap-2.5 md:py-[5px] md:pr-[5px] md:pl-[18px]"
             style={{
               width: "100%",
               maxWidth: 560,
               display: "flex",
               alignItems: "center",
-              gap: 10,
               background: "#F5F1E8",
               border: "1px solid rgba(10,22,40,0.08)",
               borderRadius: 999,
-              padding: "5px 5px 5px 18px",
               boxShadow: "0 2px 12px rgba(0,0,0,0.15)",
             }}
           >
@@ -407,6 +405,7 @@ const Hero = () => {
               value={heroQuery}
               onChange={(e) => setHeroQuery(e.target.value)}
               placeholder={t("hero.searchPlaceholder")}
+              className="py-1.5 md:py-2"
               style={{
                 ...inter,
                 flex: 1,
@@ -415,20 +414,18 @@ const Hero = () => {
                 outline: "none",
                 color: "#070E42",
                 fontSize: 13,
-                padding: "8px 0",
                 minWidth: 0,
               }}
             />
             <button
               type="submit"
+              className="px-3.5 py-2 text-xs md:px-[22px] md:py-[9px] md:text-[13px]"
               style={{
                 ...inter,
-                fontSize: 13,
                 fontWeight: 600,
                 color: GOLD,
                 background: "#070E42",
                 border: "none",
-                padding: "9px 22px",
                 borderRadius: 999,
                 cursor: "pointer",
                 whiteSpace: "nowrap",
@@ -442,20 +439,15 @@ const Hero = () => {
       </div>
 
       {/* Spacer to compensate for fixed header (only when stuck) */}
-      {isStuck && (
-        <>
-          <div style={{ height: headerHeight }} className="hidden md:block" />
-          <div style={{ height: 128 }} className="md:hidden" />
-        </>
-      )}
+      {isStuck && <div style={{ height: headerHeight }} />}
 
       <div style={{ maxWidth: 1280, margin: "0 auto", position: "relative" }}>
 
         {/* ============ ZONE 3: HERO CONTENT (compact) ============ */}
         <div
+          className="px-4 pt-3.5 pb-4 md:px-8 md:pt-6 md:pb-5"
           style={{
             position: "relative",
-            padding: "1.5rem 32px 1.25rem",
             color: GOLD,
             display: "flex",
             flexDirection: "column",
@@ -502,15 +494,12 @@ const Hero = () => {
 
           {/* Title */}
           <h1
-            className="hero-title"
+            className="hero-title mx-auto mb-1.5 text-[24px] leading-[1.14] md:mb-3 md:text-[clamp(30px,4.8vw,46px)] md:leading-[1.1]"
             style={{
               ...playfair,
-              fontSize: "clamp(30px, 4.8vw, 46px)",
               fontWeight: 400,
-              lineHeight: 1.1,
-              letterSpacing: "-1px",
+              letterSpacing: "-0.5px",
               color: GOLD,
-              margin: "0 auto 0.75rem",
               maxWidth: 1100,
             }}
           >
@@ -522,14 +511,12 @@ const Hero = () => {
 
           {/* Subtitle */}
           <p
+            className="mx-auto mb-3.5 text-[13px] leading-[1.45] md:mb-6 md:text-[15px] md:leading-[1.6]"
             style={{
               ...inter,
-              fontSize: 15,
               fontWeight: 300,
-              lineHeight: 1.6,
               color: "rgba(217, 187, 135, 0.75)",
               maxWidth: 560,
-              margin: "0 auto 1.5rem",
             }}
           >
             {t("hero.subtitle")}
@@ -537,23 +524,17 @@ const Hero = () => {
 
           {/* Simple CTA buttons */}
           <div
-            style={{
-              display: "flex",
-              gap: 12,
-              flexWrap: "wrap",
-              justifyContent: "center",
-            }}
+            className="flex flex-wrap justify-center gap-2 md:gap-3"
           >
             <button
               onClick={() => navigate("/poster")}
+              className="min-h-[40px] whitespace-nowrap px-3.5 py-2 text-xs md:min-h-0 md:px-6 md:py-3 md:text-[13px]"
               style={{
                 ...inter,
-                fontSize: 13,
                 fontWeight: 500,
                 color: DARK,
                 background: GOLD,
                 border: "none",
-                padding: "12px 24px",
                 borderRadius: 24,
                 cursor: "pointer",
               }}
@@ -562,14 +543,13 @@ const Hero = () => {
             </button>
             <button
               onClick={() => navigate("/recherches")}
+              className="min-h-[40px] whitespace-nowrap px-3.5 py-2 text-xs md:min-h-0 md:px-6 md:py-3 md:text-[13px]"
               style={{
                 ...inter,
-                fontSize: 13,
                 fontWeight: 500,
                 color: GOLD,
                 background: "transparent",
                 border: `1px solid ${GOLD}`,
-                padding: "12px 24px",
                 borderRadius: 24,
                 cursor: "pointer",
               }}
