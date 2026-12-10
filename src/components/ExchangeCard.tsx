@@ -113,14 +113,14 @@ const ExchangeCard = ({ searchId, searchTitle, searchImage, buyrId, findrId, iAm
     <>
     <div className={compact ? "relative" : undefined}>
     {compact && (
-      <Button variant="ghost" className="h-auto min-h-[44px] w-full justify-between gap-2 rounded-none px-3 text-left text-xs"
+      <Button variant="ghost" className="h-auto min-h-[44px] w-full justify-between gap-3 rounded-none border-b border-border/50 bg-account-surface px-4 text-left text-xs font-normal text-muted-foreground"
         aria-expanded={expanded} aria-controls={`exchange-details-${searchId}`} onClick={() => setExpanded((value) => !value)}>
         <span className="min-w-0 flex-1 break-words">{situation || searchTitle}</span>
-        <span className="shrink-0">{t(expanded ? "exchangeCard.collapse" : "exchangeCard.expand")} <span aria-hidden="true">{expanded ? "−" : "+"}</span></span>
+        <span className="shrink-0 font-medium text-foreground">{t(expanded ? "exchangeCard.collapse" : "exchangeCard.expand")} <span aria-hidden="true">{expanded ? "−" : "+"}</span></span>
       </Button>
     )}
     {/* Plein écran : le détail s'ouvre par-dessus les messages, qui restent la seule zone de défilement. */}
-    <div id={`exchange-details-${searchId}`} className={!compact ? undefined : expanded ? "absolute inset-x-0 top-full z-20 max-h-[45vh] overflow-y-auto overscroll-contain bg-white shadow-lg" : "hidden"}>
+    <div id={`exchange-details-${searchId}`} className={!compact ? undefined : expanded ? "absolute inset-x-0 top-full z-20 max-h-[45vh] overflow-y-auto overscroll-contain bg-account-surface shadow-lg" : "hidden"}>
     <section aria-label={t("exchangeCard.aria")} className="flex flex-wrap items-center gap-3 border-b px-4 py-3" style={{ borderColor: "#ECE6DA", backgroundColor: "#FFFFFF" }}>
       <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg" style={{ backgroundColor: "#F5F1E8" }}>
         {image && <ContainedPhoto src={image} alt={searchTitle} className="h-full w-full" />}

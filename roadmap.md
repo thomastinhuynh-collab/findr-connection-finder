@@ -1,3 +1,8 @@
+# Conversation plus lisible
+
+- [x] Alléger l’en-tête, les suggestions et la saisie sans changer les règles des ventes.
+- [x] Conversation connectée vérifiée à 320, 394 et 1280 px : saisie visible, aucun débordement, détails ouvrables et refermables sans envoi ; 24 tests réussis, compilation OK.
+
 # Mon espace compact sur téléphone
 
 - [x] Condenser le profil, le bloc à jour et les ventes en cours sans supprimer les détails.

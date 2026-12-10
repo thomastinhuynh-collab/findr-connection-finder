@@ -1,6 +1,16 @@
 {
   "messaging": {
-    "photos": "Photo(s)"
+    "photos": "Photo(s)",
+    "viewSearch": "View search",
+    "user": "User",
+    "startConversation": "Start the conversation",
+    "startHint": "Talk with {{name}} about this search.",
+    "suggestFound": "I may have what you’re looking for",
+    "suggestBudget": "What’s your budget?",
+    "suggestPhotos": "Can you send more photos?",
+    "attachPhoto": "Attach a photo",
+    "placeholder": "Write a message…",
+    "send": "Send message"
   },
   "nav": {
     "howItWorks": "How it works",

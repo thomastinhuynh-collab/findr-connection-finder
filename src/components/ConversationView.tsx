@@ -8,7 +8,7 @@ import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Send, Loader2, CheckCheck, Check, Info, Paperclip, X, Plus, ChevronLeft, ChevronRight } from "lucide-react";
+import { Send, Loader2, CheckCheck, Check, Paperclip, X, Plus, ChevronLeft, ChevronRight } from "lucide-react";
 import { unreadIdsFromPartner } from "@/lib/messageRead";
 import { conversationScrollTop } from "@/lib/conversationScroll";
 import { conversationViewport } from "@/lib/conversationViewport";
@@ -48,12 +48,6 @@ interface Message {
 const MAX_CHARS = 240;
 const MAX_PHOTOS = 5;
 const PAGE_SIZE = 50;
-
-const QUICK_SUGGESTIONS = [
-  "J'ai peut-être ce que tu cherches",
-  "Quel est ton budget ?",
-  "Peux-tu envoyer plus de photos ?",
-];
 
 interface ConversationViewProps {
   searchId: string;
@@ -468,7 +462,15 @@ const ConversationView = ({ searchId, withUserId, embedded = false, onDeleted }:
 
   const handleSuggestion = (text: string) => {
     setMessage(text);
+    textareaRef.current?.focus();
   };
+
+  useLayoutEffect(() => {
+    const input = textareaRef.current;
+    if (!input) return;
+    input.style.height = "auto";
+    input.style.height = `${Math.min(input.scrollHeight, 120)}px`;
+  }, [message, loading]);
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = Array.from(e.target.files || []);
@@ -588,12 +590,11 @@ const ConversationView = ({ searchId, withUserId, embedded = false, onDeleted }:
         
 
       <main className={`min-h-0 min-w-0 flex flex-col flex-1 ${embedded ? "p-2" : viewport.keyboardOpen ? "pt-0" : "pt-[88px]"}`}>
-        <div className={embedded ? "flex-1 min-h-0 min-w-0 flex flex-col" : "mx-auto w-full px-2 flex-1 min-h-0 min-w-0 flex flex-col max-w-3xl"}>
+        <div className={embedded ? "flex-1 min-h-0 min-w-0 flex flex-col" : "mx-auto w-full sm:px-2 flex-1 min-h-0 min-w-0 flex flex-col max-w-3xl"}>
           {!embedded && (
             <div className="shrink-0">
               <Link to="/messagerie"
-                className="inline-flex min-h-[44px] items-center text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-                style={{ color: "#070E42", outlineColor: "#070E42" }}>
+                className="inline-flex min-h-[44px] items-center px-3 text-sm font-medium text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
                 {t("messagingList.backToList")}
               </Link>
             </div>
@@ -605,56 +606,25 @@ const ConversationView = ({ searchId, withUserId, embedded = false, onDeleted }:
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
-            className="conversation-chat min-h-0 min-w-0 flex-1 rounded-lg overflow-hidden flex flex-col"
+            className="conversation-chat min-h-0 min-w-0 flex-1 sm:rounded-lg overflow-hidden flex flex-col"
           >
             {/* Conversation Header */}
-            <div
-              className="conversation-header shrink-0 flex items-center gap-2 px-3 py-2 border-b"
-              style={{ borderColor: "#ECE6DA", backgroundColor: "#FFFFFF" }}
-            >
-              {search.profiles?.avatar_url ? (
-                <img
-                  src={search.profiles.avatar_url}
-                  alt={search.profiles.full_name || "User"}
-                  className="w-10 h-10 shrink-0 rounded-full object-cover border-2"
-                  loading="lazy"
-                  style={{ borderColor: "#D9BB87" }}
-                />
-              ) : (
-                <div
-                  className="w-10 h-10 shrink-0 rounded-full flex items-center justify-center text-lg font-bold text-white"
-                  style={{ backgroundColor: "#4A5878" }}
-                >
-                  {search.profiles?.full_name?.charAt(0) || "U"}
-                </div>
-              )}
-
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2">
-                  <p className="font-semibold truncate" style={{ color: "#070E42" }}>
-                    {search.profiles?.full_name || "Utilisateur"}
-                  </p>
-                  <span
-                    className="hidden sm:inline-flex shrink-0 items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full"
-                    style={{ backgroundColor: "#E6F4EA", color: "#1E7A3E" }}
-                  >
-                    <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
-                    En ligne
-                  </span>
-                </div>
-                <p className="text-xs mt-0.5 truncate" style={{ color: "#6B6458" }}>
-                  Recherche : {search.title}
-                </p>
+            <div className="conversation-header shrink-0 flex items-center gap-3 border-b border-border/50 bg-account-surface px-4 py-3">
+              <Link to={`/recherche/${id}`} aria-label={t("messaging.viewSearch")}
+                className="relative mr-1 h-14 w-14 shrink-0 rounded-lg bg-background focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
+                {(search.image_urls?.[0] ?? search.image_url) && (
+                  <ContainedPhoto src={search.image_urls?.[0] ?? search.image_url ?? ""} alt={search.title} className="h-full w-full overflow-hidden rounded-lg" />
+                )}
+                <span className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center overflow-hidden rounded-full border-2 border-account-surface bg-secondary text-xs font-semibold text-secondary-foreground">
+                  {search.profiles?.avatar_url ? (
+                    <img src={search.profiles.avatar_url} alt="" className="h-full w-full object-cover" />
+                  ) : search.profiles?.full_name?.charAt(0) || "U"}
+                </span>
+              </Link>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold text-foreground">{search.profiles?.full_name || t("messaging.user")}</p>
+                <Link to={`/recherche/${id}`} className="mt-1 block truncate text-xs text-muted-foreground underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">{search.title}</Link>
               </div>
-
-              <button
-                onClick={() => navigate(`/recherche/${id}`)}
-                className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center transition-colors hover:bg-[#F5F0E8] focus-visible:outline focus-visible:outline-2"
-                title="Voir l'annonce"
-                aria-label="Voir l'annonce"
-              >
-                <Info className="w-5 h-5" style={{ color: "#4A5878" }} />
-              </button>
               {user && partnerId && (
                 <DeleteExchangeMenu searchId={search.id} partnerId={partnerId} partnerFirstName={firstName}
                   canDelete={!cardState?.saleOpen}
@@ -693,57 +663,18 @@ const ConversationView = ({ searchId, withUserId, embedded = false, onDeleted }:
             <div
               ref={messagesContainerRef}
               data-conversation-messages
-              className="min-h-0 min-w-0 flex-1 px-3 py-3 overflow-y-auto overscroll-contain"
-              style={{ backgroundColor: "#F5F0E8" }}
+              className="min-h-0 min-w-0 flex-1 bg-background/50 px-4 py-4 overflow-y-auto overscroll-contain"
             >
               {messages.length === 0 ? (
-                <div className="h-full flex flex-col items-center justify-center text-center px-4">
-                  {/* Minimalist chat bubbles illustration */}
-                  <svg
-                    width="96"
-                    height="80"
-                    viewBox="0 0 96 80"
-                    fill="none"
-                    className="mb-5"
-                  >
-                    <path
-                      d="M8 20a12 12 0 0 1 12-12h32a12 12 0 0 1 12 12v14a12 12 0 0 1-12 12H32l-10 8v-8h-2A12 12 0 0 1 8 34V20Z"
-                      fill="#4A5878"
-                      fillOpacity="0.18"
-                      stroke="#4A5878"
-                      strokeWidth="1.5"
-                    />
-                    <path
-                      d="M88 38a12 12 0 0 0-12-12H54a12 12 0 0 0-12 12v10a12 12 0 0 0 12 12h18l8 6v-6h-2a12 12 0 0 0 12-12V38Z"
-                      fill="#4A5878"
-                      fillOpacity="0.35"
-                      stroke="#4A5878"
-                      strokeWidth="1.5"
-                    />
-                  </svg>
-
-                  <p className="text-lg font-semibold mb-1" style={{ color: "#070E42" }}>
-                    Commence la conversation
-                  </p>
-                  <p className="text-sm max-w-sm" style={{ color: "#4B5563" }}>
-                    Dis à {firstName} si tu as l'article qu'il recherche
-                  </p>
-
-                  {/* Quick suggestions */}
-                  <div className="flex flex-wrap justify-center gap-2 mt-6 max-w-md">
-                    {(findrWithProposal ? [t("exchangeCard.suggestAvailable"), t("exchangeCard.suggestPhotos")] : QUICK_SUGGESTIONS).map((s) => (
-                      <button
-                        key={s}
-                        onClick={() => handleSuggestion(s)}
-                        className="min-h-[44px] text-sm px-3.5 py-2 rounded-full bg-white border transition-all hover:-translate-y-0.5"
-                        style={{
-                          borderColor: "#D9D2C2",
-                          color: "#4A5878",
-                          boxShadow: "0 1px 4px rgba(0,0,0,0.04)",
-                        }}
-                      >
-                        {s}
-                      </button>
+                <div className="flex min-h-full flex-col items-center justify-center py-5 text-center">
+                  <p className="text-base font-semibold text-foreground">{t("messaging.startConversation")}</p>
+                  <p className="mt-2 max-w-xs text-sm leading-relaxed text-muted-foreground">{t("messaging.startHint", { name: firstName })}</p>
+                  <div className="mt-5 flex w-full max-w-sm flex-col gap-2">
+                    {(findrWithProposal ? [t("exchangeCard.suggestAvailable"), t("exchangeCard.suggestPhotos")] : [t("messaging.suggestFound"), t("messaging.suggestBudget"), t("messaging.suggestPhotos")]).map((suggestion) => (
+                      <Button key={suggestion} variant="outline" onClick={() => handleSuggestion(suggestion)}
+                        className="h-auto min-h-11 whitespace-normal rounded-lg border-border/60 bg-account-surface px-3 py-2.5 text-xs font-normal text-muted-foreground shadow-none">
+                        {suggestion}
+                      </Button>
                     ))}
                   </div>
                 </div>
@@ -975,8 +906,7 @@ const ConversationView = ({ searchId, withUserId, embedded = false, onDeleted }:
             {/* Input Area */}
             <div
               data-conversation-composer
-              className="conversation-composer shrink-0 min-w-0 px-3 py-2 border-t"
-              style={{ borderColor: "#ECE6DA" }}
+              className="conversation-composer shrink-0 min-w-0 border-t border-border/50 px-3 py-3"
             >
               <input
                 ref={fileInputRef}
@@ -1039,63 +969,28 @@ const ConversationView = ({ searchId, withUserId, embedded = false, onDeleted }:
               )}
 
               <div className="flex items-end gap-2">
-                <button
-                  type="button"
-                  onClick={triggerFileInput}
-                  disabled={photos.length >= MAX_PHOTOS}
-                  className="relative w-11 h-11 rounded-full flex items-center justify-center transition-colors hover:bg-[#F5F0E8] flex-shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
-                  title="Joindre une photo"
-                  aria-label="Joindre une photo"
-                >
-                  <Paperclip className="w-5 h-5" style={{ color: "#4A5878" }} />
-                  {photos.length > 0 && (
-                    <span
-                      className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-semibold text-white flex items-center justify-center"
-                      style={{ backgroundColor: "#C9A96E" }}
-                    >
-                      {photos.length}
-                    </span>
-                  )}
-                </button>
-
-                <div className="min-w-0 flex-1 relative">
-                  <Textarea
-                    ref={textareaRef}
-                    value={message}
+                <div className="flex min-w-0 flex-1 items-end rounded-lg border border-input bg-background/40 focus-within:ring-1 focus-within:ring-ring">
+                  <Button type="button" variant="ghost" size="icon" onClick={triggerFileInput} disabled={photos.length >= MAX_PHOTOS}
+                    className="h-11 w-11 shrink-0 rounded-lg text-muted-foreground" title={t("messaging.attachPhoto")} aria-label={t("messaging.attachPhoto")}>
+                    <Paperclip className="h-5 w-5" />
+                  </Button>
+                  <Textarea ref={textareaRef} value={message}
                     onChange={(e) => {
                       if (guardOpen) setGuardOpen(false);
                       if (e.target.value.length <= MAX_CHARS) setMessage(e.target.value);
                     }}
                     onKeyDown={handleKeyPress}
-                    placeholder={findrWithProposal ? t("exchangeCard.placeholder", { name: firstName }) : `Écris un message à ${firstName}...`}
-                    className="resize-none min-h-[48px] pr-10 rounded-lg border bg-white text-base sm:text-sm"
-                    style={{ borderColor: "#D9D2C2" }}
-                    rows={1}
-                  />
-                  <span
-                    className="absolute right-3 bottom-2 text-xs tabular-nums"
-                    style={{
-                      color: remainingChars <= 20 ? "#B03A2E" : "#6B7280",
-                    }}
-                  >
-                    {remainingChars}
-                  </span>
+                    placeholder={findrWithProposal ? t("exchangeCard.placeholder", { name: firstName }) : t("messaging.placeholder")}
+                    aria-label={t("messaging.placeholder")}
+                    className="min-h-11 max-h-[120px] min-w-0 flex-1 resize-none rounded-none border-0 bg-transparent px-1 py-3 text-base leading-5 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
+                    rows={1} />
                 </div>
-
-                <Button
-                  onClick={() => handleSend()}
-                  disabled={(!message.trim() && photos.length === 0) || sending}
-                  size="icon"
-                  className="h-11 w-11 rounded-full text-white transition-all hover:-translate-y-0.5 hover:shadow-md flex-shrink-0" aria-label="Envoyer le message"
-                  style={{ backgroundColor: "#C9A96E" }}
-                >
-                  {sending ? (
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                  ) : (
-                    <Send className="w-5 h-5" />
-                  )}
+                <Button onClick={() => handleSend()} disabled={(!message.trim() && photos.length === 0) || sending}
+                  size="icon" className="h-11 w-11 shrink-0 rounded-lg" aria-label={t("messaging.send")}>
+                  {sending ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
                 </Button>
               </div>
+              {remainingChars <= 40 && <p className={`mt-1 pr-14 text-right text-xs tabular-nums ${remainingChars <= 20 ? "text-destructive" : "text-muted-foreground"}`}>{remainingChars} / {MAX_CHARS}</p>}
             </div>
           </motion.div>
         </div>
