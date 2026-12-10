@@ -76,7 +76,7 @@ const BuyrSearchesPanel = ({ searches }: { searches: BuyrSearchRow[] }) => {
           {s.image_url ? <ContainedPhoto src={s.image_url} alt={s.title} /> : <div className="h-full w-full bg-photo-backdrop" />}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="line-clamp-2 min-h-10 break-words text-sm leading-5 font-semibold text-foreground sm:min-h-0 sm:text-base" title={s.title}>{s.title}</p>
+          <Link to={`/recherche/${s.id}`} className="block line-clamp-2 min-h-10 break-words text-sm leading-5 font-semibold text-foreground after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-offset-2 sm:min-h-0 sm:text-base" title={s.title}>{s.title}</Link>
           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-[13px] text-muted-foreground">
             <span className="break-words text-xs font-medium text-foreground">{categoryName(s.category)}</span>
             {b && <span>{b}</span>}
@@ -89,17 +89,17 @@ const BuyrSearchesPanel = ({ searches }: { searches: BuyrSearchRow[] }) => {
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <Button asChild variant={gold ? "default" : "outline"} className={`${actionBtn} w-full sm:w-auto ${gold ? "bg-accent text-accent-foreground hover:bg-accent/90" : "border-primary bg-account-surface text-foreground"}`}><Link to={href[action]}>
+          {action !== "view" && <Button asChild variant={gold ? "default" : "outline"} className={`${actionBtn} relative z-10 w-full sm:w-auto ${gold ? "bg-accent text-accent-foreground hover:bg-accent/90" : "border-primary bg-account-surface text-foreground"}`}><Link to={href[action]}>
             {t(`mySpace.buyrSearches.actions.${action}`)}
             {action === "proposals" && (s.unread_count || 0) > 0 && (
               <span className="rounded-full px-2 py-0.5 text-xs font-semibold bg-primary text-primary-foreground">
                 {t("mySpace.buyrSearches.newProposals", { count: s.unread_count })}
               </span>
             )}
-          </Link></Button>
+          </Link></Button>}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="icon" aria-label={t("mySpace.buyrSearches.more", { title: s.title })} className="absolute right-1 top-1 h-11 w-11 shrink-0 rounded-full bg-account-surface/95 text-lg sm:static"><span aria-hidden="true">⋯</span></Button>
+              <Button variant="outline" size="icon" aria-label={t("mySpace.buyrSearches.more", { title: s.title })} className="absolute right-1 top-1 z-10 h-11 w-11 shrink-0 rounded-full bg-account-surface/95 text-lg sm:relative sm:right-auto sm:top-auto"><span aria-hidden="true">⋯</span></Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem asChild className="min-h-[44px]"><Link to={`/recherche/${s.id}`}>{t("mySpace.buyrSearches.menu.view")}</Link></DropdownMenuItem>
