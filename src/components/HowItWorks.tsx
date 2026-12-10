@@ -24,7 +24,7 @@ const HowItWorks = () => {
   const cardsRef = useScrollRevealGroup();
 
   return (
-    <section className="py-14 relative overflow-hidden bg-cream">
+    <section className="py-8 md:py-14 relative overflow-hidden bg-cream">
       {/* Warm texture */}
       <div 
         className="absolute inset-0 opacity-[0.03]"
@@ -35,14 +35,14 @@ const HowItWorks = () => {
       />
       
       <div className="container mx-auto px-4 relative z-10">
-        <div ref={headingRef} className="scroll-reveal text-center mb-7">
-          <span className="text-sm font-barlow font-medium uppercase tracking-wider text-accent">
+        <div ref={headingRef} className="scroll-reveal text-center mb-5 md:mb-7">
+          <span className="text-xs md:text-sm font-barlow font-medium uppercase tracking-wider text-accent">
             {t("homeSteps.eyebrow")}
           </span>
-          <h2 className="text-3xl md:text-5xl font-display font-bold mt-4 mb-6 text-foreground">
+          <h2 className="text-2xl md:text-5xl font-display font-bold mt-2 md:mt-4 mb-2 md:mb-6 text-foreground">
             {t("homeSteps.title")}
           </h2>
-          <p className="max-w-2xl mx-auto text-lg text-foreground/70">
+          <p className="max-w-2xl mx-auto text-sm md:text-lg text-foreground/70">
             {t("homeSteps.subtitle")}
           </p>
         </div>
@@ -52,33 +52,35 @@ const HowItWorks = () => {
           {/* Connector line - desktop only */}
           <div className="hidden lg:block absolute top-12 left-[12%] right-[12%] h-0.5 bg-accent/20" />
 
-          <div ref={cardsRef} className="stagger-group grid md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-4">
+          <div ref={cardsRef} className="stagger-group grid md:grid-cols-2 lg:grid-cols-4 gap-3.5 md:gap-6 lg:gap-4">
             {steps.map((step, index) => (
               <div
                 key={index}
-                className="stagger-item relative group cursor-pointer flex flex-col items-center text-center"
+                className="stagger-item relative group cursor-pointer flex flex-row items-start text-left gap-3.5 md:flex-col md:items-center md:text-center md:gap-0"
                 onClick={() => setSelectedStep(index)}
               >
                 {/* Step circle */}
                 <div 
-                  className="w-24 h-24 rounded-full flex items-center justify-center mb-6 relative z-10 transition-all duration-300 border-4 border-accent bg-cream group-hover:scale-110 group-hover:bg-accent"
+                  className="w-11 h-11 md:w-24 md:h-24 shrink-0 rounded-full flex items-center justify-center mb-0 md:mb-6 relative z-10 transition-all duration-300 border-2 md:border-4 border-accent bg-cream group-hover:scale-110 group-hover:bg-accent"
                   style={{ boxShadow: '0 4px 20px -4px hsl(var(--gold) / 0.25)' }}
                 >
-                  <span className="step-num text-2xl font-barlow font-bold absolute transition-all duration-300 text-accent group-hover:opacity-0 group-hover:scale-50">
+                  <span className="step-num text-sm md:text-2xl font-barlow font-bold absolute transition-all duration-300 text-accent group-hover:opacity-0 group-hover:scale-50">
                     {step.step}
                   </span>
-                  <step.icon className="step-icon w-9 h-9 absolute transition-all duration-300 text-accent opacity-0 scale-50 group-hover:opacity-100 group-hover:scale-100 group-hover:text-cream" />
+                  <step.icon className="step-icon w-5 h-5 md:w-9 md:h-9 absolute transition-all duration-300 text-accent opacity-0 scale-50 group-hover:opacity-100 group-hover:scale-100 group-hover:text-cream" />
                 </div>
-                
-                <h3 className="text-lg font-display font-semibold mb-2 text-foreground">
-                  {t(`homeSteps.${step.key}.title`)}
-                </h3>
-                <p className="text-sm leading-relaxed max-w-[220px] text-foreground/65">
-                  {t(`homeSteps.${step.key}.description`)}
-                </p>
-                
-                <div className="mt-3 text-xs font-barlow font-medium flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity text-accent">
-                  <span>{t("homeSteps.more")}</span>
+
+                <div className="min-w-0 flex-1 md:flex-initial md:flex md:flex-col md:items-center">
+                  <h3 className="text-base md:text-lg font-display font-semibold mb-0.5 md:mb-2 text-foreground">
+                    {t(`homeSteps.${step.key}.title`)}
+                  </h3>
+                  <p className="text-xs md:text-sm leading-snug md:leading-relaxed md:max-w-[220px] text-foreground/65">
+                    {t(`homeSteps.${step.key}.description`)}
+                  </p>
+                  
+                  <div className="mt-1 md:mt-3 text-xs font-barlow font-medium flex items-center gap-1 md:opacity-0 md:group-hover:opacity-100 transition-opacity text-accent">
+                    <span>{t("homeSteps.more")}</span>
+                  </div>
                 </div>
               </div>
             ))}
