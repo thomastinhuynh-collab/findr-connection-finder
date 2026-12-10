@@ -27,6 +27,7 @@
     /* #DACAC2 - Warm Neutral */
 
     --background: 42 33% 94%; /* #F5F0EA Cream */
+    --account-surface: 0 0% 100%;
     --foreground: 233 81% 14%; /* #070E42 Navy */
 
     --card: 42 25% 96%;
@@ -99,6 +100,7 @@
 
   .dark {
     --background: 224 67% 10%;
+    --account-surface: 224 60% 14%;
     --foreground: 42 33% 92%;
 
     --card: 224 60% 14%;
