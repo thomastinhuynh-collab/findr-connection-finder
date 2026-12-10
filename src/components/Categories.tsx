@@ -42,23 +42,23 @@ const Categories = () => {
   };
 
   return (
-    <section className="py-24 bg-cream">
+    <section className="py-8 md:py-24 bg-cream">
       <div className="container mx-auto px-4">
-        <div ref={headingRef} className="scroll-reveal text-center mb-14">
-          <span className="text-sm font-barlow font-medium uppercase tracking-wider text-accent">
+        <div ref={headingRef} className="scroll-reveal text-center mb-5 md:mb-14">
+          <span className="text-xs md:text-sm font-barlow font-medium uppercase tracking-wider text-accent">
             {t("categories.eyebrow")}
           </span>
-          <h2 className="text-3xl md:text-5xl font-display font-bold mt-4 text-foreground">
+          <h2 className="text-2xl md:text-5xl font-display font-bold mt-2 md:mt-4 text-foreground">
             {t("categories.title")}
           </h2>
         </div>
 
-        <div ref={gridRef} className="stagger-group grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 max-w-6xl mx-auto">
+        <div ref={gridRef} className="stagger-group grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-5 max-w-6xl mx-auto">
           {categories.map((cat, index) => (
             <button
               key={index}
               onClick={() => handleCategoryClick(cat.slug)}
-              className="stagger-item group relative rounded-2xl overflow-hidden aspect-[3/4] cursor-pointer"
+              className="stagger-item group relative rounded-xl sm:rounded-2xl overflow-hidden aspect-[3/1] sm:aspect-[3/4] cursor-pointer text-left sm:text-center"
             >
               <img
                 src={cat.image}
@@ -83,19 +83,19 @@ const Categories = () => {
                 }}
               />
 
-              <div className="absolute inset-0 flex flex-col justify-end p-6">
-                <h3 className="text-xl font-display font-bold mb-1 text-cream">
+              <div className="absolute inset-0 flex flex-col justify-end p-3.5 sm:p-6">
+                <h3 className="text-base sm:text-xl font-display font-bold mb-0.5 sm:mb-1 text-cream">
                   {t(cat.nameKey)}
                 </h3>
-                <p className="text-sm text-cream/80 group-hover:text-cream transition-opacity">
+                <p className="text-xs sm:text-sm text-cream/85 sm:text-cream/80 line-clamp-1 sm:line-clamp-none group-hover:text-cream transition-opacity">
                   {t(cat.descriptionKey)}
                 </p>
                 {subcategoriesBrowseEnabled && (
-                <p className="mt-2 text-xs text-cream/60 opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition-all duration-300 leading-relaxed">
+                <p className="hidden sm:block mt-2 text-xs text-cream/60 opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition-all duration-300 leading-relaxed">
                   {t(cat.subcategoriesKey)}
                 </p>
                 )}
-                <div className="mt-2 text-xs font-barlow font-medium flex items-center gap-1 text-accent opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300 delay-75">
+                <div className="hidden sm:flex mt-2 text-xs font-barlow font-medium items-center gap-1 text-accent opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300 delay-75">
                   <span>{t("categories.viewSearches")}</span>
                 </div>
               </div>
