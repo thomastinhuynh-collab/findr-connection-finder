@@ -1,16 +1,12 @@
 import { EmptyFilter } from "@/components/MySpaceStates";
-import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import * as PopoverPrimitive from "@radix-ui/react-popover";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import ContainedPhoto from "@/components/ContainedPhoto";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { CATEGORIES } from "@/lib/categories";
 import { formatPrice } from "@/lib/fees";
 import {
-  classifySearchTab, ongoingNeedsAction, primaryAction, searchRank, showsSearcherBadge, sortSearchRows,
+  classifySearchTab, primaryAction, searchRank, showsSearcherBadge, sortSearchRows,
   type BuyrSearchFlags, type SearchTab,
 } from "@/lib/buyrSearchRows";
 
@@ -22,7 +18,8 @@ export interface BuyrSearchRow {
   label_pending?: boolean; receipt_pending?: boolean;
 }
 
-const TABS: SearchTab[] = ["active", "ongoing", "done", "cancelled"];
+/** Mon espace ne liste que les recherches encore ouvertes ; les achats payés sont dans « Mes commandes ». */
+const tab: SearchTab = "active";
 const NAVY = "#070E42";
 const GOLD = "#D9BB87";
 
@@ -32,52 +29,10 @@ const flagsOf = (s: BuyrSearchRow): BuyrSearchFlags => ({
   labelPending: !!s.label_pending, receiptPending: !!s.receipt_pending, hasTransaction: !!s.transaction_id,
 });
 
-const FilterHelp = ({ tab }: { tab: SearchTab }) => {
-  const { t } = useTranslation();
-  const isMobile = useIsMobile();
-  const name = t(`mySpace.searchTabs.${tab}`);
-  return (
-    <Popover>
-      {isMobile && (
-        <PopoverPrimitive.Anchor asChild>
-          <span aria-hidden="true" className="fixed bottom-2 left-2 right-2 h-0 pointer-events-none" />
-        </PopoverPrimitive.Anchor>
-      )}
-      <PopoverTrigger
-        aria-label={t("mySpace.buyrSearches.helpLabel", { name })}
-        className="absolute -top-2 -right-2 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1"
-        style={{ outlineColor: NAVY }}
-      >
-        <span aria-hidden="true" className="inline-flex h-[18px] w-[18px] items-center justify-center rounded-full bg-white text-[12px] font-semibold leading-none"
-          style={{ border: `1px solid ${NAVY}`, color: NAVY }}>?</span>
-      </PopoverTrigger>
-      <PopoverContent
-        side={isMobile ? "top" : "bottom"}
-        align={isMobile ? "center" : "end"}
-        collisionPadding={8}
-        className={isMobile ? "w-[calc(100vw-16px)] text-sm" : "w-72 text-sm"}
-        style={{ color: NAVY }}
-      >
-        {t(`mySpace.buyrSearches.help.${tab}`)}
-      </PopoverContent>
-    </Popover>
-  );
-};
-
-const BuyrSearchesPanel = ({ searches, tab, onTabChange }: { searches: BuyrSearchRow[]; tab: SearchTab; onTabChange: (t: SearchTab) => void }) => {
+const BuyrSearchesPanel = ({ searches }: { searches: BuyrSearchRow[] }) => {
   const { t, i18n } = useTranslation();
-  const tabRefs = useRef<Record<string, HTMLDivElement | null>>({});
-  const [scrolled, setScrolled] = useState(false);
-  const flags = searches.map(flagsOf);
   const tabOf = (s: BuyrSearchRow) => classifySearchTab(s.paid_status ?? null);
-  const needsAction = ongoingNeedsAction(flags);
   const labelRow = searches.find((s) => s.label_pending && tabOf(s) === "ongoing" && s.transaction_id);
-
-  useEffect(() => {
-    if (scrolled) return;
-    const el = tabRefs.current[tab];
-    if (el) { el.scrollIntoView({ block: "nearest", inline: "center" }); setScrolled(true); }
-  }, [tab, scrolled]);
 
   const rows = sortSearchRows(searches.filter((s) => tabOf(s) === tab).map((s) => ({ ...flagsOf(s), row: s })));
   const first = rows.filter((r) => searchRank(r) === 1);
@@ -177,30 +132,7 @@ const BuyrSearchesPanel = ({ searches, tab, onTabChange }: { searches: BuyrSearc
         </div>
       )}
 
-      <div className="mb-4 flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
-        <div role="group" aria-label={t("mySpace.buyrSearches.filterGroup")}
-          className="-mx-4 flex flex-nowrap gap-3 overflow-x-auto px-4 pb-1 pt-3 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
-          {TABS.map((key) => {
-            const count = searches.filter((s) => tabOf(s) === key).length;
-            const active = tab === key;
-            return (
-              <div key={key} ref={(el) => (tabRefs.current[key] = el)} className="relative shrink-0 basis-[42%] sm:basis-auto">
-                <button type="button" aria-pressed={active} aria-current={active ? "true" : undefined} onClick={() => onTabChange(key)}
-                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full py-2 pl-4 pr-6 text-[13px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-                  style={{ fontWeight: active ? 600 : 500, backgroundColor: active ? NAVY : "#FFFFFF", color: active ? "#FFFFFF" : NAVY, border: `1px solid ${active ? NAVY : "rgba(7,14,66,0.2)"}`, outlineColor: NAVY }}>
-                  {t(`mySpace.searchTabs.${key}`)}
-                  <span style={{ color: active ? "#D4D7E3" : "#5C5648" }}>{count}</span>
-                  {key === "ongoing" && needsAction && (
-                    <span role="img" aria-label={t("mySpace.buyrSearches.actionDot")} className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: GOLD }} />
-                  )}
-                </button>
-                <FilterHelp tab={key} />
-              </div>
-            );
-          })}
-        </div>
-        <p className="text-xs" style={{ color: "#5C5648" }}>{t("mySpace.buyrSearches.sortNote")}</p>
-      </div>
+      <p className="mb-4 text-xs" style={{ color: "#5C5648" }}>{t("mySpace.buyrSearches.sortNote")}</p>
 
       {rows.length === 0 ? (
         <EmptyFilter filter={t(`mySpace.searchTabs.${tab}`)} />

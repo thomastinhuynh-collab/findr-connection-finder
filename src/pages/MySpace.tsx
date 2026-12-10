@@ -110,13 +110,11 @@ const MySpace = () => {
   const [hasProposals, setHasProposals] = useState(false);
   const [findrActionCount, setFindrActionCount] = useState(0);
   const [actionProposals, setActionProposals] = useState<any[]>([]);
-  const searchTabAutoSelected = useRef(false);
   const [findrActionByProposal, setFindrActionByProposal] = useState<Record<string, "dispute" | "ship">>({});
   const [hasCommission, setHasCommission] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const unreadExchanges = useUnreadExchanges();
-  const [searchTab, setSearchTab] = useState<"active" | "ongoing" | "done" | "cancelled">("active");
   const openEditProfile = () => setEditOpen(true);
 
   useEffect(() => {
@@ -211,17 +209,6 @@ const MySpace = () => {
       supabase.removeChannel(channel);
     };
   }, [user]);
-
-  useEffect(() => {
-    if (searchTabAutoSelected.current || searches.length === 0) return;
-    searchTabAutoSelected.current = true;
-    const todo = { active: 0, ongoing: 0, done: 0, cancelled: 0 } as Record<string, number>;
-    for (const s of searches as any[]) if ((s.unread_count || 0) > 0 || s.urgent_reason) todo[s.tab_status ?? "active"]++;
-    if (todo.active === 0) {
-      const other = (["ongoing", "done", "cancelled"] as const).find((k) => todo[k] > 0);
-      if (other) setSearchTab(other);
-    }
-  }, [searches]);
 
   const fetchActivityFlags = async () => {
     if (!user) return;
@@ -841,7 +828,7 @@ const MySpace = () => {
                 ) : searches.length === 0 ? (
                   <EmptySection title={t("mySpace.states.noSearchesTitle")} text={t("mySpace.states.noSearchesText")} to="/poster" cta={t("mySpace.states.noSearchesCta")} />
                 ) : (
-                  <BuyrSearchesPanel searches={searches as any} tab={searchTab} onTabChange={setSearchTab} />
+                  <BuyrSearchesPanel searches={searches as any} />
                 )}
               </div>
             )}

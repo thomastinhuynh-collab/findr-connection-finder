@@ -42,6 +42,7 @@ const AdminReports = lazy(() => import("./pages/AdminReports"));
 const AdminShippingRates = lazy(() => import("./pages/AdminShippingRates"));
 const Transaction = lazy(() => import("./pages/Transaction"));
 const Earnings = lazy(() => import("./pages/Earnings"));
+const Orders = lazy(() => import("./pages/Orders"));
 const MyAccount = lazy(() => import("./pages/MyAccount"));
 const Welcome = lazy(() => import("./pages/Welcome"));
 const Favorites = lazy(() => import("./pages/Favorites"));
@@ -84,6 +85,7 @@ const App = () => (
               <Route path="/mon-espace" element={<ProtectedRoute><MySpace /></ProtectedRoute>} />
               <Route path="/bienvenue" element={<ProtectedRoute><Welcome /></ProtectedRoute>} />
               <Route path="/mon-compte" element={<ProtectedRoute><MyAccount /></ProtectedRoute>} />
+              <Route path="/commandes" element={<ProtectedRoute><Orders /></ProtectedRoute>} />
               <Route path="/gains" element={<ProtectedRoute><Earnings /></ProtectedRoute>} />
               <Route path="/favoris" element={<ProtectedRoute><Favorites /></ProtectedRoute>} />
               <Route path="/parametres" element={<ProtectedRoute><Settings /></ProtectedRoute>} />

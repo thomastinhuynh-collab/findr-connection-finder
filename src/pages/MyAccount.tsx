@@ -24,7 +24,7 @@ const MyAccount = () => {
             <div className="min-w-0">
               <h1 className="truncate text-xl font-semibold">{name}</h1>
               {user && (
-                <Link to={`/profil/${user.id}`} className="inline-flex min-h-11 items-center text-sm underline underline-offset-4 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style={{ outlineColor: NAVY }}>
+                <Link to="/mon-espace" className="inline-flex min-h-11 items-center text-sm underline underline-offset-4 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style={{ outlineColor: NAVY }}>
                   {t("accountMenu.viewProfile")}
                 </Link>
               )}

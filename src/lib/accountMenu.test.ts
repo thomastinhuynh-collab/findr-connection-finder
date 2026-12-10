@@ -4,8 +4,8 @@ import { accountMenuEntries, isAccountAreaPath } from "./accountMenu";
 describe("menu du compte", () => {
   it("entrées dans l'ordre, sans pastille quand rien n'attend", () => {
     const e = accountMenuEntries([]);
-    expect(e.map((x) => x.key)).toEqual(["recherches", "favoris", "gains", "parametres"]);
-    expect(e.map((x) => x.href)).toEqual(["/mon-espace", "/favoris", "/gains", "/parametres"]);
+    expect(e.map((x) => x.key)).toEqual(["commandes", "favoris", "gains", "parametres"]);
+    expect(e.map((x) => x.href)).toEqual(["/commandes", "/favoris", "/gains", "/parametres"]);
     expect(e.every((x) => x.badge === null)).toBe(true);
     expect(accountMenuEntries(null).every((x) => x.badge === null)).toBe(true);
   });
@@ -20,7 +20,7 @@ describe("menu du compte", () => {
     expect(e.find((x) => x.key === "gains")?.badge).toBeNull();
   });
   it("pages rattachées à l'onglet Profil", () => {
-    for (const p of ["/mon-compte", "/mon-espace", "/gains", "/favoris", "/parametres"]) expect(isAccountAreaPath(p)).toBe(true);
+    for (const p of ["/mon-compte", "/mon-espace", "/commandes", "/gains", "/favoris", "/parametres"]) expect(isAccountAreaPath(p)).toBe(true);
     expect(isAccountAreaPath("/recherches")).toBe(false);
     expect(isAccountAreaPath("/gainsx")).toBe(false);
   });

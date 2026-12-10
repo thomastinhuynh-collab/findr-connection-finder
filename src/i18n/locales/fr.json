@@ -2134,9 +2134,21 @@
     "hide": "Masquer",
     "hideError": "La carte n'a pas pu être masquée. Vérifie ta connexion et réessaie.",
     "steps": {
-      "search": { "title": "Poste ta première recherche", "help": "Dis à la communauté ce que tu cherches.", "action": "Poster ma recherche" },
-      "shipFrom": { "title": "Renseigne ton adresse d'expédition", "help": "Pour qu'on génère l'étiquette quand tu vends un objet.", "action": "Ajouter mon adresse" },
-      "stripe": { "title": "Configure tes versements", "help": "Stripe te verse l'argent de tes ventes, une fois la réception confirmée.", "action": "Configurer Stripe" }
+      "search": {
+        "title": "Poste ta première recherche",
+        "help": "Dis à la communauté ce que tu cherches.",
+        "action": "Poster ma recherche"
+      },
+      "shipFrom": {
+        "title": "Renseigne ton adresse d'expédition",
+        "help": "Pour qu'on génère l'étiquette quand tu vends un objet.",
+        "action": "Ajouter mon adresse"
+      },
+      "stripe": {
+        "title": "Configure tes versements",
+        "help": "Stripe te verse l'argent de tes ventes, une fois la réception confirmée.",
+        "action": "Configurer Stripe"
+      }
     }
   },
   "welcome": {
@@ -2146,9 +2158,18 @@
     "intro": "Choisis ce qui te ressemble : on te guide ensuite, étape par étape. Tu pourras changer d'avis à tout moment.",
     "legend": "Ce que tu veux faire sur findr",
     "options": {
-      "buyr": { "title": "Je cherche un objet", "text": "Tu postes ta recherche, la communauté de findrs te le déniche." },
-      "findr": { "title": "Je veux dénicher pour les autres", "text": "Tu proposes des objets et tu es payé à la réception." },
-      "both": { "title": "Les deux", "text": "Chercher pour toi et dénicher pour les autres." }
+      "buyr": {
+        "title": "Je cherche un objet",
+        "text": "Tu postes ta recherche, la communauté de findrs te le déniche."
+      },
+      "findr": {
+        "title": "Je veux dénicher pour les autres",
+        "text": "Tu proposes des objets et tu es payé à la réception."
+      },
+      "both": {
+        "title": "Les deux",
+        "text": "Chercher pour toi et dénicher pour les autres."
+      }
     },
     "continue": "Continuer",
     "saving": "Enregistrement…",
@@ -2167,7 +2188,8 @@
     "todo": "À terminer",
     "pending_one": "{{count}} action en attente",
     "pending_other": "{{count}} actions en attente",
-    "favoritesAria": "Favoris"
+    "favoritesAria": "Favoris",
+    "commandes": "Mes commandes"
   },
   "accountPages": {
     "back": "Mon espace",
@@ -2179,6 +2201,31 @@
       "profil": "Mon profil",
       "adresse": "Adresse d'expédition",
       "notifications": "Notifications"
+    }
+  },
+  "orders": {
+    "title": "Mes commandes",
+    "sideNav": "Achats ou ventes",
+    "filterGroup": "Filtrer par état",
+    "sides": {
+      "achats": "Achats",
+      "ventes": "Ventes"
+    },
+    "filters": {
+      "toutes": "Toutes",
+      "en_cours": "En cours",
+      "finalisees": "Finalisées",
+      "annulees": "Annulées"
+    },
+    "status": {
+      "done": "Finalisée le {{date}}",
+      "cancelled": "Annulée"
+    },
+    "paid": "{{amount}} payés",
+    "receive": "Tu reçois {{amount}}",
+    "empty": {
+      "achats": "Aucun achat à afficher ici.",
+      "ventes": "Aucune vente à afficher ici."
     }
   }
 }

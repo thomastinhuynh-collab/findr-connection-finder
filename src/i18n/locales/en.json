@@ -2134,9 +2134,21 @@
     "hide": "Hide",
     "hideError": "The card could not be hidden. Check your connection and try again.",
     "steps": {
-      "search": { "title": "Post your first search", "help": "Tell the community what you are looking for.", "action": "Post my search" },
-      "shipFrom": { "title": "Add your shipping address", "help": "So we can create the label when you sell an item.", "action": "Add my address" },
-      "stripe": { "title": "Set up your payouts", "help": "Stripe pays you for your sales once receipt is confirmed.", "action": "Set up Stripe" }
+      "search": {
+        "title": "Post your first search",
+        "help": "Tell the community what you are looking for.",
+        "action": "Post my search"
+      },
+      "shipFrom": {
+        "title": "Add your shipping address",
+        "help": "So we can create the label when you sell an item.",
+        "action": "Add my address"
+      },
+      "stripe": {
+        "title": "Set up your payouts",
+        "help": "Stripe pays you for your sales once receipt is confirmed.",
+        "action": "Set up Stripe"
+      }
     }
   },
   "welcome": {
@@ -2146,9 +2158,18 @@
     "intro": "Pick what suits you: we'll then guide you, step by step. You can change your mind at any time.",
     "legend": "What you want to do on findr",
     "options": {
-      "buyr": { "title": "I'm looking for an item", "text": "You post your search, the findr community tracks it down for you." },
-      "findr": { "title": "I want to find items for others", "text": "You offer items and you get paid once they're received." },
-      "both": { "title": "Both", "text": "Search for yourself and find items for others." }
+      "buyr": {
+        "title": "I'm looking for an item",
+        "text": "You post your search, the findr community tracks it down for you."
+      },
+      "findr": {
+        "title": "I want to find items for others",
+        "text": "You offer items and you get paid once they're received."
+      },
+      "both": {
+        "title": "Both",
+        "text": "Search for yourself and find items for others."
+      }
     },
     "continue": "Continue",
     "saving": "Saving…",
@@ -2167,7 +2188,8 @@
     "todo": "To finish",
     "pending_one": "{{count}} pending action",
     "pending_other": "{{count}} pending actions",
-    "favoritesAria": "Favorites"
+    "favoritesAria": "Favorites",
+    "commandes": "My orders"
   },
   "accountPages": {
     "back": "My space",
@@ -2179,6 +2201,31 @@
       "profil": "My profile",
       "adresse": "Shipping address",
       "notifications": "Notifications"
+    }
+  },
+  "orders": {
+    "title": "My orders",
+    "sideNav": "Purchases or sales",
+    "filterGroup": "Filter by status",
+    "sides": {
+      "achats": "Purchases",
+      "ventes": "Sales"
+    },
+    "filters": {
+      "toutes": "All",
+      "en_cours": "In progress",
+      "finalisees": "Completed",
+      "annulees": "Cancelled"
+    },
+    "status": {
+      "done": "Completed on {{date}}",
+      "cancelled": "Cancelled"
+    },
+    "paid": "{{amount}} paid",
+    "receive": "You receive {{amount}}",
+    "empty": {
+      "achats": "No purchase to show here.",
+      "ventes": "No sale to show here."
     }
   }
 }

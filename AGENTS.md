@@ -30,5 +30,6 @@ Subdirectories have their own `AGENTS.md` (e.g. `supabase/functions/`); read it 
 - Hidden-but-kept features are toggled by constants in `src/lib/featureFlags.ts`, so they return without restoring code.
 - Displayed carrier steps come only from `src/lib/trackingStep.ts` (tested): a translated status key (`parcelTracking.step.*`) plus a short place; the raw carrier description stays stored but is never rendered, so steps follow the site language.
 - Account content (Stripe status and info dialog, pending earnings, finalized sales, favorites, profile about/edit dialog) lives in `src/components/account/` with `useMyProfile`, `useFindrSales` and `useStripeOnboarding`; the `/gains`, `/favoris`, `/parametres` pages compose these same pieces, so logic is never duplicated. Settings sections and their pending badges come only from `src/lib/settingsSections.ts` (hash-driven, tested). The `/gains` page lists sales without any summed total and reuses only existing account copy, never the words portefeuille, porte-monnaie, solde, wallet or balance.
-- Account menu entries and badges come only from `src/lib/accountMenu.ts` via `useAccountMenu` (dropdown and `/mon-compte`).
+- Account menu entries/badges: only `src/lib/accountMenu.ts` via `useAccountMenu`.
 - `/bienvenue` rule: only `src/lib/onboarding.ts`; getting-started steps and card visibility: only `src/lib/gettingStarted.ts` (tested). `profiles.onboarding_*`: UPDATE-only grants.
+- `/commandes` states, filters, amounts: only `src/lib/orders.ts`; Mon espace lists open searches only.

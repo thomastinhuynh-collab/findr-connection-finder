@@ -21,7 +21,7 @@ class RO { observe() {} unobserve() {} disconnect() {} }
 
 afterEach(() => { cleanup(); todo.items = []; });
 const hrefs = (els: HTMLElement[]) => els.map((a) => a.getAttribute("href"));
-const ORDER = ["/profil/u1", "/mon-espace", "/favoris", "/gains", "/parametres"];
+const ORDER = ["/mon-espace", "/commandes", "/favoris", "/gains", "/parametres"];
 
 describe("menu déroulant du compte (ordinateur)", () => {
   it("bouton avatar nommé, entrées dans l'ordre puis Se déconnecter, sans pastille", () => {

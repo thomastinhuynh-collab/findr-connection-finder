@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Heart, LogOut, Search, Settings, Wallet, type LucideIcon } from "lucide-react";
+import { Heart, LogOut, Package, Settings, Wallet, type LucideIcon } from "lucide-react";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -12,7 +12,7 @@ const GOLD = "#D9BB87";
 
 /** Dessin de chaque entrée du menu (décoratif : le libellé porte le sens). */
 export const ACCOUNT_MENU_ICONS: Record<AccountMenuKey | "logout", LucideIcon> = {
-  recherches: Search, favoris: Heart, gains: Wallet, parametres: Settings, logout: LogOut,
+  commandes: Package, favoris: Heart, gains: Wallet, parametres: Settings, logout: LogOut,
 };
 
 export const AccountMenuIcon = ({ name }: { name: AccountMenuKey | "logout" }) => {
@@ -75,7 +75,7 @@ const AccountMenu = ({ defaultOpen }: { defaultOpen?: boolean }) => {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={8} className="w-72 bg-white p-2" style={{ color: NAVY }}>
         <DropdownMenuItem asChild className={`${itemClass} py-2`}>
-          <Link to={`/profil/${user.id}`}>
+          <Link to="/mon-espace">
             <AccountAvatar url={profile?.avatar_url} name={name} size={40} />
             <span className="min-w-0">
               <span className="block truncate text-sm font-semibold">{name}</span>
