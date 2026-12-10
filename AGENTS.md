@@ -32,4 +32,4 @@ Subdirectories have their own `AGENTS.md` (e.g. `supabase/functions/`); read it 
 - Account content (Stripe status and info dialog, pending earnings, finalized sales, favorites, profile about/edit dialog) lives in `src/components/account/` with `useMyProfile`, `useFindrSales` and `useStripeOnboarding`; the `/gains`, `/favoris`, `/parametres` pages compose these same pieces, so logic is never duplicated. Settings sections and their pending badges come only from `src/lib/settingsSections.ts` (hash-driven, tested). The `/gains` page lists sales without any summed total and reuses only existing account copy, never the words portefeuille, porte-monnaie, solde, wallet or balance.
 - Account menu entries/badges: only `src/lib/accountMenu.ts` via `useAccountMenu`.
 - `/bienvenue`: only `src/lib/onboarding.ts`; getting-started card: only `src/lib/gettingStarted.ts`. `profiles.onboarding_*`: UPDATE-only grants.
-- `/commandes` states, filters, amounts: only `src/lib/orders.ts`; Mon espace lists open searches only.
+- `/commandes` rules: only `src/lib/orders.ts`; Mon espace lists open searches only.
