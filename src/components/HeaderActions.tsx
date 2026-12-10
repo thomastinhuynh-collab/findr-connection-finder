@@ -162,12 +162,12 @@ const HeaderActions = ({ variant = "navy", favorites = false }: HeaderActionsPro
         </Link>
       )}
 
-      {/* Messagerie : lien direct, chiffre doré = conversations avec des non lus */}
+      {/* Messagerie : lien direct, chiffre doré = conversations avec des non lus ; sur téléphone la barre du bas la remplace */}
       <Link
         to="/messagerie"
         aria-label={t("messagingList.envelopeAria", { count: unreadExchanges })}
         aria-current={onMessaging ? "page" : undefined}
-        className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+        className="max-[640px]:!hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
         style={{ ...iconButtonStyle, color: onMessaging ? GOLD : color, minWidth: 44, minHeight: 44 }}
       >
         <Mail size={20} strokeWidth={onMessaging ? 2 : 1.6} />
