@@ -16,13 +16,13 @@ interface Props {
   onEdit: () => void;
 }
 
-/** Compact mobile presentation; profile changes still use the existing handlers. */
+/** Compact presentation at every width; profile changes still use the existing handlers. */
 const MySpaceMobileProfile = ({ profile, userId, verified, reviewCount, rating, uploading, onPhoto, onEdit }: Props) => {
   const { t } = useTranslation();
   const [bioExpanded, setBioExpanded] = useState(false);
   const name = profile.full_name || t("mySpace.ui.defaultUser");
   return (
-    <section className="mb-3 flex items-start gap-3 border-b border-border py-3 md:hidden" aria-label={name}>
+    <section className="mb-3 flex items-start gap-3 border-b border-border py-3 md:gap-5 md:py-4" aria-label={name}>
       <Button variant="ghost" size="icon" className="h-16 w-16 shrink-0 rounded-full p-0 ring-1 ring-accent hover:!transform-none hover:!filter-none" disabled={uploading} onClick={onPhoto} aria-label={t("mySpace.ui.changePhoto")}>
         <Avatar className="h-16 w-16">
           <AvatarImage src={profile.avatar_url || undefined} alt="" className="object-cover" />
@@ -31,7 +31,7 @@ const MySpaceMobileProfile = ({ profile, userId, verified, reviewCount, rating, 
       </Button>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1">
-          <h1 className="min-w-0 flex-1 break-words font-display text-lg font-bold text-foreground">{name}</h1>
+          <h1 className="min-w-0 flex-1 break-words font-display text-lg md:text-xl font-bold text-foreground">{name}</h1>
           <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0" onClick={onEdit} aria-label={t("mySpace.ui.editProfile")} title={t("mySpace.ui.editProfile")}><Pencil aria-hidden="true" /></Button>
         </div>
         {verified && <p className="text-xs text-foreground">✓ {t("mySpace.ui.emailVerified")}</p>}

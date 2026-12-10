@@ -1,3 +1,8 @@
+# Mon espace compact sur ordinateur
+
+- [x] Profil compact, état à jour discret, ventes repliables et recherches sur deux colonnes à toutes les largeurs.
+- [x] Vérifié connecté à 394, 938 et 1280 px : deux colonnes sans débordement, modification du profil, ventes repliables et ouverture des recherches ; 26 tests réussis, compilation OK.
+
 # Conversation plus lisible
 
 - [x] Alléger l’en-tête, les suggestions et la saisie sans changer les règles des ventes.

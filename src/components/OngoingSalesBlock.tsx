@@ -43,14 +43,14 @@ const OngoingSalesBlock = ({ userId }: { userId: string }) => {
   if (rows.length === 0) return null;
 
   return (
-    <Collapsible open={open} onOpenChange={setOpen} className="mb-3 md:mb-8">
-      <h2 id="ongoing-sales-title" className="hidden md:block font-display text-xl mb-3 text-foreground">
+    <Collapsible open={open} onOpenChange={setOpen} className="mb-3">
+      <h2 id="ongoing-sales-title" className="hidden font-display text-xl mb-3 text-foreground">
         {t("ongoingSales.title")}
       </h2>
-      <CollapsibleTrigger asChild><Button variant="ghost" className="h-auto min-h-11 w-full justify-between gap-2 whitespace-normal px-3 py-2 text-left text-sm md:hidden">
+      <CollapsibleTrigger asChild><Button variant="ghost" className="h-auto min-h-11 w-full justify-between gap-2 whitespace-normal px-3 py-2 text-left text-sm">
         <span>{t("ongoingSales.title")} <span className="text-muted-foreground">· {rows.length}</span></span><span aria-hidden="true" className="shrink-0 text-lg">{open ? "⌃" : "⌄"}</span>
       </Button></CollapsibleTrigger>
-      <CollapsibleContent forceMount className="data-[state=closed]:hidden md:data-[state=closed]:block">
+      <CollapsibleContent forceMount className="data-[state=closed]:hidden">
       <ul className="divide-y rounded-lg border border-border">
         {rows.map((r) => {
           const s = computeSaleSteps(r);

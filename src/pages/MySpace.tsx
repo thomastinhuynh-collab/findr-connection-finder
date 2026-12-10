@@ -8,7 +8,6 @@ import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -542,11 +541,11 @@ const MySpace = () => {
     : "N/A";
 
   return (
-    <div className="min-h-screen bg-account-surface md:bg-photo-backdrop max-[640px]:pb-4">
+    <div className="min-h-screen bg-account-surface max-[640px]:pb-4">
       <Navbar />
       
       <main className="pt-20 pb-10 md:pt-24 md:pb-16">
-        <div className="px-3 md:px-12 lg:px-16 mx-auto">
+        <div className="px-3 md:px-8 lg:px-12 mx-auto">
           {stripe.banner && (
             <div role="status" className="mb-6 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 border border-success/40 bg-success/10">
               <p className="text-sm font-medium text-success">{t("mySpace.stripeCompleteBanner")}</p>
@@ -566,213 +565,7 @@ const MySpace = () => {
           >
             {/* Profile Header */}
             <MySpaceMobileProfile profile={profile} userId={user.id} verified={!!user.email_confirmed_at} reviewCount={evaluations.length} rating={averageRating} uploading={uploadingAvatar} onPhoto={() => fileInputRef.current?.click()} onEdit={openEditProfile} />
-            {(() => {
-              const xpPerLevel = 500;
-              const currentLevelXp = (profile.level - 1) * xpPerLevel;
-              const nextLevelXp = profile.level * xpPerLevel;
-              const xpInLevel = Math.max(0, profile.xp_points - currentLevelXp);
-              const progressPct = Math.min(100, (xpInLevel / xpPerLevel) * 100);
-              const firstLetter = (profile.full_name?.trim().charAt(0) || user.email?.charAt(0) || "U").toUpperCase();
-              return (
-            <div
-              className="relative mb-8 hidden md:block"
-              style={{
-                backgroundColor: "#FFFFFF",
-                borderRadius: 14,
-                border: "1px solid rgba(10,22,40,0.08)",
-                overflow: "hidden",
-              }}
-            >
-              <div className="relative" style={{ padding: 32, paddingTop: 24 }}>
-              <div className="relative flex flex-col md:flex-row items-start gap-6" style={{ zIndex: 1 }}>
-              {/* Hidden file input */}
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={handleAvatarChange}
-              />
-
-              {/* Avatar with hover overlay — pulled up to overlap banner */}
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={uploadingAvatar}
-                title={t("mySpace.ui.changePhoto")} aria-label={t("mySpace.ui.changePhoto")}
-                className="group relative flex-shrink-0 rounded-full overflow-hidden"
-                style={{ width: 108, height: 108 }}
-              >
-                <Avatar className="w-[108px] h-[108px]" style={{ border: '4px solid #FFFFFF', boxShadow: '0 0 0 3px #D9BB87' }}>
-                  <AvatarImage src={profile.avatar_url || undefined} className="object-cover" />
-                  <AvatarFallback
-                    style={{
-                      backgroundColor: '#070E42',
-                      color: '#D9BB87',
-                      fontFamily: "'Playfair Display', Georgia, serif",
-                      fontStyle: 'italic',
-                      fontWeight: 700,
-                      fontSize: 44,
-                    }}
-                  >
-                    {firstLetter}
-                  </AvatarFallback>
-                </Avatar>
-                <div
-                  className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity rounded-full"
-                  style={{ backgroundColor: 'rgba(10,22,40,0.6)' }}
-                >
-                  <Pencil className="w-4 h-4" style={{ color: '#FFFFFF' }} />
-                </div>
-              </button>
-
-
-
-
-              <div className="flex-1 min-w-0">
-                {/* a. Name + status badges + email verified */}
-                <div className="flex items-center gap-3 flex-wrap">
-                  <h1 className="text-2xl font-display font-bold" style={{ color: '#1B2A4A' }}>
-                    {profile.full_name || t("mySpace.ui.defaultUser")}
-                  </h1>
-                  {(user as any)?.email_confirmed_at && (
-                    <span
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 4,
-                        fontSize: 12,
-                        color: '#1B7A4A',
-                        backgroundColor: 'rgba(27,122,74,0.08)',
-                        border: '1px solid rgba(27,122,74,0.25)',
-                        padding: '3px 10px',
-                        borderRadius: 999,
-                        fontWeight: 500,
-                      }}
-                    >
-                      ✓ {t("mySpace.ui.emailVerified")}
-                    </span>
-                  )}
-                </div>
-
-                {/* b. Rating line */}
-                <div className="flex items-center gap-2 mt-2">
-                  {evaluations.length === 0 ? (
-                    <span style={{ fontSize: 12, color: '#6B7280' }}>{t("mySpace.ui.noReviews")}</span>
-                  ) : (
-                    <>
-                      <div className="flex">
-                        {[...Array(5)].map((_, i) => (
-                          <Star
-                            key={i}
-                            className="w-4 h-4"
-                            style={{
-                              color: i < Math.round(Number(averageRating)) ? '#D9BB87' : '#E5E1D8',
-                              fill: i < Math.round(Number(averageRating)) ? '#D9BB87' : 'transparent',
-                            }}
-                          />
-                        ))}
-                      </div>
-                      <span style={{ fontSize: 13, fontWeight: 600, color: '#070E42' }}>
-                        {averageRating}
-                      </span>
-                      <span className="text-xs" style={{ color: '#6B7280' }}>
-                        {t("mySpace.ui.reviewCount", { count: evaluations.length })}
-                      </span>
-                    </>
-                  )}
-                  <Link
-                    to={`/profil/${user?.id}/evaluations`}
-                    className="text-xs underline-offset-4 hover:underline inline-flex items-center min-h-11"
-                    style={{ color: '#070E42', fontWeight: 500 }}
-                  >
-                    {t("mySpace.tabs.seeReviews")} →
-                  </Link>
-                </div>
-
-                {/* c. À propos — bio */}
-                {(
-                <div className="mt-5">
-                  <h3
-                    className="text-xs font-semibold uppercase tracking-wider mb-2"
-                    style={{ color: '#6B4F12', letterSpacing: '0.08em' }}
-                  >
-                    {t("mySpace.ui.about")}
-                  </h3>
-                  {profile.bio ? (
-                    <div
-                      className="rounded-xl p-5"
-                      style={{ backgroundColor: '#FAF7F2', border: '1px solid #ECE6DA' }}
-                    >
-                      <p className="text-sm leading-relaxed" style={{ color: '#374151' }}>
-                        {profile.bio}
-                      </p>
-                    </div>
-                  ) : (
-                    <div
-                      style={{
-                        backgroundColor: '#FFFFFF',
-                        border: '1.5px dashed #D4CCBC',
-                        borderRadius: 10,
-                        padding: 16,
-                      }}
-                    >
-                      <p style={{ fontSize: 13, color: '#6B6259', display: 'flex', alignItems: 'center', gap: 8 }}>
-                        {t("mySpace.ui.addBioHint")}
-                      </p>
-                      <button
-                        type="button"
-                        onClick={openEditProfile}
-                        className="mt-3 transition-colors min-h-11"
-                        style={{
-                          backgroundColor: '#D9BB87',
-                          border: '1.5px solid #D9BB87',
-                          color: '#070E42',
-                          fontSize: 12,
-                          borderRadius: 999,
-                          padding: '6px 16px',
-                          fontWeight: 600,
-                          cursor: 'pointer',
-                        }}
-                      >
-                        + {t("mySpace.ui.addBio")}
-                      </button>
-                    </div>
-                  )}
-                </div>
-
-                )}
-
-                {/* f. Edit profile button — bottom */}
-                <button
-                  type="button"
-                  onClick={openEditProfile}
-                  className="mt-5 inline-flex items-center gap-1.5 transition-colors min-h-11"
-                  style={{
-                    border: '1.5px solid #070E42',
-                    color: '#070E42',
-                    fontSize: 12,
-                    padding: '6px 16px',
-                    borderRadius: 999,
-                    backgroundColor: 'transparent',
-                    fontWeight: 500,
-                    cursor: 'pointer',
-                  }}
-                >
-                  <Pencil className="w-3 h-3" />
-                  {t("mySpace.ui.editProfile")}
-                </button>
-              </div>
-              </div>
-
-              </div>
-
-              </div>
-              );
-            })()}
-
-            {/* Separator */}
-            <div className="hidden md:block border-b mb-6" style={{ borderColor: '#E5E1D8' }} />
+            <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} />
 
             <GettingStartedCard userId={user.id} profile={profile} onStripe={stripe.openModal} onDismissed={fetchProfile} />
 

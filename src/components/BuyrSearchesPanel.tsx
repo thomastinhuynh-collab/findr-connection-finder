@@ -71,8 +71,8 @@ const BuyrSearchesPanel = ({ searches }: { searches: BuyrSearchRow[] }) => {
     const b = budget(s);
     const tabKind = tabOf(s);
     return (
-      <li key={s.id} className={`relative flex min-w-0 flex-col gap-2 rounded-lg bg-account-surface p-2 sm:flex-row sm:items-center sm:gap-4 sm:p-3 ${urgent ? "border-2 border-accent" : "border border-border"}`}>
-        <div className="aspect-[4/3] w-full shrink-0 overflow-hidden rounded-md sm:aspect-auto sm:h-[112px] sm:w-[112px]">
+      <li key={s.id} className={`relative flex min-w-0 flex-col gap-2 rounded-lg bg-account-surface p-2 sm:grid sm:grid-cols-[96px_minmax(0,1fr)] sm:items-start sm:gap-x-4 sm:gap-y-2 sm:p-3 ${urgent ? "border-2 border-accent" : "border border-border"}`}>
+        <div className="aspect-[4/3] w-full shrink-0 overflow-hidden rounded-md sm:aspect-auto sm:h-24 sm:w-24 sm:row-span-2">
           {s.image_url ? <ContainedPhoto src={s.image_url} alt={s.title} /> : <div className="h-full w-full bg-photo-backdrop" />}
         </div>
         <div className="min-w-0 flex-1">
@@ -88,7 +88,7 @@ const BuyrSearchesPanel = ({ searches }: { searches: BuyrSearchRow[] }) => {
             <span className="hidden sm:inline">{published(s.created_at)}</span>
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2 sm:col-start-2">
           {action !== "view" && <Button asChild variant={gold ? "default" : "outline"} className={`${actionBtn} relative z-10 w-full sm:w-auto ${gold ? "bg-accent text-accent-foreground hover:bg-accent/90" : "border-primary bg-account-surface text-foreground"}`}><Link to={href[action]}>
             {t(`mySpace.buyrSearches.actions.${action}`)}
             {action === "proposals" && (s.unread_count || 0) > 0 && (
@@ -126,7 +126,7 @@ const BuyrSearchesPanel = ({ searches }: { searches: BuyrSearchRow[] }) => {
         </div>
       )}
 
-      <p className="hidden sm:block mb-3 text-xs text-muted-foreground">{t("mySpace.buyrSearches.sortNote")}</p>
+      <p className="hidden mb-3 text-xs text-muted-foreground">{t("mySpace.buyrSearches.sortNote")}</p>
 
       {rows.length === 0 ? (
         <EmptyFilter filter={t(`mySpace.searchTabs.${tab}`)} />
@@ -135,13 +135,13 @@ const BuyrSearchesPanel = ({ searches }: { searches: BuyrSearchRow[] }) => {
           {first.length > 0 && (
             <section>
               <h3 className="mb-2 text-xs font-semibold uppercase text-foreground">{t("mySpace.buyrSearches.firstHeading")}</h3>
-              <ul className="grid grid-cols-2 gap-2 sm:grid-cols-1 sm:gap-3">{first.map(renderRow)}</ul>
+              <ul className="grid grid-cols-2 gap-2 sm:gap-4">{first.map(renderRow)}</ul>
             </section>
           )}
           {rest.length > 0 && (
             <section>
-              <h3 className="hidden sm:block mb-2 text-xs font-semibold uppercase text-muted-foreground">{t("mySpace.buyrSearches.restHeading")}</h3>
-              <ul className="grid grid-cols-2 gap-2 sm:grid-cols-1 sm:gap-3">{rest.map(renderRow)}</ul>
+              <h3 className="hidden mb-2 text-xs font-semibold uppercase text-muted-foreground">{t("mySpace.buyrSearches.restHeading")}</h3>
+              <ul className="grid grid-cols-2 gap-2 sm:gap-4">{rest.map(renderRow)}</ul>
             </section>
           )}
         </div>
