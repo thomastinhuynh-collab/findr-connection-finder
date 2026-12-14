@@ -1,8 +1,5 @@
-import { Star, Lock, ShieldCheck, BadgeCheck, Users } from "lucide-react";
+import { Star, Lock, ShieldCheck, BadgeCheck } from "lucide-react";
 import { useScrollReveal, useScrollRevealGroup } from "@/hooks/useScrollReveal";
-import { useEffect, useRef, useState } from "react";
-import { useWaitlist } from "@/hooks/useWaitlist";
-import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import { useTranslation } from "react-i18next";
 
 const guarantees = [
@@ -39,67 +36,11 @@ const testimonials = [
   },
 ];
 
-const WAITLIST_GOAL = 2_000;
-
-/**
- * Compteur de liste d'attente. Monté uniquement quand le vrai compteur est
- * chargé et que la bêta n'est pas encore ouverte : il s'affiche donc sans
- * valeur inventée, et son animation d'apparition se joue au montage.
- */
-const WaitlistPanel = ({ count }: { count: number }) => {
-  const { t, i18n } = useTranslation();
-  const waitlistRef = useScrollReveal();
-  const progressRef = useRef<HTMLDivElement>(null);
-  const [progressRevealed, setProgressRevealed] = useState(false);
-
-  useEffect(() => {
-    const el = progressRef.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setProgressRevealed(true);
-          observer.unobserve(el);
-        }
-      },
-      { threshold: 0.3 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <div ref={waitlistRef} className="scroll-reveal max-w-lg mx-auto rounded-2xl p-8 border border-secondary/40 text-center bg-navy-primary">
-      <div className="flex items-center justify-center gap-2 mb-3">
-        <Users className="w-5 h-5 text-accent" />
-        <span className="text-sm font-barlow font-medium text-cream/70">{t("testimonials.waitlist.label")}</span>
-      </div>
-
-      <p className="text-2xl md:text-3xl font-display font-bold mb-1 text-cream">
-        {t("testimonials.waitlist.count", { count: count.toLocaleString(i18n.language) })}
-      </p>
-      <p className="text-xs mb-5 text-cream/50">
-        {t("testimonials.waitlist.goal", { count: WAITLIST_GOAL.toLocaleString(i18n.language) })}
-      </p>
-
-      {/* Progress bar */}
-      <div ref={progressRef} className="h-3 rounded-full overflow-hidden bg-cream/15">
-        <div
-          className="h-full rounded-full bg-gradient-to-r from-accent to-accent/70 transition-all duration-1000 ease-out"
-          style={{ width: progressRevealed ? `${(count / WAITLIST_GOAL) * 100}%` : '0%' }}
-        />
-      </div>
-    </div>
-  );
-};
-
 const Testimonials = () => {
   const { t } = useTranslation();
   const guaranteesRef = useScrollReveal();
   const headingRef = useScrollReveal();
   const cardsRef = useScrollRevealGroup();
-  const { count } = useWaitlist();
-  const { betaOpen } = useFeatureFlags();
 
   return (
     <section className="py-14 bg-cream">
@@ -158,8 +99,6 @@ const Testimonials = () => {
           </>
         )}
 
-        {/* Waitlist counter */}
-        {count !== null && !betaOpen && <WaitlistPanel count={count} />}
       </div>
     </section>
   );
