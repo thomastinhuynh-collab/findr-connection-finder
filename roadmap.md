@@ -1,3 +1,8 @@
+# Accès au compte sur tablette
+
+- [ ] Afficher le menu du compte dans la barre du haut de 641 à 1023 px, et sur l’accueil de 641 à 767 px.
+- [ ] Vérifier l’ouverture de Mes gains, Favoris et Paramètres avec une session de test.
+
 # Mon espace compact sur ordinateur
 
 - [x] Profil compact, état à jour discret, ventes repliables et recherches sur deux colonnes à toutes les largeurs.

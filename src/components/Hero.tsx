@@ -202,6 +202,11 @@ const Hero = () => {
               <HeaderActions variant="gold" />
             </div>
           )}
+          {user && (
+            <div className="hidden min-[641px]:flex md:hidden">
+              <AccountMenu />
+            </div>
+          )}
           <div className="min-w-0 md:hidden" style={{ marginRight: 6 }}>
             <LanguageSwitcher variant="gold" compactOnMobile />
           </div>

@@ -87,6 +87,11 @@ const Navbar = () => {
                 <HeaderActions variant="gold" />
               </div>
             )}
+            {user && (
+              <div className="hidden min-[641px]:flex lg:hidden">
+                <AccountMenu />
+              </div>
+            )}
             <div className={`${user ? "" : "ml-auto"} min-w-0 lg:hidden`}>
               <LanguageSwitcher variant="gold" compactOnMobile />
             </div>
