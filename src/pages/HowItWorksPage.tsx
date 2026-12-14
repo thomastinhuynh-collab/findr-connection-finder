@@ -212,7 +212,7 @@ const HowItWorksPage = () => {
 
       {/* Sticky anchor bar */}
       <nav
-        className="sticky top-0 z-40"
+        className="sticky top-24 z-40"
         style={{ backgroundColor: NAVY, borderTop: "1px solid rgba(217,187,135,0.15)" }}
       >
         <div

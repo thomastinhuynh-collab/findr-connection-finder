@@ -19,7 +19,7 @@ const BackButton = () => {
       aria-label="Retour"
       className="hidden lg:flex fixed items-center"
       style={{
-        top: "80px",
+        top: "96px",
         left: "16px",
         transform: "none",
         zIndex: 50,

@@ -344,7 +344,7 @@ const Transaction = () => {
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: "#FFFFFF" }}>
-      <div className="max-w-3xl mx-auto px-4 py-8 space-y-6">
+      <div className="max-w-3xl mx-auto px-4 pb-8 pt-24 space-y-6">
         {/* En-tête */}
         <header className="flex gap-4 items-start">
           {proposal?.image_urls?.[0] ? (
