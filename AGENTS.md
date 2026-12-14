@@ -33,3 +33,4 @@ Subdirectories have their own `AGENTS.md` (e.g. `supabase/functions/`); read it 
 - Account menu entries/badges: only `src/lib/accountMenu.ts` via `useAccountMenu`.
 - `/bienvenue`: only `src/lib/onboarding.ts`; getting-started card: only `src/lib/gettingStarted.ts`. `profiles.onboarding_*`: UPDATE-only grants.
 - `/commandes` rules: only `src/lib/orders.ts`; Mon espace lists open searches only.
+- In conversations the header shows the partner only (the search title appears there only when no ExchangeCard state exists); `ExchangeCard` is the single context block (kind label, linked title, price) and the parcel line is nested inside it, so the listing is never named twice.

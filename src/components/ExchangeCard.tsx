@@ -109,31 +109,40 @@ const ExchangeCard = ({ searchId, searchTitle, searchImage, buyrId, findrId, iAm
     });
   }
 
+  const kindLabel = t(`exchangeCard.kind.${state.kind}`);
+  const hasTracking = state.kind === "vente" && !!state.tracking;
+
   return (
     <>
     <div className={compact ? "relative" : undefined}>
     {compact && (
       <Button variant="ghost" className="h-auto min-h-[44px] w-full justify-between gap-3 rounded-none border-b border-border/50 bg-account-surface px-4 text-left text-xs font-normal text-muted-foreground"
         aria-expanded={expanded} aria-controls={`exchange-details-${searchId}`} onClick={() => setExpanded((value) => !value)}>
-        <span className="min-w-0 flex-1 break-words">{situation || searchTitle}</span>
+        <span className="min-w-0 flex-1 break-words"><span className="font-semibold text-foreground">{kindLabel}</span>{situation ? ` · ${situation}` : ""}</span>
         <span className="shrink-0 font-medium text-foreground">{t(expanded ? "exchangeCard.collapse" : "exchangeCard.expand")} <span aria-hidden="true">{expanded ? "−" : "+"}</span></span>
       </Button>
     )}
     {/* Plein écran : le détail s'ouvre par-dessus les messages, qui restent la seule zone de défilement. */}
     <div id={`exchange-details-${searchId}`} className={!compact ? undefined : expanded ? "absolute inset-x-0 top-full z-20 max-h-[45vh] overflow-y-auto overscroll-contain bg-account-surface shadow-lg" : "hidden"}>
-    <section aria-label={t("exchangeCard.aria")} className="flex flex-wrap items-center gap-3 border-b px-4 py-3" style={{ borderColor: "#ECE6DA", backgroundColor: "#FFFFFF" }}>
-      <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg" style={{ backgroundColor: "#F5F1E8" }}>
-        {image && <ContainedPhoto src={image} alt={searchTitle} className="h-full w-full" />}
+    {/* Un seul bloc : l'annonce, où en est l'échange, puis le colis en ligne secondaire. */}
+    <div className="border-b bg-white" style={{ borderColor: "#ECE6DA" }}>
+    <section aria-label={t("exchangeCard.aria")} className="flex flex-wrap items-center gap-3 px-4 py-2.5">
+      <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg" style={{ backgroundColor: "#F5F1E8" }}>
+        {image && <ContainedPhoto src={image} alt="" className="h-full w-full" />}
       </div>
       <div className="min-w-0 flex-1 basis-32">
-        <p className="break-words text-sm font-semibold" style={{ color: NAVY }}>{searchTitle}</p>
+        <p className="break-words text-xs" style={{ color: MUTED }}>
+          <span className="text-[11px] font-semibold uppercase tracking-[0.08em]">{kindLabel}</span>
+          {situation && !compact && <> · {situation}</>}
+        </p>
+        <Link to={`/recherche/${searchId}`} className="block truncate text-sm font-semibold underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2"
+          style={{ color: NAVY, outlineColor: NAVY }}>{searchTitle}</Link>
         {state.price != null && (
-          <p className="text-sm" style={{ color: NAVY }}>
-            {fmt(Number(state.price))}
-            {state.payout != null && <span style={{ color: MUTED }}> · {t("exchangeCard.youWillReceive", { amount: fmt(Number(state.payout)) })}</span>}
+          <p className="break-words text-xs" style={{ color: MUTED }}>
+            <span className="font-semibold" style={{ color: NAVY }}>{fmt(Number(state.price))}</span>
+            {state.payout != null && <> · {t("exchangeCard.youWillReceive", { amount: fmt(Number(state.payout)) })}</>}
           </p>
         )}
-        {situation && <p className="text-xs" style={{ color: MUTED }}>{situation}</p>}
         {state.multipleProposals && (
           <Link to={`/recherche/${searchId}`} className="inline-flex min-h-[32px] items-center text-xs font-medium underline focus-visible:outline focus-visible:outline-2"
             style={{ color: NAVY, outlineColor: NAVY }}>{t("exchangeCard.viewProposals")}</Link>
@@ -156,7 +165,7 @@ const ExchangeCard = ({ searchId, searchTitle, searchImage, buyrId, findrId, iAm
         </div>
       )}
     </section>
-    {state.kind === "vente" && state.tracking && (
+    {hasTracking && state.tracking && (
       <div>
         <ParcelTrackingCard
           reservationId={state.tracking.reservationId}
@@ -168,6 +177,7 @@ const ExchangeCard = ({ searchId, searchTitle, searchImage, buyrId, findrId, iAm
         />
       </div>
     )}
+    </div>
     </div>
     </div>
     {withdrawError && (

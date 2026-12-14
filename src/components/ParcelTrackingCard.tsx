@@ -86,21 +86,20 @@ export default function ParcelTrackingCard({ reservationId, carrier, trackingNum
     const dot = summary.key === "Delivered" ? "#2E7D4F" : summary.key === "awaiting" ? GOLD : NAVY;
     const updatedText = updatedAt ? short.format(new Date(updatedAt)) : null;
     return (
-      <section className="relative border-b" style={{ borderColor: "#ECE6DA", backgroundColor: "#FFFFFF" }} aria-label={t("parcelTracking.title")}
+      <section className="relative border-t" style={{ borderColor: "#F1ECE2" }} aria-label={t("parcelTracking.title")}
         onKeyDown={(e) => { if (e.key === "Escape" && open) { e.stopPropagation(); setOpen(false); } }}>
         <button type="button"
-          className="flex min-h-[44px] w-full items-center gap-3 px-4 py-2 text-left transition-colors hover:bg-[#FAF7F1] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2"
+          className="flex min-h-[44px] w-full items-center gap-2 px-4 py-1.5 text-left text-xs transition-colors hover:bg-[#FAF7F1] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2"
           style={{ outlineColor: NAVY }}
           aria-expanded={open} aria-controls={bodyId}
           aria-label={`${open ? t("parcelTracking.toggleHide") : t("parcelTracking.toggleShow")} — ${summaryText}`}
           onClick={() => setOpen((o) => !o)}>
-          <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: dot, boxShadow: `0 0 0 4px ${dot}26` }} />
-          <span className="min-w-0 flex-1">
-            <span className="block text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: "#6B6B6B" }}>{t("parcelTracking.title")}</span>
-            <span className="block break-words text-sm font-medium" style={{ color: NAVY }}>
-              {statusLabel}
-              {updatedText && <span className="font-normal" style={{ color: "#6B6B6B" }}> · {updatedText}</span>}
-            </span>
+          <span aria-hidden="true" className="flex w-12 shrink-0 justify-center">
+            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: dot }} />
+          </span>
+          <span className="min-w-0 flex-1 break-words pl-1" style={{ color: "#6B6B6B" }}>
+            {t("parcelTracking.short")} · <span className="font-medium" style={{ color: NAVY }}>{statusLabel}</span>
+            {updatedText && <> · {updatedText}</>}
           </span>
           <ChevronDown aria-hidden="true" className={`h-4 w-4 shrink-0 transition-transform duration-200 ${open ? "rotate-180" : ""}`} style={{ color: NAVY }} />
         </button>

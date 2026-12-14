@@ -1871,6 +1871,7 @@
     "deadline": "Date limite : {{date}}. Sans scan d'ici là, la vente est annulée et le buyr intégralement remboursé."
   },
   "parcelTracking": {
+    "short": "Colis",
     "title": "Suivi du colis",
     "carrier": "Transporteur",
     "number": "Numéro de suivi",
@@ -2055,6 +2056,7 @@
     }
   },
   "exchangeCard": {
+    "kind": {"vente": "Vente", "proposition": "Proposition", "reservation": "Réservation"},
     "expand": "Détails",
     "collapse": "Replier",
     "aria": "Résumé de l'échange",

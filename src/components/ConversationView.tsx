@@ -609,21 +609,18 @@ const ConversationView = ({ searchId, withUserId, embedded = false, onDeleted }:
             className="conversation-chat min-h-0 min-w-0 flex-1 sm:rounded-lg overflow-hidden flex flex-col"
           >
             {/* Conversation Header */}
-            <div className="conversation-header shrink-0 flex items-center gap-3 border-b border-border/50 bg-account-surface px-4 py-3">
-              <Link to={`/recherche/${id}`} aria-label={t("messaging.viewSearch")}
-                className="relative mr-1 h-14 w-14 shrink-0 rounded-lg bg-background focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
-                {(search.image_urls?.[0] ?? search.image_url) && (
-                  <ContainedPhoto src={search.image_urls?.[0] ?? search.image_url ?? ""} alt={search.title} className="h-full w-full overflow-hidden rounded-lg" />
-                )}
-                <span className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center overflow-hidden rounded-full border-2 border-account-surface bg-secondary text-xs font-semibold text-secondary-foreground">
-                  {search.profiles?.avatar_url ? (
-                    <img src={search.profiles.avatar_url} alt="" className="h-full w-full object-cover" />
-                  ) : search.profiles?.full_name?.charAt(0) || "U"}
-                </span>
-              </Link>
+            <div className="conversation-header shrink-0 flex items-center gap-3 border-b border-border/50 bg-account-surface px-4 py-2">
+              <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary text-sm font-semibold text-secondary-foreground">
+                {search.profiles?.avatar_url ? (
+                  <img src={search.profiles.avatar_url} alt="" className="h-full w-full object-cover" />
+                ) : search.profiles?.full_name?.charAt(0) || "U"}
+              </span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-foreground">{search.profiles?.full_name || t("messaging.user")}</p>
-                <Link to={`/recherche/${id}`} className="mt-1 block truncate text-xs text-muted-foreground underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">{search.title}</Link>
+                {/* Sans proposition ni vente, aucun bloc ne rappelle l'annonce : on la nomme ici. */}
+                {!cardState && (
+                  <Link to={`/recherche/${id}`} className="block truncate text-xs text-muted-foreground underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">{search.title}</Link>
+                )}
               </div>
               {user && partnerId && (
                 <DeleteExchangeMenu searchId={search.id} partnerId={partnerId} partnerFirstName={firstName}

@@ -1871,6 +1871,7 @@
     "deadline": "Deadline: {{date}}. Without a scan by then, the sale is cancelled and the buyr fully refunded."
   },
   "parcelTracking": {
+    "short": "Parcel",
     "title": "Parcel tracking",
     "carrier": "Carrier",
     "number": "Tracking number",
@@ -2055,6 +2056,7 @@
     }
   },
   "exchangeCard": {
+    "kind": {"vente": "Sale", "proposition": "Proposal", "reservation": "Reservation"},
     "expand": "Details",
     "collapse": "Collapse",
     "aria": "Exchange summary",
