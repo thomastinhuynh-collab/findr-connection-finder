@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { PAID_STATUSES, computeSaleSteps, isOngoingSale } from "@/lib/saleSteps";
+import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
@@ -47,9 +48,25 @@ const OngoingSalesBlock = ({ userId }: { userId: string }) => {
       <h2 id="ongoing-sales-title" className="hidden font-display text-xl mb-3 text-foreground">
         {t("ongoingSales.title")}
       </h2>
-      <CollapsibleTrigger asChild><Button variant="ghost" className="h-auto min-h-11 w-full justify-between gap-2 whitespace-normal px-3 py-2 text-left text-sm">
-        <span>{t("ongoingSales.title")} <span className="text-muted-foreground">· {rows.length}</span></span><span aria-hidden="true" className="shrink-0 text-lg">{open ? "⌃" : "⌄"}</span>
-      </Button></CollapsibleTrigger>
+      <CollapsibleTrigger asChild>
+        <Button
+          variant="outline"
+          className="h-auto min-h-12 w-full justify-between gap-3 whitespace-normal rounded-xl border-border bg-account-surface px-4 py-3 text-left text-sm font-semibold text-foreground shadow-sm hover:bg-muted/40"
+        >
+          <span className="flex flex-wrap items-center gap-2">
+            {t("ongoingSales.title")}
+            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
+              {rows.length}
+            </span>
+          </span>
+          <span
+            aria-hidden="true"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition-transform duration-200 [[data-state=open]>&]:rotate-180"
+          >
+            <ChevronDown className="h-5 w-5" />
+          </span>
+        </Button>
+      </CollapsibleTrigger>
       <CollapsibleContent forceMount className="data-[state=closed]:hidden">
       <ul className="divide-y rounded-lg border border-border">
         {rows.map((r) => {
