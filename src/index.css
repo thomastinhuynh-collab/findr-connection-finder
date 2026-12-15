@@ -6,8 +6,7 @@
 
 /* A bounded conversation keeps the composer outside the scrollable messages. */
 .conversation-embedded { height: 100%; }
-.conversation-fullscreen { position: fixed; inset-inline: 0; overflow: hidden; }
-.conversation-keyboard-open { z-index: 60; }
+.conversation-fullscreen { position: fixed; inset-inline: 0; overflow: hidden; z-index: 30; }
 .conversation-chat, .conversation-composer { background: hsl(var(--success-foreground)); }
 /* The sale context never scrolls: its details float over the messages, the only scroll area. */
 .conversation-context { position: relative; z-index: 10; }

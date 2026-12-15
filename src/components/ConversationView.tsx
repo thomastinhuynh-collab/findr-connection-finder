@@ -585,11 +585,11 @@ const ConversationView = ({ searchId, withUserId, embedded = false, onDeleted }:
   }
 
   return (
-    <div className={`conversation-view ${embedded ? "conversation-embedded" : "conversation-fullscreen"} ${!embedded && viewport.keyboardOpen ? "conversation-keyboard-open" : ""} min-h-0 min-w-0 flex flex-col bg-background`}
+    <div className={`conversation-view ${embedded ? "conversation-embedded" : "conversation-fullscreen"} min-h-0 min-w-0 flex flex-col bg-background`}
       style={embedded ? undefined : { height: viewport.height, top: viewport.top }}>
         
 
-      <main className={`min-h-0 min-w-0 flex flex-col flex-1 ${embedded ? "p-2" : viewport.keyboardOpen ? "pt-0" : "pt-[88px]"}`}>
+      <main className={`min-h-0 min-w-0 flex flex-col flex-1 ${embedded ? "p-2" : "pt-24"}`}>
         <div className={embedded ? "flex-1 min-h-0 min-w-0 flex flex-col" : "mx-auto w-full sm:px-2 flex-1 min-h-0 min-w-0 flex flex-col max-w-3xl"}>
           {!embedded && (
             <div className="shrink-0">

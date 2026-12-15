@@ -1,3 +1,8 @@
+# Navigation depuis la messagerie
+
+- [x] Garder la conversation sous la barre de navigation, y compris pendant la saisie.
+- [x] Vérifier liste, conversation, saisie, vente, recherche et retour accueil à 394, 938 et 1280 px avec données fictives ; clavier simulé, 11 tests réussis, compilation OK. Session réelle non vérifiée : maintenance Lovable Cloud.
+
 # Accès au compte sur tablette
 
 - [x] Afficher le menu du compte dans la barre du haut de 641 à 1023 px, et sur l’accueil de 641 à 767 px.

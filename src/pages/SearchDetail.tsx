@@ -3,7 +3,6 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useState, useEffect, useMemo } from "react";
-import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -562,7 +561,6 @@ const SearchDetail = () => {
   if (loading) {
     return (
       <div className="min-h-screen bg-background">
-        <Navbar />
         <main className="pt-24 pb-16 flex items-center justify-center">
           <Loader2 className="w-12 h-12 animate-spin text-primary" />
         </main>
@@ -593,7 +591,6 @@ const SearchDetail = () => {
   if (!search) {
     return (
       <div className="min-h-screen bg-background">
-        <Navbar />
         <main className="pt-24 pb-16">
           <div className="container mx-auto px-4 text-center">
             <h1 className="text-2xl font-serif font-bold text-primary mb-4">
@@ -1034,8 +1031,6 @@ const SearchDetail = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <Navbar />
-
       <main className="pt-28 pb-16">
         <div className="container mx-auto px-4">
           {/* ===== Desktop layout ===== */}
