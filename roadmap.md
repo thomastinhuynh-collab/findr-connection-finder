@@ -1,3 +1,8 @@
+# Photos de la proposition
+
+- [x] Retirer « Voir la vente » du volet ; ouvrir le carrousel depuis la photo, sans galerie supplémentaire dans la conversation.
+- [x] Vérifier navigation entre trois photos, zoom, déplacement, pincement et fermeture à 394, 938 et 1280 px avec une proposition simulée ; 15 tests réussis.
+
 # Détails de la proposition dans le volet
 
 - [x] Afficher dans le volet déroulant les photos ouvrables en grand, le message du findr, le poids du colis et le mode de livraison quand il est connu.

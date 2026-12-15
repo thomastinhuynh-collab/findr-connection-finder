@@ -1851,7 +1851,10 @@
     "viewerTitle": "Photo {{current}} of {{total}}",
     "close": "Close",
     "previous": "Previous photo",
-    "next": "Next photo"
+    "next": "Next photo",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "resetZoom": "Reset zoom"
   },
   "buyrLabelCard": {
     "title": "To do: provide the shipping label",

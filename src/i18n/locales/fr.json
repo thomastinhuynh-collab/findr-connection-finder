@@ -1851,7 +1851,10 @@
     "viewerTitle": "Photo {{current}} sur {{total}}",
     "close": "Fermer",
     "previous": "Photo précédente",
-    "next": "Photo suivante"
+    "next": "Photo suivante",
+    "zoomIn": "Zoomer",
+    "zoomOut": "Dézoomer",
+    "resetZoom": "Réinitialiser le zoom"
   },
   "buyrLabelCard": {
     "title": "À faire : fournis l'étiquette d'expédition",

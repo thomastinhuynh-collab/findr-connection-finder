@@ -131,9 +131,10 @@ const ExchangeCard = ({ searchId, searchTitle, searchImage, buyrId, findrId, iAm
       <section aria-label={t("exchangeCard.aria")} className="flex flex-wrap items-center gap-3 px-4 py-2.5">
         {image && photos.length > 0 ? (
           <button type="button" onClick={() => setPhotoIndex(0)} aria-label={t("exchangeCard.openPhoto")}
-            className="h-12 w-12 shrink-0 overflow-hidden rounded-lg focus-visible:outline focus-visible:outline-2"
+            className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg focus-visible:outline focus-visible:outline-2"
             style={{ backgroundColor: "#F5F1E8", outlineColor: NAVY }}>
             <ContainedPhoto src={image} alt="" className="h-full w-full" />
+            {photos.length > 1 && <span aria-hidden="true" className="absolute bottom-0 right-0 rounded-tl bg-primary/85 px-1 text-[10px] font-semibold text-primary-foreground">1/{photos.length}</span>}
           </button>
         ) : (
           <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg" style={{ backgroundColor: "#F5F1E8" }}>
@@ -157,7 +158,7 @@ const ExchangeCard = ({ searchId, searchTitle, searchImage, buyrId, findrId, iAm
               style={{ color: NAVY, outlineColor: NAVY }}>{t("exchangeCard.viewProposals")}</Link>
           )}
         </div>
-        {state.action && (
+        {state.action && state.action.key !== "viewSale" && (
           <div className="flex shrink-0 flex-col items-end">
             <Link to={state.action.href}
               className="inline-flex min-h-[44px] items-center rounded-full px-4 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
@@ -174,18 +175,6 @@ const ExchangeCard = ({ searchId, searchTitle, searchImage, buyrId, findrId, iAm
           </div>
         )}
       </section>
-
-      {photos.length > 1 && (
-        <div className="flex flex-wrap gap-2 px-4 pb-3">
-          {photos.map((src, i) => (
-            <button key={src} type="button" onClick={() => setPhotoIndex(i)}
-              className="h-16 w-16 shrink-0 overflow-hidden rounded-lg border focus-visible:outline focus-visible:outline-2"
-              style={{ borderColor: LINE, outlineColor: NAVY }}>
-              <ContainedPhoto src={src} alt="" className="h-full w-full" />
-            </button>
-          ))}
-        </div>
-      )}
 
       {description && (
         <div className="border-t px-4 py-3" style={{ borderColor: LINE }}>
