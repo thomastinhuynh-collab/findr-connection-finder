@@ -135,7 +135,7 @@ const ExpiringSoon = () => {
                 onMouseEnter={(e) => { e.currentTarget.style.boxShadow = "0 8px 24px rgba(27,42,74,0.12)"; e.currentTarget.style.transform = "translateY(-3px)"; }}
                 onMouseLeave={(e) => { e.currentTarget.style.boxShadow = "none"; e.currentTarget.style.transform = "translateY(0)"; }}
               >
-                <div className="relative h-[180px] overflow-hidden">
+                <div className="relative h-[180px] overflow-hidden bg-white p-3">
                   <div className="absolute top-2.5 left-2.5 z-10" onClick={(e) => e.stopPropagation()}>
                     <FavoriteButton searchId={search.id} />
                   </div>

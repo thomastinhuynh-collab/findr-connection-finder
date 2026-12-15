@@ -310,7 +310,7 @@ const PublicProfile = () => {
                       onClick={() => navigate(`/recherche/${search.id}`)}
                       className="bg-card rounded-xl border border-border overflow-hidden hover:shadow-lg transition-all cursor-pointer group"
                     >
-                      <div className="h-32 overflow-hidden bg-white">
+                      <div className="h-32 overflow-hidden bg-white p-2">
                         {search.image_url ? (
                           <ContainedPhoto src={search.image_url} alt={search.title} />
                         ) : (

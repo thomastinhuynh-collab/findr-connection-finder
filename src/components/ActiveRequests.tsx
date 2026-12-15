@@ -218,7 +218,7 @@ const ActiveRequests = () => {
                 onMouseLeave={(e) => { e.currentTarget.style.boxShadow = "none"; e.currentTarget.style.transform = "translateY(0)"; }}
               >
                 {/* Image */}
-                <div className="relative aspect-square w-full shrink-0 overflow-hidden bg-white">
+                <div className="relative aspect-square w-full shrink-0 overflow-hidden bg-white p-3">
                   <div className="absolute top-2.5 left-2.5 z-10" onClick={(e) => e.stopPropagation()}>
                     <FavoriteButton searchId={search.id} />
                   </div>
