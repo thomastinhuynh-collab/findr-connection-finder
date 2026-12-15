@@ -34,4 +34,4 @@ Subdirectories have their own `AGENTS.md` (e.g. `supabase/functions/`); read it 
 - `/bienvenue`: only `src/lib/onboarding.ts`; getting-started card: only `src/lib/gettingStarted.ts`. `profiles.onboarding_*`: UPDATE-only grants.
 - `/commandes` rules: only `src/lib/orders.ts`; Mon espace lists open searches only.
 - Conversation header = partner only; `ExchangeCard` = single context block and disclosure (listing named once).
-- Photos: `ContainedPhoto`/`AdaptivePhoto` only; no backdrop.
+- Photos: `ContainedPhoto` in fixed frames only; no backdrop.

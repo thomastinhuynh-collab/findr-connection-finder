@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { Clock, MapPin, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import AdaptivePhoto from "@/components/AdaptivePhoto";
+import ContainedPhoto from "@/components/ContainedPhoto";
 import FavoriteButton from "@/components/FavoriteButton";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -46,8 +46,8 @@ const getDeadlineBadge = (deadline: string | null, t: TFunction) => {
   return { label, bg: "rgba(201,168,76,0.95)", color: "#1B2A4A" };
 };
 
-/** Carte sans photo : même cadre 4/5 que pendant le chargement. */
-const NoPhoto = () => <div className="aspect-[4/5] w-full bg-[#E8E0D4]" />;
+/** Carte sans photo : même cadre carré que les photos. */
+const NoPhoto = () => <div className="h-full w-full bg-[#E8E0D4]" />;
 
 const CardImageCarousel = ({ images, alt }: { images: string[]; alt: string }) => {
   const [index, setIndex] = useState(0);
@@ -59,8 +59,8 @@ const CardImageCarousel = ({ images, alt }: { images: string[]; alt: string }) =
   if (valid.length === 0) return <NoPhoto />;
 
   return (
-    <div className="relative w-full">
-      <AdaptivePhoto src={valid[current]} alt={alt} onError={() => setFailed((f) => [...f, valid[current]])} />
+    <div className="relative h-full w-full">
+      <ContainedPhoto src={valid[current]} alt={alt} onError={() => setFailed((f) => [...f, valid[current]])} />
       {valid.length > 1 && (
         <>
           <button
@@ -200,7 +200,7 @@ const ActiveRequests = () => {
         </div>
 
         {/* Grid */}
-        <div className="columns-2 gap-3 sm:gap-4 md:columns-3 lg:columns-4">
+        <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
 
           {searches.map((search) => {
             const profile = profiles[search.user_id];
@@ -212,13 +212,13 @@ const ActiveRequests = () => {
               <div
                 key={search.id}
                 onClick={() => navigate(`/recherche/${search.id}`)}
-                className="group mb-3 cursor-pointer break-inside-avoid bg-white rounded-2xl overflow-hidden border border-[#E8E0D4] transition-all duration-200 sm:mb-4"
+                className="group flex h-full flex-col cursor-pointer bg-white rounded-2xl overflow-hidden border border-[#E8E0D4] transition-all duration-200"
                 style={{ transition: "box-shadow 0.2s ease, transform 0.2s ease" }}
                 onMouseEnter={(e) => { e.currentTarget.style.boxShadow = "0 8px 24px rgba(27,42,74,0.12)"; e.currentTarget.style.transform = "translateY(-3px)"; }}
                 onMouseLeave={(e) => { e.currentTarget.style.boxShadow = "none"; e.currentTarget.style.transform = "translateY(0)"; }}
               >
                 {/* Image */}
-                <div className="relative overflow-hidden">
+                <div className="relative aspect-square w-full shrink-0 overflow-hidden bg-white">
                   <div className="absolute top-2.5 left-2.5 z-10" onClick={(e) => e.stopPropagation()}>
                     <FavoriteButton searchId={search.id} />
                   </div>
