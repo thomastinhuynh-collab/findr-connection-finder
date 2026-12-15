@@ -172,7 +172,7 @@ const SearchDetailCarousel = ({ search, activeReservation, isReserved }: {
   return (
     <div className="mb-6">
       {/* Main image */}
-      <div className="relative rounded-xl overflow-hidden bg-secondary">
+      <div className="relative rounded-xl overflow-hidden">
         <button
           type="button"
           onClick={() => setViewerOpen(true)}

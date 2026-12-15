@@ -722,7 +722,7 @@ const ConversationView = ({ searchId, withUserId, embedded = false, onDeleted }:
                                   <button
                                     type="button"
                                     onClick={() => openLightbox(0)}
-                                    className="block w-full rounded-[12px] overflow-hidden bg-photo-backdrop"
+                                    className="block w-full rounded-[12px] overflow-hidden"
                                   >
                                     <img
                                       src={msgImages[0]}

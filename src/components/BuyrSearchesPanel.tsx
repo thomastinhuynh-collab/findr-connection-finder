@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "react-i18next";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import ContainedPhoto from "@/components/ContainedPhoto";
 import { CATEGORIES } from "@/lib/categories";
 import { formatPrice } from "@/lib/fees";
 import {
@@ -73,7 +72,7 @@ const BuyrSearchesPanel = ({ searches }: { searches: BuyrSearchRow[] }) => {
     return (
       <li key={s.id} className={`relative flex min-w-0 flex-col gap-2 rounded-lg bg-account-surface p-2 sm:grid sm:grid-cols-[96px_minmax(0,1fr)] sm:items-start sm:gap-x-4 sm:gap-y-2 sm:p-3 ${urgent ? "border-2 border-accent" : "border border-border"}`}>
         <div className="aspect-[4/3] w-full shrink-0 overflow-hidden rounded-md sm:aspect-auto sm:h-24 sm:w-24 sm:row-span-2">
-          {s.image_url ? <ContainedPhoto src={s.image_url} alt={s.title} /> : <div className="h-full w-full bg-photo-backdrop" />}
+          {s.image_url ? <img src={s.image_url} alt={s.title} loading="lazy" className="h-full w-full object-cover object-center" /> : <div className="h-full w-full bg-photo-backdrop" />}
         </div>
         <div className="min-w-0 flex-1">
           <Link to={`/recherche/${s.id}`} className="block line-clamp-2 min-h-10 break-words text-sm leading-5 font-semibold text-foreground after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-offset-2 sm:min-h-0 sm:text-base" title={s.title}>{s.title}</Link>

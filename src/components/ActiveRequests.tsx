@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { Clock, MapPin, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import ContainedPhoto from "@/components/ContainedPhoto";
+import AdaptivePhoto from "@/components/AdaptivePhoto";
 import FavoriteButton from "@/components/FavoriteButton";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -46,30 +46,39 @@ const getDeadlineBadge = (deadline: string | null, t: TFunction) => {
   return { label, bg: "rgba(201,168,76,0.95)", color: "#1B2A4A" };
 };
 
+/** Carte sans photo : même cadre 4/5 que pendant le chargement. */
+const NoPhoto = () => <div className="aspect-[4/5] w-full bg-[#E8E0D4]" />;
+
 const CardImageCarousel = ({ images, alt }: { images: string[]; alt: string }) => {
-  const [current, setCurrent] = useState(0);
+  const [index, setIndex] = useState(0);
+  const [failed, setFailed] = useState<string[]>([]);
+  const valid = images.filter((src) => !failed.includes(src));
+  const current = Math.min(index, valid.length - 1);
+  const setCurrent = setIndex;
+
+  if (valid.length === 0) return <NoPhoto />;
 
   return (
-    <div className="relative w-full h-full">
-      <ContainedPhoto src={images[current]} alt={alt} />
-      {images.length > 1 && (
+    <div className="relative w-full">
+      <AdaptivePhoto src={valid[current]} alt={alt} onError={() => setFailed((f) => [...f, valid[current]])} />
+      {valid.length > 1 && (
         <>
           <button
-            onClick={(e) => { e.stopPropagation(); setCurrent((current - 1 + images.length) % images.length); }}
+            onClick={(e) => { e.stopPropagation(); setCurrent((current - 1 + valid.length) % valid.length); }}
             className="absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/80 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
             aria-label="Image précédente"
           >
             <ChevronLeft className="w-4 h-4 text-[#1B2A4A]" />
           </button>
           <button
-            onClick={(e) => { e.stopPropagation(); setCurrent((current + 1) % images.length); }}
+            onClick={(e) => { e.stopPropagation(); setCurrent((current + 1) % valid.length); }}
             className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/80 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
             aria-label="Image suivante"
           >
             <ChevronRight className="w-4 h-4 text-[#1B2A4A]" />
           </button>
           <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5">
-            {images.map((_, i) => (
+            {valid.map((_, i) => (
               <span
                 key={i}
                 className={`w-1.5 h-1.5 rounded-full transition-colors ${i === current ? "bg-white" : "bg-white/50"}`}
@@ -191,7 +200,7 @@ const ActiveRequests = () => {
         </div>
 
         {/* Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="columns-2 gap-3 sm:gap-4 md:columns-3 lg:columns-4">
 
           {searches.map((search) => {
             const profile = profiles[search.user_id];
@@ -203,21 +212,20 @@ const ActiveRequests = () => {
               <div
                 key={search.id}
                 onClick={() => navigate(`/recherche/${search.id}`)}
-                className="group cursor-pointer bg-white rounded-2xl overflow-hidden border border-[#E8E0D4] transition-all duration-200"
+                className="group mb-3 cursor-pointer break-inside-avoid bg-white rounded-2xl overflow-hidden border border-[#E8E0D4] transition-all duration-200 sm:mb-4"
                 style={{ transition: "box-shadow 0.2s ease, transform 0.2s ease" }}
                 onMouseEnter={(e) => { e.currentTarget.style.boxShadow = "0 8px 24px rgba(27,42,74,0.12)"; e.currentTarget.style.transform = "translateY(-3px)"; }}
                 onMouseLeave={(e) => { e.currentTarget.style.boxShadow = "none"; e.currentTarget.style.transform = "translateY(0)"; }}
               >
                 {/* Image */}
-                <div className="relative h-32 sm:h-[200px] overflow-hidden">
+                <div className="relative overflow-hidden">
                   <div className="absolute top-2.5 left-2.5 z-10" onClick={(e) => e.stopPropagation()}>
                     <FavoriteButton searchId={search.id} />
                   </div>
                   {images.length > 0 ? (
                     <CardImageCarousel images={images} alt={search.title} />
                   ) : (
-                    <div className="w-full h-full bg-[#E8E0D4] flex items-center justify-center">
-                    </div>
+                    <NoPhoto />
                   )}
 
                   {/* Deadline badge */}

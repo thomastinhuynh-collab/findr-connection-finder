@@ -4,30 +4,24 @@ interface ContainedPhotoProps {
   src: string;
   alt: string;
   className?: string;
+  /** Fond optionnel derrière la photo ; transparent par défaut (couleur de la carte). */
+  backdropClassName?: string;
   loading?: "lazy" | "eager";
   onError?: () => void;
 }
 
 /**
- * Shows a photo in full (never cropped) inside a fixed-size frame.
- * Empty bands are filled with a blurred, faded copy of the same photo
- * over the beige photo backdrop.
+ * Shows a photo in full (never cropped, never distorted) inside a fixed-size frame.
+ * The frame is transparent: empty bands take the colour of what sits behind it.
  */
-const ContainedPhoto = ({ src, alt, className, loading = "lazy", onError }: ContainedPhotoProps) => (
-  <div className={cn("relative w-full h-full overflow-hidden bg-photo-backdrop", className)}>
-    <img
-      src={src}
-      alt=""
-      aria-hidden="true"
-      loading={loading}
-      className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-40 blur-2xl transform-gpu"
-    />
+const ContainedPhoto = ({ src, alt, className, backdropClassName, loading = "lazy", onError }: ContainedPhotoProps) => (
+  <div className={cn("relative w-full h-full overflow-hidden", backdropClassName, className)}>
     <img
       src={src}
       alt={alt}
       loading={loading}
       onError={onError}
-      className="relative h-full w-full object-contain"
+      className="h-full w-full object-contain"
     />
   </div>
 );

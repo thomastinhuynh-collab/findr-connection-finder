@@ -132,12 +132,12 @@ const ExchangeCard = ({ searchId, searchTitle, searchImage, buyrId, findrId, iAm
         {image && photos.length > 0 ? (
           <button type="button" onClick={() => setPhotoIndex(0)} aria-label={t("exchangeCard.openPhoto")}
             className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg focus-visible:outline focus-visible:outline-2"
-            style={{ backgroundColor: "#F5F1E8", outlineColor: NAVY }}>
+            style={{ outlineColor: NAVY }}>
             <ContainedPhoto src={image} alt="" className="h-full w-full" />
             {photos.length > 1 && <span aria-hidden="true" className="absolute bottom-0 right-0 rounded-tl bg-primary/85 px-1 text-[10px] font-semibold text-primary-foreground">1/{photos.length}</span>}
           </button>
         ) : (
-          <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg" style={{ backgroundColor: "#F5F1E8" }}>
+          <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg" style={image ? undefined : { backgroundColor: "#F5F1E8" }}>
             {image && <ContainedPhoto src={image} alt="" className="h-full w-full" />}
           </div>
         )}
