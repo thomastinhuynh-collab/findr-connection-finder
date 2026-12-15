@@ -142,7 +142,7 @@ const ExpiringSoon = () => {
                   {image ? (
                     <ContainedPhoto src={image} alt={search.title} />
                   ) : (
-                    <div className="w-full h-full bg-[#E8E0D4] flex items-center justify-center">
+                    <div className="w-full h-full bg-white flex items-center justify-center">
                     </div>
                   )}
                   <Badge

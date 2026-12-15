@@ -742,7 +742,7 @@ const Searches = () => {
                   }}
                 >
                   {/* Image */}
-                  <div className="relative h-32 sm:h-48 overflow-hidden bg-secondary">
+                  <div className="relative aspect-square w-full overflow-hidden bg-white">
                     <div className="absolute top-2.5 left-2.5 z-10" onClick={(e) => e.stopPropagation()}>
                       <FavoriteButton searchId={search.id} />
                     </div>
