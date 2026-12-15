@@ -2057,6 +2057,8 @@
   },
   "exchangeCard": {
     "findrProposal": "Proposition du findr",
+    "delivery": "Livraison",
+    "openPhoto": "Voir la photo en grand",
     "kind": {"vente": "Vente", "proposition": "Proposition", "reservation": "Réservation"},
     "expand": "Détails",
     "collapse": "Replier",

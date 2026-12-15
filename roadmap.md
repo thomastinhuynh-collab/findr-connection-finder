@@ -1,3 +1,8 @@
+# Détails de la proposition dans le volet
+
+- [x] Afficher dans le volet déroulant les photos ouvrables en grand, le message du findr, le poids du colis et le mode de livraison quand il est connu.
+- [x] Vérifié avec ta conversation à 394 px : proposition, message, poids et livraison affichés, visionneuse ouverte et refermée, 24 tests réussis, compilation OK.
+
 # Volet unique dans la conversation
 
 - [x] Regrouper proposition et suivi dans un volet replié à toutes les largeurs, sans déroulant imbriqué.

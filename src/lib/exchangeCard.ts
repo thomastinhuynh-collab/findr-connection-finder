@@ -3,7 +3,12 @@
 import { isSaleOpen } from "./deleteExchange";
 import { PAID_STATUSES, computeSaleSteps, type SaleStepRow } from "./saleSteps";
 
-export interface CardProposal { id: string; status: string | null; proposed_price: number | null; created_at: string; image_urls?: string[] | null; title?: string | null }
+export interface CardProposal {
+  id: string; status: string | null; proposed_price: number | null; created_at: string;
+  image_urls?: string[] | null; title?: string | null;
+  /** Détails apportés par le findr, affichés dans le volet déroulant de la conversation. */
+  description?: string | null; parcel_weight_kg?: number | null; source_lang?: string | null;
+}
 export interface CardReservation extends SaleStepRow {
   id: string; status: string | null; proposal_id?: string | null; expires_at?: string | null;
   object_price?: number | null; total_buyr_amount?: number | null; findr_payout_amount?: number | null; dispute_open?: boolean | null;

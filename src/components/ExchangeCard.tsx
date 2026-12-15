@@ -4,6 +4,9 @@ import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { formatPrice } from "@/lib/fees";
 import ContainedPhoto from "@/components/ContainedPhoto";
+import PhotoLightbox from "@/components/PhotoLightbox";
+import TranslatedContent from "@/components/TranslatedContent";
+import { weightKey } from "@/components/ParcelWeightField";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
@@ -15,6 +18,7 @@ import { exchangeCardState, withdrawErrorKey, type CardProposal, type CardReserv
 const NAVY = "#070E42";
 const GOLD = "#D9BB87";
 const MUTED = "#5C5648";
+const LINE = "#ECE6DA";
 
 interface Props {
   searchId: string;
@@ -34,6 +38,8 @@ const ExchangeCard = ({ searchId, searchTitle, searchImage, buyrId, findrId, iAm
   const [state, setState] = useState<ExchangeCardState | null>(null);
   const [proposal, setProposal] = useState<CardProposal | null>(null);
   const [image, setImage] = useState<string | null>(searchImage);
+  const [deliveryType, setDeliveryType] = useState<string | null>(null);
+  const [photoIndex, setPhotoIndex] = useState<number | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [withdrawing, setWithdrawing] = useState(false);
   const [withdrawError, setWithdrawError] = useState<string | null>(null);
@@ -52,7 +58,7 @@ const ExchangeCard = ({ searchId, searchTitle, searchImage, buyrId, findrId, iAm
     let alive = true;
     (async () => {
       const [{ data: props }, { data: resas }] = await Promise.all([
-        supabase.from("proposals").select("id, status, proposed_price, created_at, image_urls, title")
+        supabase.from("proposals").select("id, status, proposed_price, created_at, image_urls, title, description, parcel_weight_kg, source_lang")
           .eq("search_id", searchId).eq("findr_id", findrId),
         supabase.from("reservations")
           .select("id, status, proposal_id, expires_at, object_price, total_buyr_amount, findr_payout_amount, dispute_open, created_at, payment_status, delivery_type, label_provided_at, shipped_at, delivered_at, tracking_review_notified_at, tracking_number, carrier, label_tracking_number, label_carrier")
@@ -64,6 +70,7 @@ const ExchangeCard = ({ searchId, searchTitle, searchImage, buyrId, findrId, iAm
       const sale = ((resas ?? []) as CardReservation[]).find((r) => s?.action?.href === `/transaction/${r.id}`);
       const selected = sale?.proposal_id ? ((props ?? []) as CardProposal[]).find((p) => p.id === sale.proposal_id) ?? null : latest;
       setProposal(selected);
+      setDeliveryType(sale?.delivery_type ?? null);
       setImage(selected?.image_urls?.[0] ?? searchImage);
       setState(s);
       onState?.(s);
@@ -114,6 +121,88 @@ const ExchangeCard = ({ searchId, searchTitle, searchImage, buyrId, findrId, iAm
 
   const kindLabel = t(`exchangeCard.kind.${state.kind}`);
   const hasTracking = state.kind === "vente" && !!state.tracking;
+  const photos = (proposal?.image_urls ?? []).filter(Boolean) as string[];
+  const weight = proposal?.parcel_weight_kg != null ? t(`parcelWeight.option.${weightKey(Number(proposal.parcel_weight_kg))}`) : null;
+  const delivery = deliveryType === "point_relais" ? t("transaction.relayDelivery") : deliveryType === "domicile" ? t("transaction.homeDelivery") : null;
+
+  /** Contenu du volet : en-tête de l'échange, puis les détails apportés par le findr. */
+  const body = (title: string, description: string | null) => (
+    <>
+      <section aria-label={t("exchangeCard.aria")} className="flex flex-wrap items-center gap-3 px-4 py-2.5">
+        {image && photos.length > 0 ? (
+          <button type="button" onClick={() => setPhotoIndex(0)} aria-label={t("exchangeCard.openPhoto")}
+            className="h-12 w-12 shrink-0 overflow-hidden rounded-lg focus-visible:outline focus-visible:outline-2"
+            style={{ backgroundColor: "#F5F1E8", outlineColor: NAVY }}>
+            <ContainedPhoto src={image} alt="" className="h-full w-full" />
+          </button>
+        ) : (
+          <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg" style={{ backgroundColor: "#F5F1E8" }}>
+            {image && <ContainedPhoto src={image} alt="" className="h-full w-full" />}
+          </div>
+        )}
+        <div className="min-w-0 flex-1 basis-32">
+          <p className="break-words text-sm font-semibold" style={{ color: NAVY }}>
+            {proposal ? t("exchangeCard.findrProposal") : kindLabel}
+          </p>
+          <Link to={`/recherche/${searchId}`} className="block truncate text-sm font-semibold underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2"
+            style={{ color: NAVY, outlineColor: NAVY }}>{title}</Link>
+          {state.price != null && (
+            <p className="break-words text-xs" style={{ color: MUTED }}>
+              <span className="font-semibold" style={{ color: NAVY }}>{fmt(Number(state.price))}</span>
+              {state.payout != null && <> · {t("exchangeCard.youWillReceive", { amount: fmt(Number(state.payout)) })}</>}
+            </p>
+          )}
+          {state.multipleProposals && (
+            <Link to={`/recherche/${searchId}`} className="inline-flex min-h-[32px] items-center text-xs font-medium underline focus-visible:outline focus-visible:outline-2"
+              style={{ color: NAVY, outlineColor: NAVY }}>{t("exchangeCard.viewProposals")}</Link>
+          )}
+        </div>
+        {state.action && (
+          <div className="flex shrink-0 flex-col items-end">
+            <Link to={state.action.href}
+              className="inline-flex min-h-[44px] items-center rounded-full px-4 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+              style={{ backgroundColor: GOLD, color: NAVY, outlineColor: NAVY }}>
+              {t(`exchangeCard.actions.${state.action.key}`)}
+            </Link>
+            {state.withdrawableId && (
+              <button type="button" onClick={() => { setWithdrawError(null); setConfirmOpen(true); }}
+                className="inline-flex min-h-[44px] items-center px-2 text-sm font-medium underline focus-visible:outline focus-visible:outline-2"
+                style={{ color: NAVY, outlineColor: NAVY }}>
+                {t("exchangeCard.withdraw.button")}
+              </button>
+            )}
+          </div>
+        )}
+      </section>
+
+      {photos.length > 1 && (
+        <div className="flex flex-wrap gap-2 px-4 pb-3">
+          {photos.map((src, i) => (
+            <button key={src} type="button" onClick={() => setPhotoIndex(i)}
+              className="h-16 w-16 shrink-0 overflow-hidden rounded-lg border focus-visible:outline focus-visible:outline-2"
+              style={{ borderColor: LINE, outlineColor: NAVY }}>
+              <ContainedPhoto src={src} alt="" className="h-full w-full" />
+            </button>
+          ))}
+        </div>
+      )}
+
+      {description && (
+        <div className="border-t px-4 py-3" style={{ borderColor: LINE }}>
+          <p className="text-xs font-semibold" style={{ color: NAVY }}>{t("proposal.findrMessage")}</p>
+          <p className="mt-1 whitespace-pre-wrap break-words text-sm" style={{ color: MUTED }}>{description}</p>
+        </div>
+      )}
+
+      {(weight || delivery) && (
+        <p className="border-t px-4 py-2.5 text-xs" style={{ borderColor: LINE, color: MUTED }}>
+          {weight && <>{t("parcelWeight.weightLabel")} : {weight}</>}
+          {weight && delivery && " · "}
+          {delivery && <>{t("exchangeCard.delivery")} : {delivery}</>}
+        </p>
+      )}
+    </>
+  );
 
   return (
     <>
@@ -128,46 +217,13 @@ const ExchangeCard = ({ searchId, searchTitle, searchImage, buyrId, findrId, iAm
         </span>
         <span className="shrink-0 font-medium text-foreground">{t(expanded ? "exchangeCard.collapse" : "exchangeCard.expand")} <span aria-hidden="true">{expanded ? "−" : "+"}</span></span>
       </Button>
-    <div id={`exchange-details-${searchId}`} className={expanded ? "absolute inset-x-0 top-full z-20 max-h-[45vh] overflow-y-auto overscroll-contain bg-white shadow-lg" : "hidden"}>
-    <div className="border-b bg-white" style={{ borderColor: "#ECE6DA" }}>
-    <section aria-label={t("exchangeCard.aria")} className="flex flex-wrap items-center gap-3 px-4 py-2.5">
-      <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg" style={{ backgroundColor: "#F5F1E8" }}>
-        {image && <ContainedPhoto src={image} alt="" className="h-full w-full" />}
-      </div>
-      <div className="min-w-0 flex-1 basis-32">
-        <p className="break-words text-xs" style={{ color: MUTED }}>
-          <span className="text-xs font-semibold">{proposal ? t("exchangeCard.findrProposal") : kindLabel}</span>
-        </p>
-        <Link to={`/recherche/${searchId}`} className="block truncate text-sm font-semibold underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2"
-          style={{ color: NAVY, outlineColor: NAVY }}>{proposal?.title || searchTitle}</Link>
-        {state.price != null && (
-          <p className="break-words text-xs" style={{ color: MUTED }}>
-            <span className="font-semibold" style={{ color: NAVY }}>{fmt(Number(state.price))}</span>
-            {state.payout != null && <> · {t("exchangeCard.youWillReceive", { amount: fmt(Number(state.payout)) })}</>}
-          </p>
-        )}
-        {state.multipleProposals && (
-          <Link to={`/recherche/${searchId}`} className="inline-flex min-h-[32px] items-center text-xs font-medium underline focus-visible:outline focus-visible:outline-2"
-            style={{ color: NAVY, outlineColor: NAVY }}>{t("exchangeCard.viewProposals")}</Link>
-        )}
-      </div>
-      {state.action && (
-        <div className="flex shrink-0 flex-col items-end">
-          <Link to={state.action.href}
-            className="inline-flex min-h-[44px] items-center rounded-full px-4 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-            style={{ backgroundColor: GOLD, color: NAVY, outlineColor: NAVY }}>
-            {t(`exchangeCard.actions.${state.action.key}`)}
-          </Link>
-          {state.withdrawableId && (
-            <button type="button" onClick={() => { setWithdrawError(null); setConfirmOpen(true); }}
-              className="inline-flex min-h-[44px] items-center px-2 text-sm font-medium underline focus-visible:outline focus-visible:outline-2"
-              style={{ color: NAVY, outlineColor: NAVY }}>
-              {t("exchangeCard.withdraw.button")}
-            </button>
-          )}
-        </div>
-      )}
-    </section>
+    <div id={`exchange-details-${searchId}`} className={expanded ? "absolute inset-x-0 top-full z-20 max-h-[60vh] overflow-y-auto overscroll-contain bg-white shadow-lg" : "hidden"}>
+    <div className="border-b bg-white" style={{ borderColor: LINE }}>
+    {proposal ? (
+      <TranslatedContent type="proposal" id={proposal.id} title={proposal.title || searchTitle} description={proposal.description} sourceLang={proposal.source_lang}>
+        {({ title, description }) => body(title, description)}
+      </TranslatedContent>
+    ) : body(searchTitle, null)}
     {hasTracking && state.tracking && (
       <div>
         <ParcelTrackingCard
@@ -207,6 +263,8 @@ const ExchangeCard = ({ searchId, searchTitle, searchImage, buyrId, findrId, iAm
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
+    <PhotoLightbox images={photos} index={photoIndex ?? 0} open={photoIndex !== null} alt={proposal?.title || searchTitle}
+      onOpenChange={(o) => { if (!o) setPhotoIndex(null); }} onIndexChange={setPhotoIndex} />
     </>
   );
 };
