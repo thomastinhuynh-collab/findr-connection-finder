@@ -26,13 +26,13 @@ interface Props {
   partnerFirstName: string;
   /** Prévient la conversation qu'une proposition existe (suggestions et champ adaptés). */
   onState?: (s: ExchangeCardState | null) => void;
-  compact?: boolean;
 }
 
 /** Carte épinglée en haut d'une conversation : objet, prix, situation, une seule action. */
-const ExchangeCard = ({ searchId, searchTitle, searchImage, buyrId, findrId, iAmBuyr, partnerFirstName, onState, compact = false }: Props) => {
+const ExchangeCard = ({ searchId, searchTitle, searchImage, buyrId, findrId, iAmBuyr, partnerFirstName, onState }: Props) => {
   const { t, i18n } = useTranslation();
   const [state, setState] = useState<ExchangeCardState | null>(null);
+  const [proposal, setProposal] = useState<CardProposal | null>(null);
   const [image, setImage] = useState<string | null>(searchImage);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [withdrawing, setWithdrawing] = useState(false);
@@ -61,7 +61,10 @@ const ExchangeCard = ({ searchId, searchTitle, searchImage, buyrId, findrId, iAm
       if (!alive) return;
       const s = exchangeCardState({ iAmBuyr, searchId, proposals: (props ?? []) as CardProposal[], reservations: (resas ?? []) as CardReservation[] });
       const latest = [...((props ?? []) as CardProposal[])].sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
-      if (latest?.image_urls?.[0]) setImage(latest.image_urls[0]);
+      const sale = ((resas ?? []) as CardReservation[]).find((r) => s?.action?.href === `/transaction/${r.id}`);
+      const selected = sale?.proposal_id ? ((props ?? []) as CardProposal[]).find((p) => p.id === sale.proposal_id) ?? null : latest;
+      setProposal(selected);
+      setImage(selected?.image_urls?.[0] ?? searchImage);
       setState(s);
       onState?.(s);
     })();
@@ -114,17 +117,18 @@ const ExchangeCard = ({ searchId, searchTitle, searchImage, buyrId, findrId, iAm
 
   return (
     <>
-    <div className={compact ? "relative" : undefined}>
-    {compact && (
+    <div className="relative" onKeyDown={(event) => {
+      if (event.key === "Escape" && expanded) { event.stopPropagation(); setExpanded(false); }
+    }}>
       <Button variant="ghost" className="h-auto min-h-[44px] w-full justify-between gap-3 rounded-none border-b border-border/50 bg-account-surface px-4 text-left text-xs font-normal text-muted-foreground"
         aria-expanded={expanded} aria-controls={`exchange-details-${searchId}`} onClick={() => setExpanded((value) => !value)}>
-        <span className="min-w-0 flex-1 break-words"><span className="font-semibold text-foreground">{kindLabel}</span>{situation ? ` · ${situation}` : ""}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-semibold text-foreground">{searchTitle}</span>
+          <span className="block break-words">{kindLabel}{situation ? ` · ${situation}` : ""}</span>
+        </span>
         <span className="shrink-0 font-medium text-foreground">{t(expanded ? "exchangeCard.collapse" : "exchangeCard.expand")} <span aria-hidden="true">{expanded ? "−" : "+"}</span></span>
       </Button>
-    )}
-    {/* Plein écran : le détail s'ouvre par-dessus les messages, qui restent la seule zone de défilement. */}
-    <div id={`exchange-details-${searchId}`} className={!compact ? undefined : expanded ? "absolute inset-x-0 top-full z-20 max-h-[45vh] overflow-y-auto overscroll-contain bg-account-surface shadow-lg" : "hidden"}>
-    {/* Un seul bloc : l'annonce, où en est l'échange, puis le colis en ligne secondaire. */}
+    <div id={`exchange-details-${searchId}`} className={expanded ? "absolute inset-x-0 top-full z-20 max-h-[45vh] overflow-y-auto overscroll-contain bg-white shadow-lg" : "hidden"}>
     <div className="border-b bg-white" style={{ borderColor: "#ECE6DA" }}>
     <section aria-label={t("exchangeCard.aria")} className="flex flex-wrap items-center gap-3 px-4 py-2.5">
       <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg" style={{ backgroundColor: "#F5F1E8" }}>
@@ -132,11 +136,10 @@ const ExchangeCard = ({ searchId, searchTitle, searchImage, buyrId, findrId, iAm
       </div>
       <div className="min-w-0 flex-1 basis-32">
         <p className="break-words text-xs" style={{ color: MUTED }}>
-          <span className="text-[11px] font-semibold uppercase tracking-[0.08em]">{kindLabel}</span>
-          {situation && !compact && <> · {situation}</>}
+          <span className="text-xs font-semibold">{proposal ? t("exchangeCard.findrProposal") : kindLabel}</span>
         </p>
         <Link to={`/recherche/${searchId}`} className="block truncate text-sm font-semibold underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2"
-          style={{ color: NAVY, outlineColor: NAVY }}>{searchTitle}</Link>
+          style={{ color: NAVY, outlineColor: NAVY }}>{proposal?.title || searchTitle}</Link>
         {state.price != null && (
           <p className="break-words text-xs" style={{ color: MUTED }}>
             <span className="font-semibold" style={{ color: NAVY }}>{fmt(Number(state.price))}</span>
@@ -173,7 +176,6 @@ const ExchangeCard = ({ searchId, searchTitle, searchImage, buyrId, findrId, iAm
           trackingNumber={state.tracking.trackingNumber}
           refreshKey={refreshKey}
           conversation
-          floating={!compact}
         />
       </div>
     )}

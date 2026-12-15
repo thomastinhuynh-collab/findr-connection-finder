@@ -644,7 +644,6 @@ const ConversationView = ({ searchId, withUserId, embedded = false, onDeleted }:
                 iAmBuyr={user.id === search.user_id}
                 partnerFirstName={firstName}
                 onState={setCardState}
-                compact={!embedded}
               />
             )}
             {sentBannerOpen && (

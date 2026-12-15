@@ -2056,6 +2056,7 @@
     }
   },
   "exchangeCard": {
+    "findrProposal": "Proposition du findr",
     "kind": {"vente": "Vente", "proposition": "Proposition", "reservation": "Réservation"},
     "expand": "Détails",
     "collapse": "Replier",

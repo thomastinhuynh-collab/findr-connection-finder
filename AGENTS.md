@@ -1,6 +1,6 @@
 # Architecture rules
 
-- ConversationView owns a bounded flex-column viewport (VisualViewport on full screen); only messages scroll, so composer growth never clips sending controls. In conversations ParcelTrackingCard is a one-line summary strip, collapsed by default at every width, and sale details (tracking in the split pane, the whole ExchangeCard detail on full screen) float over the messages, so the sale context never scrolls; transaction rendering is unchanged.
+- ConversationView owns a bounded flex-column viewport (VisualViewport on full screen); only messages scroll, so composer growth never clips sending controls. ExchangeCard owns the single collapsed disclosure at every width; proposal and inline ParcelTrackingCard details share its floating, bounded panel, without nested disclosures; transaction rendering is unchanged.
 - Conversation keyboard bounds use `conversationViewport` with VisualViewport and optional VirtualKeyboard geometry; fullscreen conversations temporarily request Android layout resizing and measure throughout input focus, restoring browser settings on unmount without reloading messages.
 
 Subdirectories have their own `AGENTS.md` (e.g. `supabase/functions/`); read it before changing files there.
@@ -33,4 +33,4 @@ Subdirectories have their own `AGENTS.md` (e.g. `supabase/functions/`); read it 
 - Account menu entries/badges: only `src/lib/accountMenu.ts` via `useAccountMenu`.
 - `/bienvenue`: only `src/lib/onboarding.ts`; getting-started card: only `src/lib/gettingStarted.ts`. `profiles.onboarding_*`: UPDATE-only grants.
 - `/commandes` rules: only `src/lib/orders.ts`; Mon espace lists open searches only.
-- Conversation header = partner only; `ExchangeCard` = single context block, parcel line nested (listing named once).
+- Conversation header = partner only; `ExchangeCard` = single context block, proposal and inline tracking share its single disclosure (listing named once in the summary).

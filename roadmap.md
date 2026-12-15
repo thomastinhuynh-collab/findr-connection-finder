@@ -1,3 +1,8 @@
+# Volet unique dans la conversation
+
+- [x] Regrouper proposition et suivi dans un volet replié à toutes les largeurs, sans déroulant imbriqué.
+- [x] Vérifié avec le compte de Thomas à 1280, 394 et 320 px : ouverture/fermeture uniques, proposition et prix, lien officiel, suivi sans événement, saisie et navbar accessibles ; 29 tests réussis et compilation OK.
+
 # Navigation depuis la messagerie
 
 - [x] Garder la conversation sous la barre de navigation, y compris pendant la saisie.

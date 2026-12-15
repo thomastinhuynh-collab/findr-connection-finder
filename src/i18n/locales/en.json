@@ -2056,6 +2056,7 @@
     }
   },
   "exchangeCard": {
+    "findrProposal": "findr’s proposal",
     "kind": {"vente": "Sale", "proposition": "Proposal", "reservation": "Reservation"},
     "expand": "Details",
     "collapse": "Collapse",
