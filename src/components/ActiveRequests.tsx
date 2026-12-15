@@ -256,7 +256,7 @@ const ActiveRequests = () => {
                     <p className="min-w-0 text-[15px] sm:text-[20px]" style={{ fontWeight: 700, color: "#1B2A4A" }}>
                       {formatBudget(search.budget_min, search.budget_max)}
                     </p>
-                    <span className="ml-auto min-w-0 max-w-[48%] truncate text-right text-xs font-normal leading-4 text-muted-foreground">
+                    <span className="ml-auto min-w-0 max-w-[48%] text-right text-xs font-normal leading-4 text-muted-foreground [overflow-wrap:anywhere]">
                       {search.category}
                     </span>
                   </div>
