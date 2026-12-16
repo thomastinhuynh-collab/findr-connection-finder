@@ -128,6 +128,14 @@
     }
   },
   "card": {
+    "conditionLabel": "État souhaité",
+    "conditionShort": "État",
+    "condition": {
+      "new": "Neuf",
+      "very_good": "Très bon état",
+      "good": "Bon état",
+      "wear_accepted": "Usures acceptées"
+    },
     "budget": "Budget",
     "budgetUndefined": "Non défini",
     "user": "Utilisateur",
@@ -229,6 +237,15 @@
     "copyright": "© 2026 FINDR APP SAS — Tous droits réservés"
   },
   "categoryNav": {
+    "short": {
+      "c1": "Mode",
+      "c2": "Pop culture",
+      "c3": "Livres & BD",
+      "c4": "Vinyles",
+      "c5": "Photo",
+      "c6": "Bijoux",
+      "c7": "Déco"
+    },
     "viewAll": "Tout voir",
     "categories": {
       "c1": {

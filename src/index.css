@@ -179,6 +179,21 @@
 }
 
 @layer components {
+  .search-card-title {
+    font-family: 'Playfair Display', serif;
+    font-weight: 500;
+    color: #1A1A1A;
+    font-size: 16px;
+    line-height: 23px;
+  }
+
+  @media (min-width: 640px) {
+    .search-card-title {
+      font-size: 18px;
+      line-height: 25px;
+    }
+  }
+
   .proposal-total-label {
     letter-spacing: 0.06em;
   }
