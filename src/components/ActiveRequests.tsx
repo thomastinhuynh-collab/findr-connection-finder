@@ -8,8 +8,7 @@ import ContainedPhoto from "@/components/ContainedPhoto";
 import FavoriteButton from "@/components/FavoriteButton";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import TranslatedContent from "@/components/TranslatedContent";
-import CategoryPill from "@/components/CategoryPill";
+import SearchCardBody from "@/components/SearchCardBody";
 
 interface SearchData {
   id: string;
@@ -23,6 +22,8 @@ interface SearchData {
   user_id: string;
   created_at: string;
   source_lang?: string | null;
+  description?: string | null;
+  condition?: string | null;
 }
 
 interface ProfileData {
@@ -107,7 +108,7 @@ const ActiveRequests = () => {
   const fetchSearches = async () => {
     const { data, error } = await supabase
       .from("searches")
-      .select("id, title, category, budget_min, budget_max, deadline, image_url, image_urls, user_id, created_at, source_lang")
+      .select("id, title, category, budget_min, budget_max, deadline, image_url, image_urls, user_id, created_at, source_lang, description, condition")
       .eq("status", "active")
       .order("created_at", { ascending: false })
       .limit(24);
@@ -242,25 +243,7 @@ const ActiveRequests = () => {
                   )}
                 </div>
 
-                {/* Content */}
-                <div className="flex flex-1 flex-col p-3 sm:p-4">
-                  <TranslatedContent type="search" id={search.id} title={search.title} sourceLang={search.source_lang}>
-                    {({ title }) => <h3 className="line-clamp-1 text-[13px] sm:text-[16px]" style={{ fontWeight: 600, color: "#1B2A4A" }}>{title}</h3>}
-                  </TranslatedContent>
-
-                  <div className="mt-2">
-                    <CategoryPill category={search.category} />
-                  </div>
-
-                  <div className="mt-auto pt-3">
-                    <span className="block" style={{ fontSize: "10px", fontWeight: 600, letterSpacing: "0.1em", color: "#8A7A4C", textTransform: "uppercase" }}>
-                      {t("card.budget")}
-                    </span>
-                    <p className="mt-0.5 text-[15px] sm:text-[20px]" style={{ fontWeight: 700, color: "#1B2A4A" }}>
-                      {formatBudget(search.budget_min, search.budget_max)}
-                    </p>
-                  </div>
-                </div>
+                <SearchCardBody search={search} />
               </div>
             );
           })}

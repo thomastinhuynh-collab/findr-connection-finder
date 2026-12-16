@@ -194,6 +194,120 @@
     }
   }
 
+  /* Bas des cartes de recherche (SearchCardBody) */
+  .search-card-body {
+    padding: 10px 12px 12px;
+  }
+
+  .search-card-category {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 26px;
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 16px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #3B507D;
+  }
+
+  .search-card-category-ring {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border: 1px solid #D9BB87;
+    border-radius: 9999px;
+    color: #0A1628;
+  }
+
+  .search-card-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .search-card-row-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #6E6451;
+  }
+
+  .search-card-condition-value {
+    font-size: 12px;
+    font-weight: 500;
+    color: #0A1628;
+    white-space: nowrap;
+  }
+
+  .search-card-budget-value {
+    font-size: 14px;
+    font-weight: 600;
+    color: #0A1628;
+    white-space: nowrap;
+  }
+
+  .search-card-row--condition {
+    border-top: 1px solid #EFE8DC;
+    padding-top: 8px;
+  }
+
+  .search-card-row--budget {
+    margin-top: 6px;
+  }
+
+  .search-card-row--budget.search-card-row--first {
+    margin-top: 0;
+    border-top: 1px solid #EFE8DC;
+    padding-top: 8px;
+  }
+
+  @media (min-width: 640px) {
+    .search-card-body {
+      padding: 14px 16px 16px;
+    }
+
+    .search-card-row {
+      gap: 8px;
+    }
+
+    .search-card-row-label {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+    }
+
+    .search-card-condition-value {
+      font-size: 13px;
+    }
+
+    .search-card-budget-value {
+      font-size: 15px;
+    }
+
+    .search-card-row--condition {
+      padding-top: 10px;
+    }
+
+    .search-card-row--budget {
+      margin-top: 10px;
+      border-top: 1px solid #EFE8DC;
+      padding-top: 10px;
+    }
+
+    .search-card-row--budget.search-card-row--first {
+      margin-top: 0;
+      padding-top: 10px;
+    }
+  }
+
   .proposal-total-label {
     letter-spacing: 0.06em;
   }

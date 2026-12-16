@@ -130,3 +130,9 @@ export const getSubcategoryLabelKey = (categorySlug: string, subName: string): s
 
 export const getSubcategories = (categorySlug: string): CategorySub[] =>
   getCategoryBySlug(categorySlug)?.subcategories ?? [];
+
+/** Clé du libellé court d'une catégorie (`categoryNav.short.cN`, même ordre que CATEGORIES), ou null. */
+export const getCategoryShortLabelKey = (slug?: string | null) => {
+  const index = CATEGORIES.findIndex((c) => c.slug === slug);
+  return index >= 0 ? `categoryNav.short.c${index + 1}` : null;
+};

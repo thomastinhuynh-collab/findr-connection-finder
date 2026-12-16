@@ -21,8 +21,7 @@ import FavoriteButton from "@/components/FavoriteButton";
 import ComingSoonCategory from "@/components/ComingSoonCategory";
 import { CATEGORIES, isComingSoonCategory } from "@/lib/categories";
 import { useTranslation } from "react-i18next";
-import CategoryPill from "@/components/CategoryPill";
-import TranslatedContent from "@/components/TranslatedContent";
+import SearchCardBody from "@/components/SearchCardBody";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { useKeywordAlerts } from "@/hooks/useKeywordAlerts";
@@ -255,7 +254,7 @@ const Searches = () => {
 
     let query = supabase
       .from("searches")
-      .select("id, title, category, budget_min, budget_max, urgency, deadline, image_url, image_urls, created_at, user_id, source_lang")
+      .select("id, title, category, budget_min, budget_max, urgency, deadline, image_url, image_urls, created_at, user_id, source_lang, description, condition")
       .eq("status", "active")
       .order("created_at", { ascending: false })
       .range(from, from + PAGE_SIZE - 1);
@@ -774,29 +773,7 @@ const Searches = () => {
                     })()}
                   </div>
 
-                  {/* Content */}
-                  <div className="flex flex-1 flex-col max-sm:!px-2.5" style={{ padding: "14px 16px 14px" }}>
-                     <TranslatedContent type="search" id={search.id} title={search.title} sourceLang={search.source_lang}>
-                       {({ title }) => <h3 className="truncate" style={{ fontSize: "15px", fontWeight: 700, color: "#1B2A4A" }}>{title}</h3>}
-                     </TranslatedContent>
-
-                    <div className="mt-2">
-                      <CategoryPill category={search.category} />
-                    </div>
-
-                    {/* Budget */}
-                    <div className="mt-auto pt-3">
-                      <span className="block" style={{ fontSize: "10px", fontWeight: 600, letterSpacing: "0.1em", color: "#8A7A4C", textTransform: "uppercase" }}>
-                         {t("card.budget")}
-                      </span>
-                      <div className="mt-0.5 flex items-center gap-1">
-                        <Euro style={{ width: "13px", height: "13px", color: "#C9A84C" }} />
-                        <span style={{ fontSize: "14px", fontWeight: 700, color: "#1B2A4A" }}>
-                          {formatBudget(search.budget_min, search.budget_max)}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
+                  <SearchCardBody search={search} />
                 </motion.div>
                 );
               })}
