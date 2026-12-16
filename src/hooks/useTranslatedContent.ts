@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
+import { hasConditionPrefix, stripConditionPrefix } from "@/lib/searchCondition";
 
 type ContentType = "search" | "proposal";
 
@@ -66,14 +67,19 @@ export const useTranslatedContent = ({
     return () => { active = false; };
   }, [id, needsTranslation, targetLang, title, description, type, t, cacheKey]);
 
-  return useMemo(() => ({
+  return useMemo(() => {
+    const shown = translated && !showOriginal ? translated.description : description ?? null;
+    // Recherches : l'ancien préfixe « [État souhaité : …] » n'est jamais affiché dans la description.
+    const shownDescription = type === "search" ? stripConditionPrefix(shown, hasConditionPrefix(description)) : shown;
+    return {
     title: translated && !showOriginal ? translated.title : title,
-    description: translated && !showOriginal ? translated.description : description ?? null,
+    description: shownDescription,
     isTranslated: !!translated && !showOriginal,
     canToggle: !!translated,
     showOriginal,
     loading,
     error,
     toggle: () => setShowOriginal((value) => !value),
-  }), [translated, showOriginal, title, description, loading, error]);
+    };
+  }, [translated, showOriginal, title, description, loading, error, type]);
 };

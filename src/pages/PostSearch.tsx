@@ -18,15 +18,11 @@ import { CATEGORIES, OTHER_CATEGORY } from "@/lib/categories";
 import SubcategorySelect from "@/components/SubcategorySelect";
 import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import { useTranslation } from "react-i18next";
+import { SEARCH_CONDITIONS } from "@/lib/searchCondition";
 
 const categories = [...CATEGORIES, { name: OTHER_CATEGORY, slug: OTHER_CATEGORY, status: "active" as const, subcategories: [] }];
 
-const conditionOptions = [
-  { value: "Neuf / Jamais utilisé", key: "new" },
-  { value: "Très bon état", key: "veryGood" },
-  { value: "Bon état", key: "good" },
-  { value: "Usures acceptées", key: "wearAccepted" },
-] as const;
+const conditionOptions = SEARCH_CONDITIONS;
 const stepLabels = ["essentials", "details", "conditions"] as const;
 
 const PostSearch = () => {
@@ -143,14 +139,11 @@ const PostSearch = () => {
     setIsSubmitting(true);
     try {
       const imageUrl = await uploadImages();
-      const descriptionWithCondition = formData.condition
-        ? `[État souhaité : ${formData.condition}]${formData.description ? "\n\n" + formData.description : ""}`
-        : formData.description || null;
-
       const { error } = await supabase.from("searches").insert({
         user_id: user.id,
         title: formData.title,
-        description: descriptionWithCondition,
+        description: formData.description.trim() || null,
+        condition: formData.condition || null,
         category: formData.category,
         budget_min: budgetMinNum,
         budget_max: budgetMaxNum,

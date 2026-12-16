@@ -29,6 +29,7 @@ import { CATEGORIES, OTHER_CATEGORY } from "@/lib/categories";
 import SubcategorySelect from "@/components/SubcategorySelect";
 import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import { useTranslation } from "react-i18next";
+import { SEARCH_CONDITIONS, getSearchCondition, stripConditionPrefix } from "@/lib/searchCondition";
 
 const categories = [...CATEGORIES, { name: OTHER_CATEGORY, slug: OTHER_CATEGORY, status: "active" as const, subcategories: [] }];
 
@@ -54,6 +55,7 @@ const EditSearch = () => {
     description: "",
     category: "",
     subcategory: "",
+    condition: "",
     budgetMin: "",
     budgetMax: "",
     deadline: "no-rush",
@@ -93,9 +95,10 @@ const EditSearch = () => {
     const urgency = data.urgency || "no-rush";
     setFormData({
       title: data.title,
-      description: data.description || "",
+      description: stripConditionPrefix(data.description) || "",
       category: data.category,
       subcategory: data.subcategory || "",
+      condition: getSearchCondition(data) || "",
       budgetMin: data.budget_min?.toString() || "",
       budgetMax: data.budget_max?.toString() || "",
       deadline: urgency,
@@ -210,7 +213,8 @@ const EditSearch = () => {
         .from("searches")
         .update({
           title: formData.title,
-          description: formData.description || null,
+          description: formData.description.trim() || null,
+          condition: formData.condition || null,
           category: formData.category,
           budget_min: budgetMinNum,
           budget_max: budgetMaxNum,
@@ -372,6 +376,26 @@ const EditSearch = () => {
                 onChange={(v) => setFormData({ ...formData, subcategory: v })}
               />
             )}
+
+            {/* Condition */}
+            <div className="space-y-2">
+              <Label>{t("postSearch.condition")}</Label>
+              <Select
+                value={formData.condition}
+                onValueChange={(value) => setFormData({ ...formData, condition: value })}
+              >
+                <SelectTrigger className="h-12" aria-label={t("postSearch.condition")}>
+                  <SelectValue placeholder={t("postSearch.selectCondition")} />
+                </SelectTrigger>
+                <SelectContent className="bg-card border-border">
+                  {SEARCH_CONDITIONS.map((c) => (
+                    <SelectItem key={c.value} value={c.value}>
+                      {t(`postSearch.conditions.${c.key}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
 
             {/* Status */}
             <div className="space-y-2">

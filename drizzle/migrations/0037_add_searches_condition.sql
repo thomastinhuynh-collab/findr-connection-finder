@@ -1,0 +1,2 @@
+ALTER TABLE public.searches ADD COLUMN IF NOT EXISTS condition text;
+ALTER TABLE public.searches ADD CONSTRAINT searches_condition_check CHECK (condition IS NULL OR condition IN ('new', 'very_good', 'good', 'wear_accepted'));

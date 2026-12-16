@@ -35,3 +35,4 @@ Subdirectories have their own `AGENTS.md` (e.g. `supabase/functions/`); read it 
 - `/commandes` rules: only `src/lib/orders.ts`; Mon espace lists open searches only.
 - Conversation header = partner only; `ExchangeCard` = single context block and disclosure (listing named once).
 - Photos: `ContainedPhoto` in fixed frames only; no backdrop.
+- Search condition (column, legacy description prefix): only `src/lib/searchCondition.ts`.

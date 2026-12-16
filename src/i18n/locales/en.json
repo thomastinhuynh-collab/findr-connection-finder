@@ -1013,6 +1013,7 @@
     "category": "Category",
     "selectCategory": "Select a category",
     "condition": "Desired condition",
+    "selectCondition": "Select a condition",
     "conditions": {
       "new": "New / Never used",
       "veryGood": "Very good condition",

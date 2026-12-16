@@ -36,6 +36,7 @@ import { useTranslatedContent } from "@/hooks/useTranslatedContent";
 import TranslationNotice from "@/components/TranslationNotice";
 import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import { getSubcategoryLabelKey } from "@/lib/categories";
+import { getSearchConditionLabelKey } from "@/lib/searchCondition";
 import { hasShipFrom } from "@/lib/shipFrom";
 import { isLabelFlowSale } from "@/lib/deliveryChoice";
 import ContainedPhoto from "@/components/ContainedPhoto";
@@ -53,6 +54,7 @@ interface SearchWithProfile {
   id: string;
   title: string;
   description: string | null;
+  condition?: string | null;
   category: string;
   subcategory?: string | null;
   budget_min: number | null;
@@ -609,6 +611,7 @@ const SearchDetail = () => {
   const isOwner = user?.id === search.user_id;
   const pendingProposals = proposals.filter(p => p.status === "pending").length;
   const deadlineBadge = getDeadlineBadge(search.deadline);
+  const conditionLabelKey = getSearchConditionLabelKey(search);
 
   const titleBlock = (
     <div className="flex items-start justify-between gap-4 mb-4">
@@ -630,6 +633,16 @@ const SearchDetail = () => {
         <Euro className="w-4 h-4" style={{ color: '#C9A84C' }} />
         {formatBudget(search.budget_min, search.budget_max)}
       </span>
+      {conditionLabelKey && (
+        <span
+          data-testid="search-condition"
+          className="flex items-center gap-1 rounded-[20px] px-[14px] py-[6px]"
+          style={{ backgroundColor: '#FFFFFF', color: '#1B2A4A', fontSize: '13px', fontWeight: 500, border: '1.5px solid #E8E2D9' }}
+        >
+          <span style={{ color: '#777777' }}>{t("postSearch.condition")} :</span>
+          {t(conditionLabelKey)}
+        </span>
+      )}
       {SHOW_SEARCH_DEADLINE && deadlineBadge && (
         <span
           className="flex items-center gap-2 rounded-[20px] px-[14px] py-[6px]"

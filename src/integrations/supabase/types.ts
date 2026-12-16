@@ -815,6 +815,7 @@ export type Database = {
           budget_max: number | null
           budget_min: number | null
           category: string
+          condition: string | null
           created_at: string
           deadline: string | null
           description: string | null
@@ -835,6 +836,7 @@ export type Database = {
           budget_max?: number | null
           budget_min?: number | null
           category: string
+          condition?: string | null
           created_at?: string
           deadline?: string | null
           description?: string | null
@@ -854,6 +856,7 @@ export type Database = {
           budget_max?: number | null
           budget_min?: number | null
           category?: string
+          condition?: string | null
           created_at?: string
           deadline?: string | null
           description?: string | null

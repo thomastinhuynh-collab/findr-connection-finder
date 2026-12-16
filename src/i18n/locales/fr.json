@@ -1013,6 +1013,7 @@
     "category": "Catégorie",
     "selectCategory": "Sélectionne une catégorie",
     "condition": "État souhaité",
+    "selectCondition": "Sélectionne un état",
     "conditions": {
       "new": "Neuf / Jamais utilisé",
       "veryGood": "Très bon état",
