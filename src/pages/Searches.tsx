@@ -21,6 +21,7 @@ import FavoriteButton from "@/components/FavoriteButton";
 import ComingSoonCategory from "@/components/ComingSoonCategory";
 import { CATEGORIES, isComingSoonCategory } from "@/lib/categories";
 import { useTranslation } from "react-i18next";
+import CategoryPill from "@/components/CategoryPill";
 import TranslatedContent from "@/components/TranslatedContent";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
@@ -716,13 +717,6 @@ const Searches = () => {
           {!loading && filteredAndSortedSearches.length > 0 && (
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
               {filteredAndSortedSearches.map((search, index) => {
-                const initials = (search.profiles?.full_name || "U")
-                  .split(" ")
-                  .map((n) => n[0])
-                  .join("")
-                  .slice(0, 2)
-                  .toUpperCase();
-
                 return (
                 <motion.div
                   key={search.id}
@@ -730,7 +724,7 @@ const Searches = () => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, delay: index * 0.05 }}
                   onClick={() => navigate(`/recherche/${search.id}`)}
-                  className="group cursor-pointer transition-all duration-200 hover:-translate-y-0.5"
+                  className="group flex h-full cursor-pointer flex-col transition-all duration-200 hover:-translate-y-0.5"
                   style={{
                     backgroundColor: "#FFFFFF",
                     border: "1px solid #E8E2D9",
@@ -742,7 +736,7 @@ const Searches = () => {
                   }}
                 >
                   {/* Image */}
-                  <div className="relative aspect-square w-full overflow-hidden bg-white p-3">
+                  <div className="relative aspect-square w-full shrink-0 overflow-hidden bg-white p-3">
                     <div className="absolute top-2.5 left-2.5 z-10" onClick={(e) => e.stopPropagation()}>
                       <FavoriteButton searchId={search.id} />
                     </div>
@@ -781,94 +775,26 @@ const Searches = () => {
                   </div>
 
                   {/* Content */}
-                  <div className="max-sm:!px-2.5" style={{ padding: "14px 16px 12px" }}>
+                  <div className="flex flex-1 flex-col max-sm:!px-2.5" style={{ padding: "14px 16px 14px" }}>
                      <TranslatedContent type="search" id={search.id} title={search.title} sourceLang={search.source_lang}>
-                       {({ title }) => <h3 className="truncate" style={{ fontSize: "15px", fontWeight: 700, color: "#1B2A4A", marginBottom: "8px" }}>{title}</h3>}
+                       {({ title }) => <h3 className="truncate" style={{ fontSize: "15px", fontWeight: 700, color: "#1B2A4A" }}>{title}</h3>}
                      </TranslatedContent>
 
+                    <div className="mt-2">
+                      <CategoryPill category={search.category} />
+                    </div>
+
                     {/* Budget */}
-                    <span style={{ fontSize: "10px", fontWeight: 600, letterSpacing: "0.1em", color: "#8A7A4C", textTransform: "uppercase" }}>
-                       {t("card.budget")}
-                    </span>
-                    <div className="mt-0.5 flex items-baseline justify-between gap-2">
-                      <div className="flex min-w-0 items-center gap-1">
+                    <div className="mt-auto pt-3">
+                      <span className="block" style={{ fontSize: "10px", fontWeight: 600, letterSpacing: "0.1em", color: "#8A7A4C", textTransform: "uppercase" }}>
+                         {t("card.budget")}
+                      </span>
+                      <div className="mt-0.5 flex items-center gap-1">
                         <Euro style={{ width: "13px", height: "13px", color: "#C9A84C" }} />
                         <span style={{ fontSize: "14px", fontWeight: 700, color: "#1B2A4A" }}>
                           {formatBudget(search.budget_min, search.budget_max)}
                         </span>
                       </div>
-                      <span className="ml-auto min-w-0 max-w-[48%] text-right text-xs font-normal leading-4 text-muted-foreground [overflow-wrap:anywhere]">
-                        {search.category}
-                      </span>
-                    </div>
-
-                    {/* Divider */}
-                    <div style={{ height: "1px", backgroundColor: "#EEE8DF", margin: "10px 0" }} />
-
-                    {/* Footer */}
-                    <div
-                      className="flex items-center justify-between"
-                      style={{ height: "36px" }}
-                    >
-                      {/* Author */}
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          navigate(`/profil/${search.user_id}`);
-                        }}
-                        className="flex min-w-0 items-center hover:opacity-80 transition-opacity"
-                        style={{ gap: "7px" }}
-                      >
-                        {search.profiles?.avatar_url ? (
-                          <img
-                            src={search.profiles.avatar_url}
-                            alt={search.profiles.full_name || "User"}
-                            style={{
-                              width: "28px",
-                              height: "28px",
-                              borderRadius: "50%",
-                              objectFit: "cover",
-                            }}
-                            onError={(e) => {
-                              (e.currentTarget as HTMLImageElement).style.display = "none";
-                              const fallback = e.currentTarget.nextElementSibling as HTMLElement | null;
-                              if (fallback) fallback.style.display = "flex";
-                            }}
-                          />
-                        ) : null}
-                        <span
-                          style={{
-                            width: "28px",
-                            height: "28px",
-                            borderRadius: "50%",
-                            backgroundColor: "#1B2A4A",
-                            color: "#C9A84C",
-                            fontSize: "11px",
-                            fontWeight: 600,
-                            display: search.profiles?.avatar_url ? "none" : "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                          }}
-                        >
-                          {initials}
-                        </span>
-                        <span className="truncate" style={{ fontSize: "12px", fontWeight: 500, color: "#1B2A4A" }}>
-                           {search.profiles?.full_name || t("card.user")}
-                        </span>
-                      </button>
-                    </div>
-
-                    {/* Proposal count / CTA */}
-                    <div style={{ marginTop: "8px", fontSize: "12px" }}>
-                      {(proposalCounts[search.id] || 0) > 0 ? (
-                        <span style={{ color: "#1B2A4A" }}>
-                           {t("card.proposalsReceived", { count: proposalCounts[search.id] })}
-                        </span>
-                      ) : (
-                        <span style={{ color: "#C9A84C", fontStyle: "italic" }}>
-                           {t("card.firstFindr")}
-                        </span>
-                      )}
                     </div>
                   </div>
                 </motion.div>

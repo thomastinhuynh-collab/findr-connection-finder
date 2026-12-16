@@ -1,7 +1,7 @@
 import { SHOW_SEARCH_DEADLINE } from "@/lib/featureFlags";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Clock, MapPin, ChevronLeft, ChevronRight } from "lucide-react";
+import { Clock, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import ContainedPhoto from "@/components/ContainedPhoto";
@@ -9,6 +9,7 @@ import FavoriteButton from "@/components/FavoriteButton";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import TranslatedContent from "@/components/TranslatedContent";
+import CategoryPill from "@/components/CategoryPill";
 
 interface SearchData {
   id: string;
@@ -203,10 +204,8 @@ const ActiveRequests = () => {
         <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
 
           {searches.map((search) => {
-            const profile = profiles[search.user_id];
             const images = getImages(search);
             const deadlineBadge = getDeadlineBadge(search.deadline, t);
-            const proposalCount = proposalCounts[search.id] || 0;
 
             return (
               <div
@@ -244,50 +243,22 @@ const ActiveRequests = () => {
                 </div>
 
                 {/* Content */}
-                <div className="p-3 sm:p-4">
+                <div className="flex flex-1 flex-col p-3 sm:p-4">
                   <TranslatedContent type="search" id={search.id} title={search.title} sourceLang={search.source_lang}>
-                    {({ title }) => <h3 className="line-clamp-1 text-[13px] sm:text-[16px]" style={{ fontWeight: 600, color: "#1B2A4A", marginBottom: "8px" }}>{title}</h3>}
+                    {({ title }) => <h3 className="line-clamp-1 text-[13px] sm:text-[16px]" style={{ fontWeight: 600, color: "#1B2A4A" }}>{title}</h3>}
                   </TranslatedContent>
 
-                  <span style={{ fontSize: "10px", fontWeight: 600, letterSpacing: "0.1em", color: "#8A7A4C", textTransform: "uppercase" }}>
-                    {t("card.budget")}
-                  </span>
-                  <div className="mt-0.5 mb-3 flex items-baseline justify-between gap-2">
-                    <p className="min-w-0 text-[15px] sm:text-[20px]" style={{ fontWeight: 700, color: "#1B2A4A" }}>
+                  <div className="mt-2">
+                    <CategoryPill category={search.category} />
+                  </div>
+
+                  <div className="mt-auto pt-3">
+                    <span className="block" style={{ fontSize: "10px", fontWeight: 600, letterSpacing: "0.1em", color: "#8A7A4C", textTransform: "uppercase" }}>
+                      {t("card.budget")}
+                    </span>
+                    <p className="mt-0.5 text-[15px] sm:text-[20px]" style={{ fontWeight: 700, color: "#1B2A4A" }}>
                       {formatBudget(search.budget_min, search.budget_max)}
                     </p>
-                    <span className="ml-auto min-w-0 max-w-[48%] text-right text-xs font-normal leading-4 text-muted-foreground [overflow-wrap:anywhere]">
-                      {search.category}
-                    </span>
-                  </div>
-
-                  {/* User + location */}
-                  <div className="flex items-center justify-between pt-3 border-t border-[#E8E0D4]">
-                    <div className="flex items-center gap-2">
-                      {profile?.avatar_url && (
-                        <img src={profile.avatar_url} alt={profile.full_name || ""} className="w-6 h-6 rounded-full object-cover" loading="lazy" />
-                      )}
-                      <span style={{ fontSize: "12px", fontWeight: 500, color: "#1B2A4A" }}>
-                        {profile?.full_name || t("card.user")}
-                      </span>
-                    </div>
-                    <span className="flex items-center gap-1 max-sm:hidden" style={{ fontSize: "12px", color: "#8A8070" }}>
-                      <MapPin className="w-3 h-3" />
-                      {profile?.city || t("card.country")}
-                    </span>
-                  </div>
-
-                  {/* Social proof / CTA */}
-                  <div className="mt-2" style={{ fontSize: "12px" }}>
-                    {proposalCount > 0 ? (
-                      <span style={{ color: "#1B2A4A" }}>
-                        {t("card.proposalsReceived", { count: proposalCount })}
-                      </span>
-                    ) : (
-                      <span style={{ color: "#C9A84C", fontStyle: "italic" }}>
-                        {t("card.firstFindr")}
-                      </span>
-                    )}
                   </div>
                 </div>
               </div>
