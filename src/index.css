@@ -313,7 +313,7 @@
   }
 
   /* Très petits écrans : on serre l'espace pour que l'état et le budget tiennent sur une ligne */
-  @media (max-width: 374px) {
+  @media (max-width: 379px) {
     .search-card-row {
       gap: 4px;
     }
