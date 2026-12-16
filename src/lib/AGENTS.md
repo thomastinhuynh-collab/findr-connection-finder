@@ -1,0 +1,1 @@
+- Search condition (column, legacy description prefix): only `searchCondition.ts`.
