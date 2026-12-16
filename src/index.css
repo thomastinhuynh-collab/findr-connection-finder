@@ -230,6 +230,7 @@
     justify-content: space-between;
     align-items: baseline;
     gap: 6px;
+    line-height: 1.21;
   }
 
   .search-card-row-label {
@@ -239,6 +240,7 @@
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: #6E6451;
+    line-height: 1.21;
   }
 
   .search-card-condition-value {
@@ -246,6 +248,7 @@
     font-weight: 500;
     color: #0A1628;
     white-space: nowrap;
+    line-height: 1.21;
   }
 
   .search-card-budget-value {
@@ -253,6 +256,7 @@
     font-weight: 600;
     color: #0A1628;
     white-space: nowrap;
+    line-height: 1.21;
   }
 
   .search-card-row--condition {
@@ -305,6 +309,25 @@
     .search-card-row--budget.search-card-row--first {
       margin-top: 0;
       padding-top: 10px;
+    }
+  }
+
+  /* Très petits écrans : on serre l'espace pour que l'état et le budget tiennent sur une ligne */
+  @media (max-width: 374px) {
+    .search-card-row {
+      gap: 4px;
+    }
+
+    .search-card-row-label {
+      letter-spacing: 0.06em;
+    }
+
+    .search-card-condition-value {
+      font-size: 11px;
+    }
+
+    .search-card-budget-value {
+      font-size: 13px;
     }
   }
 
