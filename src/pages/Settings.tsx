@@ -71,7 +71,7 @@ const Settings = () => {
           <div className={anchored ? "block" : "hidden md:block"} data-testid={`settings-${active}`}>
             {active === "profil" && <ProfileAbout profile={profile} onEdit={() => setEditOpen(true)} />}
             {active === "adresse" && (
-              <ShipFromCard key={profile.ship_from_updated_at ?? "new"} profile={profile} onSaved={refetch} />
+              <ShipFromCard key={profile.ship_from_updated_at ?? "new"} profile={profile} defaultEmail={user?.email ?? ""} onSaved={refetch} />
             )}
             {active === "notifications" && (
               <div className={`${ACCOUNT_CARD} [&>section]:border-t-0 [&>section]:py-0`} style={ACCOUNT_CARD_STYLE}>

@@ -64,7 +64,7 @@ export function findrAcceptedParagraphs(c: SaleContext): string[] {
     `${intro} ${next} Nous te prévenons dès qu'elle arrive. En attendant, prépare l'objet${weight ? ` (${weight})` : ""} et emballe-le avec soin.`,
   ];
   if (!c.hasShipFrom) {
-    paragraphs.push(`Renseigne d'abord ton adresse d'expédition dans Mon espace : sans elle, ${buyr} ne peut pas créer l'étiquette.`);
+    paragraphs.push(`Renseigne d'abord ton adresse d'expédition, ton téléphone et ton email dans tes paramètres : sans eux, ${buyr} ne peut pas créer l'étiquette.`);
   }
   return paragraphs;
 }
@@ -97,5 +97,5 @@ export function buyrPaymentText(c: SaleContext): string {
 
 /** Message au findr sans adresse d'expédition au paiement (parcours avec étiquette). */
 export function shipFromNeededText(c: SaleContext): string {
-  return `${capitalize(buyrName(c))} a acheté ton objet, mais nous n'avons pas ton adresse d'expédition. Renseigne-la dans Mon espace pour que l'étiquette puisse être créée.`;
+  return `${capitalize(buyrName(c))} a acheté ton objet, mais il nous manque ton adresse d'expédition, ton téléphone ou ton email. Complète-les dans tes paramètres pour que l'étiquette puisse être créée : ils ne servent qu'à cela.`;
 }

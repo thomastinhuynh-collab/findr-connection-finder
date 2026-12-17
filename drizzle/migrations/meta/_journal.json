@@ -281,6 +281,13 @@
       "when": 1797513617105,
       "tag": "0039_guard_proposal_price_range",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1797517760902,
+      "tag": "0040_ship_from_phone_email",
+      "breakpoints": true
     }
   ]
 }

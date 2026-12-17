@@ -98,3 +98,11 @@
 - [x] Conversation : statut « Proposition refusée » et bouton « Faire une nouvelle proposition » pour le findr, tant que la recherche est ouverte.
 - [x] Prix d'une proposition limité à -20 % / +20 % du budget, côté formulaire et côté serveur.
 - [x] Tests et compilation OK ; refus simulé vérifié à 394 et 1280 px, limite serveur testée puis annulée. Notification réelle d'un nouveau refus non déclenchée.
+
+# Coordonnées d'expédition et étapes du bordereau
+
+- [x] Téléphone et email ajoutés aux coordonnées d'expédition du findr, avec la mention « uniquement pour créer l'étiquette ».
+- [x] Coordonnées transmises au buyr après paiement seulement si elles sont complètes ; sinon le buyr attend et le délai de 3 jours démarre quand elles le sont.
+- [x] Étapes du bordereau côté buyr réécrites en 4 étapes, chaque information de l'expéditeur copiable.
+- [x] 459 tests et compilation OK ; formulaire et étapes vérifiés à 394 et 1280 px avec des données simulées.
+- [ ] Vente en cours avec Olga : le findr doit compléter son téléphone et son email ; la mise à jour côté Olga passe par la tâche horaire, non déclenchée ici.

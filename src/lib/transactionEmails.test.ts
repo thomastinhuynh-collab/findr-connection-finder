@@ -75,7 +75,7 @@ describe("sale messages after payment", () => {
   });
   it("findr, label flow without ship-from address: asks for the address", () => {
     const { html } = buildEmail("proposal_accepted", { ...label, hasShipFrom: false, deadlineAt: null });
-    expect(html).toContain("Renseigne d'abord ton adresse d'expédition dans Mon espace : sans elle, Olga ne peut pas créer l'étiquette.");
+    expect(html).toContain("Renseigne d'abord ton adresse d'expédition, ton téléphone et ton email dans tes paramètres : sans eux, Olga ne peut pas créer l'étiquette.");
     expect(cta(html)?.[2]).toBe("Renseigner mon adresse");
     expect(cta(html)?.[1]).toBe(`${SITE_URL}/mon-espace#adresse-expedition`);
     expect(html).toContain("Voir la transaction");
@@ -107,7 +107,7 @@ describe("sale messages after payment", () => {
   });
   it("findr without ship-from address gets ship_from_needed", () => {
     const { html } = buildEmail("ship_from_needed", { ...label, hasShipFrom: false });
-    expect(shipFromNeededText({ labelFlow: true, buyrFirstName: "Olga" })).toBe("Olga a acheté ton objet, mais nous n'avons pas ton adresse d'expédition. Renseigne-la dans Mon espace pour que l'étiquette puisse être créée.");
+    expect(shipFromNeededText({ labelFlow: true, buyrFirstName: "Olga" })).toBe("Olga a acheté ton objet, mais il nous manque ton adresse d'expédition, ton téléphone ou ton email. Complète-les dans tes paramètres pour que l'étiquette puisse être créée : ils ne servent qu'à cela.");
     expect(cta(html)?.[2]).toBe("Renseigner mon adresse");
   });
   it("buyr first carrier scan: parcel on its way", () => {

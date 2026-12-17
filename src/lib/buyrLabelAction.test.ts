@@ -7,7 +7,7 @@ import {
   showTransactionLink,
 } from "./buyrLabelAction";
 
-const shipFrom = { street: "1 rue de la Paix", postal_code: "75002", city: "Paris" };
+const shipFrom = { street: "1 rue de la Paix", postal_code: "75002", city: "Paris", phone: "0612345678", email: "a@b.fr" };
 const deadline = "2026-11-06T12:00:00Z";
 
 describe("encadré d'action du buyr (parcours étiquette)", () => {
@@ -18,6 +18,10 @@ describe("encadré d'action du buyr (parcours étiquette)", () => {
     const r = { payment_status: "paye_attente_etiquette", ship_from: null, label_deadline_at: deadline };
     expect(buyrLabelAction(r)).toBe("waitingShipFrom");
     expect(buyrMustProvideLabel(r)).toBe(false);
+  });
+  it("attend le findr tant que son téléphone ou son email manque", () => {
+    const partial = { street: "1 rue de la Paix", postal_code: "75002", city: "Paris" };
+    expect(buyrLabelAction({ payment_status: "paye_attente_etiquette", ship_from: partial })).toBe("waitingShipFrom");
   });
   it("affiche la reprise après une étiquette refusée", () => {
     const r = { payment_status: "etiquette_refusee", ship_from: shipFrom, label_deadline_at: deadline };

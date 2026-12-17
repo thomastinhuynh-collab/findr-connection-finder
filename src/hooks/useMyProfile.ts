@@ -10,6 +10,8 @@ export interface MyProfile {
   ship_from_street?: string | null;
   ship_from_postal_code?: string | null;
   ship_from_city?: string | null;
+  ship_from_phone?: string | null;
+  ship_from_email?: string | null;
   ship_from_updated_at?: string | null;
   avatar_url: string | null;
   banner_url: string | null;

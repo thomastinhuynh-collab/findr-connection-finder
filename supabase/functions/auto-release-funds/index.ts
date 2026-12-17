@@ -9,6 +9,7 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { isAuthorizedCron } from "../_shared/cronAuth.ts";
 import Stripe from "npm:stripe@18";
 import { releaseFundsForReservation } from "../_shared/payout.ts";
+import { SHIP_FROM_INCOMPLETE_FILTER, SHIP_FROM_PROFILE_COLUMNS, shipFromSnapshot } from "../_shared/shipFrom.ts";
 import { recheckUnrecognizedTracking } from "../_shared/trackingVerification.ts";
 import { checkTracking } from "../_shared/track17.ts";
 import { applyShipmentDetection, planShipmentDetection } from "../_shared/shipmentDetection.ts";
@@ -209,7 +210,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    // 4. Nouveau parcours : le findr a renseigné son adresse après le paiement.
+    // 4. Nouveau parcours : le findr a complété ses coordonnées d'expédition (adresse, téléphone, email) après le paiement.
     // On recopie l'adresse, on pose l'échéance de l'étiquette et on prévient le buyr.
     // Actif seulement si app_settings.label_flow_enabled est vrai (lu à chaque exécution).
     const labelFlowEnabled = await loadLabelFlowEnabled(admin);
@@ -218,7 +219,7 @@ Deno.serve(async (req) => {
         .from("reservations")
         .select("id, buyr_id, findr_id")
         .eq("payment_status", AWAITING_LABEL)
-        .is("ship_from", null)
+        .or(SHIP_FROM_INCOMPLETE_FILTER)
       : { data: [] as { id: string; buyr_id: string; findr_id: string }[] };
 
     let labelReady = 0;
@@ -226,22 +227,15 @@ Deno.serve(async (req) => {
       try {
         const { data: fp } = await admin
           .from("profiles")
-          .select("ship_from_first_name, ship_from_last_name, ship_from_street, ship_from_postal_code, ship_from_city, ship_from_country")
+          .select(SHIP_FROM_PROFILE_COLUMNS)
           .eq("user_id", reservation.findr_id).maybeSingle();
-        if (!fp?.ship_from_street || !fp.ship_from_postal_code || !fp.ship_from_city) continue;
-        const shipFrom = {
-          first_name: fp.ship_from_first_name ?? "",
-          last_name: fp.ship_from_last_name ?? "",
-          street: fp.ship_from_street,
-          postal_code: fp.ship_from_postal_code,
-          city: fp.ship_from_city,
-          country: fp.ship_from_country ?? "FR",
-        };
+        const shipFrom = shipFromSnapshot(fp as any);
+        if (!shipFrom) continue;
         // Mise à jour conditionnelle : un seul passage prévient le buyr.
         const { data: updated } = await admin
           .from("reservations")
           .update({ ship_from: shipFrom, label_deadline_at: labelDeadlineAt(shipFrom, Date.now()) })
-          .eq("id", reservation.id).eq("payment_status", AWAITING_LABEL).is("ship_from", null)
+          .eq("id", reservation.id).eq("payment_status", AWAITING_LABEL).or(SHIP_FROM_INCOMPLETE_FILTER)
           .select("id").maybeSingle();
         if (!updated) continue;
         labelReady++;
@@ -249,7 +243,7 @@ Deno.serve(async (req) => {
           user_id: reservation.buyr_id,
           type: "label_ready",
           title: "Tu peux créer l'étiquette d'envoi",
-          message: "Le findr a renseigné son adresse d'expédition. Tu as 3 jours pour fournir l'étiquette.",
+          message: "Le findr a renseigné ses coordonnées d'expédition. Tu as 3 jours pour fournir l'étiquette.",
           link: `/transaction/${reservation.id}`,
         });
         await sendEmailToUser(admin, reservation.buyr_id, "label_ready", { reservationId: reservation.id });

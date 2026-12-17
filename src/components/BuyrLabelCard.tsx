@@ -8,19 +8,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { weightKey } from "@/components/ParcelWeightField";
+import { isShipFromComplete, type ShipFromSnapshot } from "../../supabase/functions/_shared/shipFrom";
 
 const NAVY = "#070E42";
 const GOLD = "#D9BB87";
 const CREAM = "#F5F0EA";
 
-export interface ShipFrom {
-  first_name?: string;
-  last_name?: string;
-  street?: string;
-  postal_code?: string;
-  city?: string;
-  country?: string;
-}
+export type ShipFrom = ShipFromSnapshot;
 
 const SITES = [
   { label: "Mondial Relay", url: "https://www.mondialrelay.fr/envoi-de-colis/" },
@@ -68,15 +62,20 @@ const BuyrLabelCard = ({ reservationId, shipFrom, parcelWeightKg, deadlineAt, on
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  const hasAddress = !!(shipFrom?.street && shipFrom.postal_code && shipFrom.city);
-  const name = [shipFrom?.first_name, (shipFrom?.last_name ?? "").toUpperCase()].filter(Boolean).join(" ");
+  // Prêt seulement quand l'adresse, le téléphone et l'email de l'expéditeur sont connus.
+  const hasAddress = isShipFromComplete(shipFrom);
   const lines = hasAddress
-    ? [
-        { key: "name", value: name },
-        { key: "street", value: shipFrom!.street! },
-        { key: "postal", value: shipFrom!.postal_code! },
-        { key: "city", value: shipFrom!.city! },
-      ].filter((l) => l.value)
+    ? ([
+        ["first_name", shipFrom!.first_name],
+        ["last_name", (shipFrom!.last_name ?? "").toUpperCase()],
+        ["street", shipFrom!.street],
+        ["postal_code", shipFrom!.postal_code],
+        ["city", shipFrom!.city],
+        ["phone", shipFrom!.phone],
+        ["email", shipFrom!.email],
+      ] as [string, string | null | undefined][])
+        .filter(([, value]) => !!value)
+        .map(([key, value]) => ({ key, label: t(`labelFlow.field.${key}`), value: value as string }))
     : [];
 
   const copy = async (key: string, text: string) => {
@@ -142,74 +141,90 @@ const BuyrLabelCard = ({ reservationId, shipFrom, parcelWeightKg, deadlineAt, on
       {!hasAddress ? (
         <p className="text-sm text-muted-foreground">{t("labelFlow.noShipFrom")}</p>
       ) : (
-        <ol className="space-y-5">
-          <li className="space-y-3">
-            <h3 className="text-sm font-semibold" style={{ color: NAVY }}>1. {t("labelFlow.step1")}</h3>
-            <div className="flex flex-wrap gap-2">
-              {SITES.map((s) => (
-                <a key={s.label} href={s.url} target="_blank" rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium"
-                  style={{ border: `1px solid ${NAVY}`, color: NAVY }}>
-                  {s.label}<ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span className="sr-only">{t("labelFlow.externalLink")}</span>
-                </a>
-              ))}
-            </div>
-            <p className="text-sm text-muted-foreground">{t("labelFlow.instructions", { weight })}</p>
-            <div className="rounded-xl p-4 space-y-2" style={{ backgroundColor: CREAM }}>
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: NAVY }}>{t("labelFlow.senderTitle")}</p>
-                <Button type="button" size="sm" variant="outline" onClick={() => copy("all", lines.map((l) => l.value).join("\n"))}>
-                  {copied === "all" ? t("labelFlow.copied") : t("labelFlow.copyAll")}
-                </Button>
-              </div>
-              <ul className="space-y-1">
-                {lines.map((l) => (
-                  <li key={l.key} className="flex items-center justify-between gap-2 text-sm" style={{ color: NAVY }}>
-                    <span>{l.value}</span>
-                    <Button type="button" size="sm" variant="ghost" className="h-7 px-2 text-xs"
-                      aria-label={t("labelFlow.copyLine", { value: l.value })} onClick={() => copy(l.key, l.value)}>
-                      {copied === l.key ? t("labelFlow.copied") : t("labelFlow.copy")}
-                    </Button>
-                  </li>
+        <>
+          <p className="text-sm text-muted-foreground">{t("labelFlow.intro")}</p>
+          <ol className="space-y-6">
+            <li className="space-y-3">
+              <h3 className="text-sm font-semibold" style={{ color: NAVY }}>1. {t("labelFlow.step1")}</h3>
+              <div className="flex flex-wrap gap-2">
+                {SITES.map((site) => (
+                  <a key={site.label} href={site.url} target="_blank" rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-medium"
+                    style={{ border: `1px solid ${NAVY}`, color: NAVY }}>
+                    {site.label}<ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span className="sr-only">{t("labelFlow.externalLink")}</span>
+                  </a>
                 ))}
-              </ul>
-              <p aria-live="polite" className="sr-only">{copied ? t("labelFlow.copied") : ""}</p>
-            </div>
-          </li>
+              </div>
+              <p className="text-sm text-muted-foreground">{t("labelFlow.step1Help")}</p>
+            </li>
 
-          <li className="space-y-1">
-            <h3 className="text-sm font-semibold" style={{ color: NAVY }}>2. {t("labelFlow.step2")}</h3>
-            <p className="text-sm text-muted-foreground">{t("labelFlow.step2Help")}</p>
-          </li>
+            <li className="space-y-3">
+              <h3 className="text-sm font-semibold" style={{ color: NAVY }}>2. {t("labelFlow.step2")}</h3>
+              <p className="text-sm text-muted-foreground">{t("labelFlow.step2Help")}</p>
+              <div className="rounded-xl p-4 space-y-3" style={{ backgroundColor: CREAM }}>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: NAVY }}>{t("labelFlow.senderTitle")}</p>
+                  <Button type="button" size="sm" variant="outline" onClick={() => copy("all", lines.map((l) => `${l.label} : ${l.value}`).join("\n"))}>
+                    {copied === "all" ? t("labelFlow.copied") : t("labelFlow.copyAll")}
+                  </Button>
+                </div>
+                <dl className="divide-y divide-[#E5DED3]">
+                  {lines.map((l) => (
+                    <div key={l.key} className="flex items-center justify-between gap-2 py-1.5" data-testid={`sender-${l.key}`}>
+                      <div className="min-w-0">
+                        <dt className="text-xs text-muted-foreground">{l.label}</dt>
+                        <dd className="text-sm font-medium break-words" style={{ color: NAVY }}>{l.value}</dd>
+                      </div>
+                      <Button type="button" size="sm" variant="ghost" className="h-9 shrink-0 px-2 text-xs"
+                        aria-label={t("labelFlow.copyLine", { label: l.label })} onClick={() => copy(l.key, l.value)}>
+                        {copied === l.key ? t("labelFlow.copied") : t("labelFlow.copy")}
+                      </Button>
+                    </div>
+                  ))}
+                </dl>
+                <p className="text-sm font-medium" style={{ color: NAVY }}>{t("labelFlow.weight", { weight })}</p>
+                <p className="text-xs text-muted-foreground">{t("labelFlow.senderPrivacy")}</p>
+                <p aria-live="polite" className="sr-only">{copied ? t("labelFlow.copied") : ""}</p>
+              </div>
+            </li>
 
-          <li className="space-y-3">
-            <h3 className="text-sm font-semibold" style={{ color: NAVY }}>3. {t("labelFlow.step3")}</h3>
-            <div className="space-y-1.5">
-              <Label htmlFor="label-carrier">{t("labelFlow.carrier")}</Label>
-              <Select value={carrier} onValueChange={setCarrier}>
-                <SelectTrigger id="label-carrier"><SelectValue placeholder={t("labelFlow.carrierPlaceholder")} /></SelectTrigger>
-                <SelectContent>
-                  {CARRIERS.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="label-tracking">{t("labelFlow.tracking")}</Label>
-              <Input id="label-tracking" value={tracking} onChange={(e) => setTracking(e.target.value)} autoComplete="off" />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="label-file">{t("labelFlow.file")}</Label>
-              <Input id="label-file" type="file" accept="application/pdf,image/png,image/jpeg"
-                onChange={(e) => setFile(e.target.files?.[0] ?? null)} aria-describedby="label-file-help" />
-              <p id="label-file-help" className="text-xs text-muted-foreground">{t("labelFlow.fileHelp")}</p>
-            </div>
-            {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-            <Button onClick={submit} disabled={sending} className="w-full sm:w-auto">
-              {sending ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />{t("labelFlow.sending")}</> : t("labelFlow.send")}
-            </Button>
-          </li>
-        </ol>
+            <li className="space-y-1">
+              <h3 className="text-sm font-semibold" style={{ color: NAVY }}>3. {t("labelFlow.step3")}</h3>
+              <p className="text-sm text-muted-foreground">{t("labelFlow.step3Help")}</p>
+            </li>
+
+            <li className="space-y-3">
+              <h3 className="text-sm font-semibold" style={{ color: NAVY }}>4. {t("labelFlow.step4")}</h3>
+              <p className="text-sm text-muted-foreground">{t("labelFlow.step4Help")}</p>
+              <div className="space-y-1.5">
+                <Label htmlFor="label-carrier">{t("labelFlow.carrier")}</Label>
+                <Select value={carrier} onValueChange={setCarrier}>
+                  <SelectTrigger id="label-carrier"><SelectValue placeholder={t("labelFlow.carrierPlaceholder")} /></SelectTrigger>
+                  <SelectContent>
+                    {CARRIERS.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="label-tracking">{t("labelFlow.tracking")}</Label>
+                <Input id="label-tracking" value={tracking} onChange={(e) => setTracking(e.target.value)} autoComplete="off" aria-describedby="label-tracking-help" />
+                <p id="label-tracking-help" className="text-xs text-muted-foreground">{t("labelFlow.trackingHelp")}</p>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="label-file">{t("labelFlow.file")}</Label>
+                <Input id="label-file" type="file" accept="application/pdf,image/png,image/jpeg"
+                  onChange={(e) => setFile(e.target.files?.[0] ?? null)} aria-describedby="label-file-help" />
+                <p id="label-file-help" className="text-xs text-muted-foreground">{t("labelFlow.fileHelp")}</p>
+              </div>
+              {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+              <Button onClick={submit} disabled={sending} className="w-full sm:w-auto">
+                {sending ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />{t("labelFlow.sending")}</> : t("labelFlow.send")}
+              </Button>
+            </li>
+          </ol>
+          <p className="text-sm text-muted-foreground">{t("labelFlow.after")}</p>
+        </>
       )}
     </section>
   );

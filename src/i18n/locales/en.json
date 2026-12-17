@@ -1728,32 +1728,37 @@
     "review": "Payout under review — the findr team is checking the tracking before any automatic payout."
   },
   "shipFrom": {
-    "title": "Shipping address",
+    "title": "Shipping details",
     "description": "The address you send your sold items from.",
-    "info": "Used only to create shipping labels for your sales. It is shared with the buyer only once their order is paid, while the label is created.",
+    "info": "Your sender name, address, phone and email. They are used only to create the shipping labels for your sales.",
     "fields": {
       "first_name": "First name",
       "last_name": "Last name",
       "street": "Address",
       "postal_code": "Postcode",
-      "city": "City"
+      "city": "City",
+      "phone": "Phone",
+      "email": "Email"
     },
     "errors": {
       "first_name": "2 to 60 characters: letters, spaces, hyphens and apostrophes.",
       "last_name": "2 to 60 characters: letters, spaces, hyphens and apostrophes.",
       "street": "Enter an address of 3 to 120 characters.",
       "postal_code": "The postcode must have 5 digits.",
-      "city": "Enter a city of 2 to 80 characters."
+      "city": "Enter a city of 2 to 80 characters.",
+      "phone": "Enter a 10-digit French number, for example 06 12 34 56 78.",
+      "email": "Enter a valid email address."
     },
     "countryFr": "Country: France (the only country available for now).",
     "save": "Save address",
     "edit": "Edit",
     "cancel": "Cancel",
-    "saved": "Shipping address saved",
-    "saveError": "Couldn't save the address. Check the fields and try again.",
-    "gateTitle": "Add your shipping address",
-    "gateText": "It's used to create the shipping label when your item is bought. Add it before making your first proposal.",
-    "gateCta": "Add my address"
+    "saved": "Shipping details saved",
+    "saveError": "Couldn't save your details. Check the fields and try again.",
+    "gateTitle": "Add your shipping details",
+    "gateText": "Address, phone and email: they are used only to create the shipping label when your item is bought. Add them before making a proposal.",
+    "gateCta": "Add my details",
+    "privacy": "These details are used only to create the shipping label. They are shared with the buyr only once their order is paid, while the label is created, and never appear on your profile."
   },
   "parcelWeight": {
     "label": "Parcel weight, packaging included",
@@ -1805,19 +1810,18 @@
     "title": "Provide the shipping label",
     "deadline": "Send it before {{date}} ({{d}} d {{h}} h {{m}} min left).",
     "deadlinePassed": "The deadline of {{date}} has passed.",
-    "noShipFrom": "The findr hasn't entered their shipping address yet. We'll let you know as soon as they do.",
-    "step1": "Buy the label on the carrier website of your choice",
+    "noShipFrom": "The findr hasn't entered all their shipping details yet (address, phone and email). We've asked them to and will let you know as soon as it's ready: you'll then have 3 days to provide the label.",
+    "step1": "Open the carrier website of your choice",
     "externalLink": "(opens in a new tab)",
-    "instructions": "Enter the weight stated by the findr ({{weight}}). The sender is the findr: use the address below. The recipient is you: choose your delivery (home or pickup point) on the carrier website.",
     "weightUnknown": "not specified",
-    "senderTitle": "Sender address (the findr)",
-    "copyAll": "Copy",
+    "senderTitle": "Sender (the findr)",
+    "copyAll": "Copy all",
     "copy": "Copy",
-    "copyLine": "Copy {{value}}",
+    "copyLine": "Copy {{label}}",
     "copied": "Copied",
-    "step2": "Download the label",
-    "step2Help": "Save the label file (PDF, PNG or JPEG) once your purchase is complete.",
-    "step3": "Send it here",
+    "step2": "Fill in the sender: the findr",
+    "step2Help": "Copy these details into the \"Sender\" section of the carrier website.",
+    "step3": "Fill in the recipient: you",
     "carrier": "Carrier",
     "carrierPlaceholder": "Choose the carrier",
     "tracking": "Tracking number",
@@ -1839,7 +1843,25 @@
       "pdf_refused": "This PDF isn't accepted. Export your label as an image (PNG or JPEG) or reprint it as a PDF.",
       "duplicate": "This tracking number is already in use.",
       "old": "This number matches an older shipment."
-    }
+    },
+    "intro": "You buy the label from the carrier, send it here, then the findr drops off the parcel. Follow these 4 steps.",
+    "step1Help": "The site opens in a new tab. Keep this page open to copy the details in step 2.",
+    "field": {
+      "first_name": "First name",
+      "last_name": "Last name",
+      "street": "Address",
+      "postal_code": "Postcode",
+      "city": "City",
+      "phone": "Phone",
+      "email": "Email"
+    },
+    "weight": "Parcel weight to enter: {{weight}}",
+    "senderPrivacy": "These details are shared with you only to create this label. Don't use them for anything else.",
+    "step3Help": "Enter your name and choose your delivery (home or pickup point), then pay for the label on the carrier website.",
+    "step4": "Download the label and send it here",
+    "step4Help": "Save the file provided by the carrier (PDF, PNG or JPEG), then fill in this form.",
+    "trackingHelp": "It's on the label and in the carrier's confirmation email.",
+    "after": "Next, the findr prints the label and drops off the parcel. You'll follow the shipment on this page."
   },
   "findrLabel": {
     "awaitingTitle": "Waiting for the label",
@@ -1892,7 +1914,7 @@
     "deadlinePassed": "The deadline of {{date}} has passed.",
     "text": "You buy the label on the website of the carrier of your choice, choose your delivery there (home or pickup point), then send it here.",
     "cta": "Provide the label",
-    "noShipFrom": "{{name}} first needs to enter their shipping address. We'll let you know as soon as they do.",
+    "noShipFrom": "{{name}} first needs to complete their shipping details (address, phone and email). We'll let you know as soon as they do.",
     "rejected": "{{name}} couldn't use the label. Send a new one before {{date}}.",
     "rejectedNoDate": "{{name}} couldn't use the label. Send a new one.",
     "countdown": "{{d}} d {{h}} h left.",
@@ -1993,9 +2015,9 @@
       "button": "Open the message"
     },
     "shipFrom": {
-      "title": "Add your shipping address",
-      "context": "So the label for your sales can be created",
-      "button": "Add my address"
+      "title": "Complete your shipping details",
+      "context": "Address, phone and email: so the label for your sales can be created",
+      "button": "Complete my details"
     },
     "stripe": {
       "title": "Finish your Stripe sign-up",
@@ -2092,7 +2114,11 @@
     "findrProposal": "findr’s proposal",
     "delivery": "Delivery",
     "openPhoto": "View the photo in full",
-    "kind": {"vente": "Sale", "proposition": "Proposal", "reservation": "Reservation"},
+    "kind": {
+      "vente": "Sale",
+      "proposition": "Proposal",
+      "reservation": "Reservation"
+    },
     "expand": "Details",
     "collapse": "Collapse",
     "aria": "Exchange summary",
@@ -2199,9 +2225,9 @@
         "action": "Post my search"
       },
       "shipFrom": {
-        "title": "Add your shipping address",
-        "help": "So we can create the label when you sell an item.",
-        "action": "Add my address"
+        "title": "Complete your shipping details",
+        "help": "Address, phone and email, only to create the label when you sell an item.",
+        "action": "Add my details"
       },
       "stripe": {
         "title": "Set up your payouts",

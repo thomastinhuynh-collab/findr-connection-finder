@@ -1,12 +1,14 @@
 // Parcours étiquette, vue buyr : ce que la carte de proposition et sa fenêtre de détail
 // doivent montrer après le paiement. Règles pures, partagées avec Mon espace.
 
+import { isShipFromComplete, type ShipFromSnapshot } from "../../supabase/functions/_shared/shipFrom";
+
 export interface BuyrLabelRow {
   payment_status?: string | null;
   label_provided_at?: string | null;
   label_deadline_at?: string | null;
   shipped_at?: string | null;
-  ship_from?: { street?: string | null; postal_code?: string | null; city?: string | null } | null;
+  ship_from?: ShipFromSnapshot | null;
 }
 
 export type BuyrLabelAction = "provide" | "rejected" | "waitingShipFrom";
@@ -17,8 +19,7 @@ const LABEL_STATUSES = ["paye_attente_etiquette", "etiquette_refusee"];
 export const isAwaitingBuyrLabel = (r?: BuyrLabelRow | null): boolean =>
   !!r && LABEL_STATUSES.includes(r.payment_status ?? "");
 
-export const hasShipFrom = (r?: BuyrLabelRow | null): boolean =>
-  !!(r?.ship_from?.street && r.ship_from.postal_code && r.ship_from.city);
+export const hasShipFrom = (r?: BuyrLabelRow | null): boolean => isShipFromComplete(r?.ship_from);
 
 /** Encadré d'action à afficher au buyr, ou null hors statuts d'étiquette. */
 export const buyrLabelAction = (r?: BuyrLabelRow | null): BuyrLabelAction | null => {

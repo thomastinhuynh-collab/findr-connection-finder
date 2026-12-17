@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useToast } from "@/hooks/use-toast";
-import { hasShipFrom, validateShipFrom, type ShipFromFields } from "@/lib/shipFrom";
+import { hasShipFrom, normalizeShipFromPhone, validateShipFrom, type ShipFromFields } from "@/lib/shipFrom";
 
 type Profile = {
   full_name?: string | null;
@@ -16,11 +16,13 @@ type Profile = {
   ship_from_street?: string | null;
   ship_from_postal_code?: string | null;
   ship_from_city?: string | null;
+  ship_from_phone?: string | null;
+  ship_from_email?: string | null;
 };
 
 export const SHIP_FROM_ANCHOR = "adresse-expedition";
 
-const fromProfile = (p: Profile): ShipFromFields => {
+const fromProfile = (p: Profile, defaultEmail = ""): ShipFromFields => {
   const [first = "", ...rest] = (p.full_name ?? "").trim().split(/\s+/);
   return {
     first_name: p.ship_from_first_name ?? first,
@@ -28,15 +30,17 @@ const fromProfile = (p: Profile): ShipFromFields => {
     street: p.ship_from_street ?? "",
     postal_code: p.ship_from_postal_code ?? "",
     city: p.ship_from_city ?? "",
+    phone: p.ship_from_phone ?? "",
+    email: p.ship_from_email ?? defaultEmail,
   };
 };
 
-const ShipFromCard = ({ profile, onSaved }: { profile: Profile; onSaved: () => void }) => {
+const ShipFromCard = ({ profile, defaultEmail = "", onSaved }: { profile: Profile; defaultEmail?: string; onSaved: () => void }) => {
   const { t } = useTranslation();
   const { toast } = useToast();
   const saved = hasShipFrom(profile);
   const [editing, setEditing] = useState(!saved);
-  const [fields, setFields] = useState<ShipFromFields>(() => fromProfile(profile));
+  const [fields, setFields] = useState<ShipFromFields>(() => fromProfile(profile, defaultEmail));
   const [touched, setTouched] = useState<Partial<Record<keyof ShipFromFields, boolean>>>({});
   const [saving, setSaving] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -52,7 +56,7 @@ const ShipFromCard = ({ profile, onSaved }: { profile: Profile; onSaved: () => v
   const valid = Object.keys(errors).length === 0;
 
   const save = async () => {
-    setTouched({ first_name: true, last_name: true, street: true, postal_code: true, city: true });
+    setTouched({ first_name: true, last_name: true, street: true, postal_code: true, city: true, phone: true, email: true });
     if (!valid) return;
     setSaving(true);
     const { error } = await supabase.rpc("update_ship_from", {
@@ -61,6 +65,8 @@ const ShipFromCard = ({ profile, onSaved }: { profile: Profile; onSaved: () => v
       _street: fields.street,
       _postal_code: fields.postal_code,
       _city: fields.city,
+      _phone: normalizeShipFromPhone(fields.phone),
+      _email: fields.email.trim(),
       _country: "FR",
     });
     setSaving(false);
@@ -115,9 +121,15 @@ const ShipFromCard = ({ profile, onSaved }: { profile: Profile; onSaved: () => v
               </Tooltip>
             </h3>
             {saved && !editing ? (
-              <p className="text-sm" style={{ color: "#4B5563" }}>
-                {profile.ship_from_first_name} {profile.ship_from_last_name?.toUpperCase()} — {profile.ship_from_street}, {profile.ship_from_postal_code} {profile.ship_from_city}
-              </p>
+              <>
+                <p className="text-sm" style={{ color: "#4B5563" }}>
+                  {profile.ship_from_first_name} {profile.ship_from_last_name?.toUpperCase()} — {profile.ship_from_street}, {profile.ship_from_postal_code} {profile.ship_from_city}
+                </p>
+                <p className="text-sm break-words" style={{ color: "#4B5563" }}>
+                  {profile.ship_from_phone} — {profile.ship_from_email}
+                </p>
+                <p className="text-xs mt-1" style={{ color: "#6B7280" }}>{t("shipFrom.privacy")}</p>
+              </>
             ) : (
               <>
                 {!saved && <span className="inline-block mt-1 rounded-full px-2.5 py-0.5 text-xs font-semibold" style={{ backgroundColor: "#FBF3E2", color: "#6B4F12", border: "1px solid #D9BB87" }}>{t("mySpace.account.shipToFill")}</span>}
@@ -127,7 +139,7 @@ const ShipFromCard = ({ profile, onSaved }: { profile: Profile; onSaved: () => v
           </div>
         </div>
         {saved && !editing && (
-          <Button variant="outline" className="min-h-11" onClick={() => { setFields(fromProfile(profile)); setEditing(true); }}>
+          <Button variant="outline" className="min-h-11" onClick={() => { setFields(fromProfile(profile, defaultEmail)); setEditing(true); }}>
             {t("shipFrom.edit")}
           </Button>
         )}
@@ -144,6 +156,9 @@ const ShipFromCard = ({ profile, onSaved }: { profile: Profile; onSaved: () => v
           <div className="sm:col-span-2">{field("street", { autoComplete: "street-address", maxLength: 120 })}</div>
           {field("postal_code", { autoComplete: "postal-code", inputMode: "numeric", maxLength: 5 })}
           {field("city", { autoComplete: "address-level2", maxLength: 80 })}
+          {field("phone", { type: "tel", autoComplete: "tel", inputMode: "tel", maxLength: 20, placeholder: "06 12 34 56 78" })}
+          {field("email", { type: "email", autoComplete: "email", inputMode: "email", maxLength: 254 })}
+          <p className="text-xs sm:col-span-2 rounded-lg px-3 py-2" style={{ color: "#070E42", backgroundColor: "#F5F0EA" }}>{t("shipFrom.privacy")}</p>
           <p className="text-xs sm:col-span-2" style={{ color: "#6B7280" }}>{t("shipFrom.countryFr")}</p>
           <div className="sm:col-span-2 flex gap-2 justify-end">
             {saved && (

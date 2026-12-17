@@ -12,6 +12,8 @@ import {
   shipFromNeededText,
 } from "../_shared/saleMessages.ts";
 
+import { SHIP_FROM_PROFILE_COLUMNS, shipFromSnapshot } from "../_shared/shipFrom.ts";
+
 const ADMIN_EMAIL = "thomas@findrapp.fr";
 
 Deno.serve(async (req) => {
@@ -110,18 +112,9 @@ Deno.serve(async (req) => {
         if (resFindr?.findr_id) {
           const { data: fp } = await admin
             .from("profiles")
-            .select("ship_from_first_name, ship_from_last_name, ship_from_street, ship_from_postal_code, ship_from_city, ship_from_country")
+            .select(SHIP_FROM_PROFILE_COLUMNS)
             .eq("user_id", resFindr.findr_id).maybeSingle();
-          if (fp?.ship_from_street && fp.ship_from_postal_code && fp.ship_from_city) {
-            shipFrom = {
-              first_name: fp.ship_from_first_name ?? "",
-              last_name: fp.ship_from_last_name ?? "",
-              street: fp.ship_from_street,
-              postal_code: fp.ship_from_postal_code,
-              city: fp.ship_from_city,
-              country: fp.ship_from_country ?? "FR",
-            };
-          }
+          shipFrom = shipFromSnapshot(fp as any);
         }
 
         const labelFlowEnabled = await loadLabelFlowEnabled(admin);

@@ -1728,32 +1728,37 @@
     "review": "Versement en revue — l'équipe findr vérifie le suivi avant tout versement automatique."
   },
   "shipFrom": {
-    "title": "Adresse d'expédition",
+    "title": "Coordonnées d'expédition",
     "description": "L'adresse depuis laquelle tu envoies tes objets vendus.",
-    "info": "Utilisée uniquement pour créer les étiquettes d'expédition de tes ventes. Elle n'est communiquée à l'acheteur qu'une fois sa commande payée, le temps de créer l'étiquette.",
+    "info": "Ton nom, ton adresse, ton téléphone et ton email d'expéditeur. Ils servent uniquement à créer les étiquettes d'expédition (bordereaux) de tes ventes.",
     "fields": {
       "first_name": "Prénom",
       "last_name": "Nom",
       "street": "Adresse",
       "postal_code": "Code postal",
-      "city": "Ville"
+      "city": "Ville",
+      "phone": "Téléphone",
+      "email": "Email"
     },
     "errors": {
       "first_name": "2 à 60 caractères : lettres, espaces, tirets et apostrophes.",
       "last_name": "2 à 60 caractères : lettres, espaces, tirets et apostrophes.",
       "street": "Indique une adresse de 3 à 120 caractères.",
       "postal_code": "Le code postal doit compter 5 chiffres.",
-      "city": "Indique une ville de 2 à 80 caractères."
+      "city": "Indique une ville de 2 à 80 caractères.",
+      "phone": "Indique un numéro français à 10 chiffres, par exemple 06 12 34 56 78.",
+      "email": "Indique une adresse email valide."
     },
     "countryFr": "Pays : France (seul pays disponible pour l'instant).",
     "save": "Enregistrer l'adresse",
     "edit": "Modifier",
     "cancel": "Annuler",
-    "saved": "Adresse d'expédition enregistrée",
-    "saveError": "Impossible d'enregistrer l'adresse. Vérifie les champs et réessaie.",
-    "gateTitle": "Ajoute ton adresse d'expédition",
-    "gateText": "Elle sert à créer l'étiquette d'envoi quand ton objet est acheté. Renseigne-la avant de faire ta première proposition.",
-    "gateCta": "Renseigner mon adresse"
+    "saved": "Coordonnées d'expédition enregistrées",
+    "saveError": "Impossible d'enregistrer tes coordonnées. Vérifie les champs et réessaie.",
+    "gateTitle": "Ajoute tes coordonnées d'expédition",
+    "gateText": "Adresse, téléphone et email : ils servent uniquement à créer l'étiquette d'envoi quand ton objet est acheté. Renseigne-les avant de faire une proposition.",
+    "gateCta": "Renseigner mes coordonnées",
+    "privacy": "Ces informations servent uniquement à créer l'étiquette d'expédition (bordereau d'envoi). Elles ne sont transmises au buyr qu'une fois sa commande payée, le temps de créer l'étiquette, et n'apparaissent jamais sur ton profil."
   },
   "parcelWeight": {
     "label": "Poids du colis, emballage compris",
@@ -1805,19 +1810,18 @@
     "title": "Fournis l'étiquette d'expédition",
     "deadline": "À envoyer avant le {{date}} (encore {{d}} j {{h}} h {{m}} min).",
     "deadlinePassed": "La date limite du {{date}} est dépassée.",
-    "noShipFrom": "Le findr n'a pas encore renseigné son adresse d'expédition. Nous te prévenons dès que c'est fait.",
-    "step1": "Achète l'étiquette sur le site du transporteur de ton choix",
+    "noShipFrom": "Le findr n'a pas encore renseigné toutes ses coordonnées d'expédition (adresse, téléphone et email). Nous lui avons demandé de le faire et nous te prévenons dès que c'est prêt : tu auras alors 3 jours pour fournir l'étiquette.",
+    "step1": "Ouvre le site du transporteur de ton choix",
     "externalLink": "(s'ouvre dans un nouvel onglet)",
-    "instructions": "Indique le poids annoncé par le findr ({{weight}}). L'expéditeur est le findr : utilise l'adresse ci-dessous. Le destinataire, c'est toi : choisis ta livraison (à domicile ou en point relais) sur le site du transporteur.",
     "weightUnknown": "non précisé",
-    "senderTitle": "Adresse de l'expéditeur (le findr)",
-    "copyAll": "Copier",
+    "senderTitle": "Expéditeur (le findr)",
+    "copyAll": "Tout copier",
     "copy": "Copier",
-    "copyLine": "Copier {{value}}",
+    "copyLine": "Copier {{label}}",
     "copied": "Copié",
-    "step2": "Télécharge l'étiquette",
-    "step2Help": "Enregistre le fichier de l'étiquette (PDF, PNG ou JPEG) une fois l'achat terminé.",
-    "step3": "Envoie-la ici",
+    "step2": "Renseigne l'expéditeur : c'est le findr",
+    "step2Help": "Recopie ces informations dans la partie « Expéditeur » du site du transporteur.",
+    "step3": "Renseigne le destinataire : c'est toi",
     "carrier": "Transporteur",
     "carrierPlaceholder": "Choisis le transporteur",
     "tracking": "Numéro de suivi",
@@ -1839,7 +1843,25 @@
       "pdf_refused": "Ce PDF n'est pas accepté. Exporte ton étiquette en image (PNG ou JPEG) ou réimprime-la en PDF.",
       "duplicate": "Ce numéro de suivi est déjà utilisé.",
       "old": "Ce numéro correspond à un envoi plus ancien."
-    }
+    },
+    "intro": "Tu achètes l'étiquette chez le transporteur, tu l'envoies ici, puis le findr dépose le colis. Suis ces 4 étapes.",
+    "step1Help": "Le site s'ouvre dans un nouvel onglet. Garde cette page ouverte pour copier les informations de l'étape 2.",
+    "field": {
+      "first_name": "Prénom",
+      "last_name": "Nom",
+      "street": "Adresse",
+      "postal_code": "Code postal",
+      "city": "Ville",
+      "phone": "Téléphone",
+      "email": "Email"
+    },
+    "weight": "Poids du colis à indiquer : {{weight}}",
+    "senderPrivacy": "Ces coordonnées te sont transmises uniquement pour créer cette étiquette. Ne les utilise pas pour autre chose.",
+    "step3Help": "Indique ton nom et choisis ta livraison (à domicile ou en point relais), puis paie l'étiquette sur le site du transporteur.",
+    "step4": "Télécharge l'étiquette et envoie-la ici",
+    "step4Help": "Enregistre le fichier fourni par le transporteur (PDF, PNG ou JPEG), puis remplis ce formulaire.",
+    "trackingHelp": "Il figure sur l'étiquette et dans l'email de confirmation du transporteur.",
+    "after": "Ensuite, le findr imprime l'étiquette et dépose le colis. Tu suivras l'envoi sur cette page."
   },
   "findrLabel": {
     "awaitingTitle": "En attente de l'étiquette",
@@ -1892,7 +1914,7 @@
     "deadlinePassed": "La date limite du {{date}} est dépassée.",
     "text": "Tu achètes l'étiquette sur le site du transporteur de ton choix, tu y choisis ta livraison (à domicile ou en point relais), puis tu l'envoies ici.",
     "cta": "Fournir l'étiquette",
-    "noShipFrom": "{{name}} doit d'abord renseigner son adresse d'expédition. Nous te prévenons dès que c'est fait.",
+    "noShipFrom": "{{name}} doit d'abord compléter ses coordonnées d'expédition (adresse, téléphone et email). Nous te prévenons dès que c'est fait.",
     "rejected": "{{name}} n'a pas pu utiliser l'étiquette. Envoie-en une nouvelle avant le {{date}}.",
     "rejectedNoDate": "{{name}} n'a pas pu utiliser l'étiquette. Envoie-en une nouvelle.",
     "countdown": "Encore {{d}} j {{h}} h.",
@@ -1993,9 +2015,9 @@
       "button": "Ouvrir le message"
     },
     "shipFrom": {
-      "title": "Renseigne ton adresse d'expédition",
-      "context": "Pour que l'étiquette de tes ventes puisse être créée",
-      "button": "Renseigner mon adresse"
+      "title": "Complète tes coordonnées d'expédition",
+      "context": "Adresse, téléphone et email : pour que l'étiquette de tes ventes puisse être créée",
+      "button": "Compléter mes coordonnées"
     },
     "stripe": {
       "title": "Termine ton inscription Stripe",
@@ -2092,7 +2114,11 @@
     "findrProposal": "Proposition du findr",
     "delivery": "Livraison",
     "openPhoto": "Voir la photo en grand",
-    "kind": {"vente": "Vente", "proposition": "Proposition", "reservation": "Réservation"},
+    "kind": {
+      "vente": "Vente",
+      "proposition": "Proposition",
+      "reservation": "Réservation"
+    },
     "expand": "Détails",
     "collapse": "Replier",
     "aria": "Résumé de l'échange",
@@ -2199,9 +2225,9 @@
         "action": "Poster ma recherche"
       },
       "shipFrom": {
-        "title": "Renseigne ton adresse d'expédition",
-        "help": "Pour qu'on génère l'étiquette quand tu vends un objet.",
-        "action": "Ajouter mon adresse"
+        "title": "Complète tes coordonnées d'expédition",
+        "help": "Adresse, téléphone et email, uniquement pour créer l'étiquette quand tu vends un objet.",
+        "action": "Ajouter mes coordonnées"
       },
       "stripe": {
         "title": "Configure tes versements",

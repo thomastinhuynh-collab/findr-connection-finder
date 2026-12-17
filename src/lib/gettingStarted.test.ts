@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { buildStartSteps, shouldShowStartCard, startStepIds, START_STEP_PATHS } from "./gettingStarted";
 
 const EMPTY = { onboarding_goal: "both", stripe_onboarding_complete: false };
-const ADDRESS = { ship_from_street: "1 rue de Paris", ship_from_postal_code: "75001", ship_from_city: "Paris" };
+const ADDRESS = { ship_from_street: "1 rue de Paris", ship_from_postal_code: "75001", ship_from_city: "Paris", ship_from_phone: "0612345678", ship_from_email: "a@b.fr" };
 
 describe("Pour bien démarrer : étapes par objectif", () => {
   it("buyr : seulement la première recherche", () => {

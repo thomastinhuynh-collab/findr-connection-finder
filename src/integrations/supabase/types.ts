@@ -381,8 +381,10 @@ export type Database = {
           preferred_relay_point: Json | null
           ship_from_city: string | null
           ship_from_country: string
+          ship_from_email: string | null
           ship_from_first_name: string | null
           ship_from_last_name: string | null
+          ship_from_phone: string | null
           ship_from_postal_code: string | null
           ship_from_street: string | null
           ship_from_updated_at: string | null
@@ -412,8 +414,10 @@ export type Database = {
           preferred_relay_point?: Json | null
           ship_from_city?: string | null
           ship_from_country?: string
+          ship_from_email?: string | null
           ship_from_first_name?: string | null
           ship_from_last_name?: string | null
+          ship_from_phone?: string | null
           ship_from_postal_code?: string | null
           ship_from_street?: string | null
           ship_from_updated_at?: string | null
@@ -442,8 +446,10 @@ export type Database = {
           preferred_relay_point?: Json | null
           ship_from_city?: string | null
           ship_from_country?: string
+          ship_from_email?: string | null
           ship_from_first_name?: string | null
           ship_from_last_name?: string | null
+          ship_from_phone?: string | null
           ship_from_postal_code?: string | null
           ship_from_street?: string | null
           ship_from_updated_at?: string | null
@@ -1192,8 +1198,10 @@ export type Database = {
           preferred_relay_point: Json | null
           ship_from_city: string | null
           ship_from_country: string
+          ship_from_email: string | null
           ship_from_first_name: string | null
           ship_from_last_name: string | null
+          ship_from_phone: string | null
           ship_from_postal_code: string | null
           ship_from_street: string | null
           ship_from_updated_at: string | null
@@ -1287,17 +1295,31 @@ export type Database = {
         Args: { _enabled: boolean }
         Returns: boolean
       }
-      update_ship_from: {
-        Args: {
-          _city: string
-          _country?: string
-          _first_name: string
-          _last_name: string
-          _postal_code: string
-          _street: string
-        }
-        Returns: undefined
-      }
+      update_ship_from:
+        | {
+            Args: {
+              _city: string
+              _country?: string
+              _first_name: string
+              _last_name: string
+              _postal_code: string
+              _street: string
+            }
+            Returns: undefined
+          }
+        | {
+            Args: {
+              _city: string
+              _country?: string
+              _email: string
+              _first_name: string
+              _last_name: string
+              _phone: string
+              _postal_code: string
+              _street: string
+            }
+            Returns: undefined
+          }
       withdraw_proposal: { Args: { _proposal_id: string }; Returns: undefined }
     }
     Enums: {
