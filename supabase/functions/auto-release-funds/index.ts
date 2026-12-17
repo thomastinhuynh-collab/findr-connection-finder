@@ -9,7 +9,7 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { isAuthorizedCron } from "../_shared/cronAuth.ts";
 import Stripe from "npm:stripe@18";
 import { releaseFundsForReservation } from "../_shared/payout.ts";
-import { SHIP_FROM_INCOMPLETE_FILTER, SHIP_FROM_PROFILE_COLUMNS, shipFromSnapshot } from "../_shared/shipFrom.ts";
+import { isShipFromComplete, SHIP_FROM_INCOMPLETE_FILTER, SHIP_FROM_PROFILE_COLUMNS, shipFromSnapshot } from "../_shared/shipFrom.ts";
 import { recheckUnrecognizedTracking } from "../_shared/trackingVerification.ts";
 import { checkTracking } from "../_shared/track17.ts";
 import { applyShipmentDetection, planShipmentDetection } from "../_shared/shipmentDetection.ts";
@@ -234,7 +234,7 @@ Deno.serve(async (req) => {
         // Mise à jour conditionnelle : un seul passage prévient le buyr.
         const { data: updated } = await admin
           .from("reservations")
-          .update({ ship_from: shipFrom, label_deadline_at: labelDeadlineAt(shipFrom, Date.now()) })
+          .update({ ship_from: shipFrom, label_deadline_at: labelDeadlineAt(shipFrom, Date.now()), label_reminder_24h_at: null, label_reminder_48h_at: null })
           .eq("id", reservation.id).eq("payment_status", AWAITING_LABEL).or(SHIP_FROM_INCOMPLETE_FILTER)
           .select("id").maybeSingle();
         if (!updated) continue;
@@ -258,9 +258,12 @@ Deno.serve(async (req) => {
     let labelReminders = 0;
     let labelExpired = 0;
     const { data: labelPending } = await admin.from("reservations")
-      .select("id, buyr_id, findr_id, proposal_id, payment_status, stripe_payment_intent_id, total_buyr_amount, accepted_at, label_deadline_at, label_reminder_24h_at, label_reminder_48h_at")
+      .select("id, buyr_id, findr_id, proposal_id, payment_status, stripe_payment_intent_id, total_buyr_amount, accepted_at, label_deadline_at, label_reminder_24h_at, label_reminder_48h_at, ship_from")
       .in("payment_status", [AWAITING_LABEL, LABEL_REJECTED]).not("label_deadline_at", "is", null);
     for (const r of labelPending ?? []) {
+      // Copie sans téléphone ni email (vente payée avant l'ajout de ces champs) : le buyr ne peut pas
+      // créer l'étiquette, donc ni rappel ni annulation ; l'étape 4 rouvre un délai complet.
+      if (r.payment_status === AWAITING_LABEL && !isShipFromComplete(r.ship_from as any)) continue;
       const action = planLabelDeadline(r, Date.now());
       if (!action) continue;
       const link = `/transaction/${r.id}`;

@@ -201,7 +201,7 @@ export const FindrDropOffCard = ({
             <div className="flex flex-wrap items-center gap-2 rounded-lg p-3 text-sm" style={{ backgroundColor: CREAM }}>
               <span style={{ color: "#666666" }}>{t("findrLabel.trackingLabel")}</span>
               <span className="font-semibold" style={{ color: NAVY }}>{labelTrackingNumber}</span>
-              <Button type="button" size="sm" variant="outline" onClick={copy} aria-label={t("labelFlow.copyLine", { value: labelTrackingNumber })}>
+              <Button type="button" size="sm" variant="outline" onClick={copy} aria-label={t("labelFlow.copyLine", { label: labelTrackingNumber })}>
                 {copied ? t("labelFlow.copied") : t("labelFlow.copy")}
               </Button>
               <span aria-live="polite" className="sr-only">{copied ? t("labelFlow.copied") : ""}</span>
