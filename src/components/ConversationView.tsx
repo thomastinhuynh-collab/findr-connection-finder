@@ -838,22 +838,8 @@ const ConversationView = ({ searchId, withUserId, embedded = false, onDeleted }:
                                     : "0 1px 3px rgba(0,0,0,0.04)",
                                 }}
                               >
-                                {hasImages && !isHidden && renderImages()}
-                                <div className="px-4 py-2.5">
-                                  {isHidden && (
-                                    <p className="text-sm italic" style={{ color: isMine ? "#FFFFFF" : "#4B5563" }}>
-                                      {t("messageReport.hidden")}
-                                    </p>
-                                  )}
-                                  {hasText && (
-                                    <p className="text-sm whitespace-pre-wrap break-words leading-relaxed">
-                                      {msg.content}
-                                    </p>
-                                  )}
                                   <div
-                                    className={`flex items-center gap-1 ${hasText || !hasImages ? "mt-1" : ""} ${
-                                      isMine ? "justify-end" : "justify-start"
-                                    }`}
+                                    className="flex items-center justify-end gap-1 px-4 pt-2.5 pb-1"
                                   >
                                     <span
                                       className="text-xs"
@@ -867,12 +853,12 @@ const ConversationView = ({ searchId, withUserId, embedded = false, onDeleted }:
                                       <DropdownMenu>
                                         <DropdownMenuTrigger asChild>
                                           <button type="button" aria-label={t("messageReport.moreActions")} onFocus={(e) => { reportTriggerRef.current = e.currentTarget; }}
-                                            className="-my-3 -mr-2 inline-flex h-11 w-11 items-center justify-center rounded-full text-base leading-none hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                            className="-my-3 -mr-2 inline-flex h-11 w-11 items-center justify-center rounded-full text-xs leading-none hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                             style={{ color: "#4B5563" }}>
                                             <span aria-hidden="true">⋯</span>
                                           </button>
                                         </DropdownMenuTrigger>
-                                        <DropdownMenuContent align="start">
+                                        <DropdownMenuContent align="end">
                                           <DropdownMenuItem className="min-h-[44px]" onSelect={() => setReportTarget({ id: msg.id, content: msg.content })}>
                                             {t("messageReport.reportAction")}
                                           </DropdownMenuItem>
@@ -886,6 +872,19 @@ const ConversationView = ({ searchId, withUserId, embedded = false, onDeleted }:
                                         <Check className="w-3.5 h-3.5" style={{ color: "rgba(255,255,255,0.6)" }} />
                                       ))}
                                   </div>
+                                {hasImages && !isHidden && renderImages()}
+                                <div className="px-4 pb-2.5">
+                                  {isHidden && (
+                                    <p className="text-sm italic" style={{ color: isMine ? "#FFFFFF" : "#4B5563" }}>
+                                      {t("messageReport.hidden")}
+                                    </p>
+                                  )}
+                                  {hasText && (
+                                    <p className="text-sm whitespace-pre-wrap break-words leading-relaxed">
+                                      {msg.content}
+                                    </p>
+                                  )}
+
                                 </div>
                               </div>
                             </motion.div>
