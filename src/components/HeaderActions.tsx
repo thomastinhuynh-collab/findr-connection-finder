@@ -127,21 +127,11 @@ const HeaderActions = ({ variant = "navy", favorites = false }: HeaderActionsPro
 
   const badge = (count: number) => (
     <span
+      className="navigation-counter navigation-counter-notification"
       style={{
         position: "absolute",
         top: -2,
         right: -2,
-        minWidth: 17,
-        height: 17,
-        padding: "0 4px",
-        borderRadius: 999,
-        background: "#E05A47",
-        color: "#fff",
-        fontSize: 10,
-        fontWeight: 600,
-        display: "inline-flex",
-        alignItems: "center",
-        justifyContent: "center",
       }}
     >
       {count > 9 ? "9+" : count}
@@ -174,8 +164,8 @@ const HeaderActions = ({ variant = "navy", favorites = false }: HeaderActionsPro
         {unreadExchanges > 0 && (
           <span
             aria-hidden="true"
-            style={{ position: "absolute", top: 2, right: 0, minWidth: 18, height: 18, padding: "0 4px", borderRadius: 999,
-              background: GOLD, color: NAVY, fontSize: 12, fontWeight: 700, display: "inline-flex", alignItems: "center", justifyContent: "center" }}
+            className="navigation-counter bg-accent text-accent-foreground"
+            style={{ position: "absolute", top: 2, right: 0 }}
           >
             {unreadExchanges > 9 ? "9+" : unreadExchanges}
           </span>

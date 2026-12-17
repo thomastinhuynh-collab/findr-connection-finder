@@ -50,6 +50,9 @@
     --destructive: 0 84% 60%;
     --destructive-foreground: 42 33% 94%;
 
+    --notification-counter: 7.45098 71.16279% 57.84314%; /* Existing notification red #E05A47 */
+    --notification-counter-foreground: 0 0% 100%;
+
     --border: 224 20% 80%;
     --input: 224 20% 85%;
     --ring: 233 81% 14%;
@@ -179,6 +182,29 @@
 }
 
 @layer components {
+  .navigation-counter {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 2px;
+    border-radius: 9999px;
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .navigation-counter-notification {
+    background-color: hsl(var(--notification-counter));
+    color: hsl(var(--notification-counter-foreground));
+  }
+
   .search-card-title {
     font-family: 'Playfair Display', serif;
     font-weight: 500;
