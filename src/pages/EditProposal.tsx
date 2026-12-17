@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
 import ParcelWeightField from "@/components/ParcelWeightField";
+import { getSearchConditionLabelKey } from "@/lib/searchCondition";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -36,6 +37,8 @@ interface ProposalData {
 }
 
 interface SearchData {
+  condition: string | null;
+  description: string | null;
   id: string;
   title: string;
   budget_min: number | null;
@@ -75,6 +78,7 @@ const EditProposal = () => {
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const requestedConditionKey = search ? getSearchConditionLabelKey(search) : null;
   const isPremium = userProfile?.is_premium || false;
   const parsedPrice = parsePrice(price);
   const priceNum = Number.isNaN(parsedPrice) ? 0 : parsedPrice;
@@ -155,7 +159,7 @@ const EditProposal = () => {
     // Fetch search data
     const { data: searchData } = await supabase
       .from("searches")
-      .select("id, title, budget_min, budget_max, user_id")
+      .select("id, title, budget_min, budget_max, user_id, condition, description")
       .eq("id", proposalData.search_id)
       .maybeSingle();
 
@@ -499,6 +503,9 @@ const EditProposal = () => {
                 value={brand}
                 onChange={(e) => setBrand(e.target.value)}
               />
+              <p className="mt-2 text-xs text-muted-foreground">
+                {t("proposalForm.requestedItem", { title: search.title })}
+              </p>
             </div>
 
             {/* Condition */}
@@ -519,6 +526,11 @@ const EditProposal = () => {
                   ))}
                 </SelectContent>
               </Select>
+              {requestedConditionKey && (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  {t("proposalForm.requestedCondition", { condition: t(requestedConditionKey) })}
+                </p>
+              )}
             </div>
 
             <ParcelWeightField value={parcelWeight} onChange={setParcelWeight} />

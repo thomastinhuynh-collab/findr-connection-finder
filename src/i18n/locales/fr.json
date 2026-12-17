@@ -1080,6 +1080,8 @@
     "price": "Prix proposé",
     "budgetIs": "Le budget du buyr est de {{budget}}",
     "brand": "Marque",
+    "requestedItem": "Objet recherché par le buyr : {{title}}",
+    "requestedCondition": "État souhaité par le buyr : {{condition}}",
     "brandPlaceholder": "Ex : Levi’s, Schott, Sans marque…",
     "condition": "État de l’objet",
     "selectCondition": "Sélectionne l’état",

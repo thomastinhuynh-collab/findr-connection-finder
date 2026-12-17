@@ -1080,6 +1080,8 @@
     "price": "Proposed price",
     "budgetIs": "The buyr’s budget is {{budget}}",
     "brand": "Brand",
+    "requestedItem": "Item wanted by the buyr: {{title}}",
+    "requestedCondition": "Condition wanted by the buyr: {{condition}}",
     "brandPlaceholder": "E.g. Levi’s, Schott, Unbranded…",
     "condition": "Item condition",
     "selectCondition": "Select the condition",
