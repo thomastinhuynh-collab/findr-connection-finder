@@ -7,8 +7,9 @@ import { useAuth } from "@/hooks/useAuth";
 import { useMyProfile } from "@/hooks/useMyProfile";
 import { RowSkeletons } from "@/components/MySpaceStates";
 import {
-  ONBOARDING_GOALS, DEFAULT_ONBOARDING_GOAL, LATER_ONBOARDING_GOAL, LATER_DESTINATION, welcomeDestination, type OnboardingGoal,
+  ONBOARDING_GOALS, DEFAULT_ONBOARDING_GOAL, LATER_ONBOARDING_GOAL, LATER_DESTINATION, welcomeDestination, needsShipFromStep, type OnboardingGoal,
 } from "@/lib/onboarding";
+import ShipFromCard from "@/components/ShipFromCard";
 
 const NAVY = "#070E42";
 const GOLD = "#D9BB87";
@@ -24,8 +25,10 @@ const Welcome = () => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(false);
   const [done, setDone] = useState(false);
+  /** Destination en attente pendant l'étape des coordonnées d'expédition. */
+  const [shipFromNext, setShipFromNext] = useState<string | null>(null);
 
-  const save = async (value: OnboardingGoal, destination: string) => {
+  const save = async (value: OnboardingGoal, destination: string, askShipFrom = false) => {
     if (!user || saving) return;
     setSaving(true);
     setError(false);
@@ -33,6 +36,7 @@ const Welcome = () => {
     setSaving(false);
     if (failed) { setError(true); return; }
     setDone(true);
+    if (askShipFrom && needsShipFromStep(value, profile)) { setShipFromNext(destination); window.scrollTo(0, 0); return; }
     navigate(destination, { replace: true });
   };
 
@@ -43,7 +47,25 @@ const Welcome = () => {
     <div className="min-h-screen" style={{ backgroundColor: "#F5F1E8" }}>
       <main className="px-4 pt-28 pb-16 sm:px-6">
         <div className="mx-auto w-full max-w-xl rounded-2xl bg-white p-6 sm:p-8" style={{ border: "1px solid #E5E1D8", color: NAVY }}>
-          {!profile ? <RowSkeletons /> : (
+          {!profile ? <RowSkeletons /> : shipFromNext ? (
+            <>
+              <p className="text-[13px] font-semibold uppercase tracking-[0.08em]" style={{ color: "#6B4F12" }}>{t("welcome.shipFrom.eyebrow")}</p>
+              <h1 className="font-display mt-1 text-3xl font-bold">{t("welcome.shipFrom.title")}</h1>
+              <p className="mt-2 mb-5 text-sm" style={{ color: "#4B5563" }}>{t("welcome.shipFrom.intro")}</p>
+              <ShipFromCard profile={profile} defaultEmail={user?.email ?? ""} onSaved={() => navigate(shipFromNext, { replace: true })} />
+              <div className="flex flex-col items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => navigate(shipFromNext, { replace: true })}
+                  className="min-h-11 rounded-sm px-3 text-sm font-medium underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                  style={{ color: NAVY, outlineColor: NAVY }}
+                >
+                  {t("welcome.shipFrom.later")}
+                </button>
+                <p className="text-center text-xs" style={{ color: "#6B7280" }}>{t("welcome.shipFrom.laterHint")}</p>
+              </div>
+            </>
+          ) : (
             <>
               <p className="text-[13px] font-semibold uppercase tracking-[0.08em]" style={{ color: "#6B4F12" }}>{t("welcome.eyebrow")}</p>
               <h1 className="font-display mt-1 text-3xl font-bold">
@@ -92,7 +114,7 @@ const Welcome = () => {
                 <button
                   type="button"
                   disabled={saving}
-                  onClick={() => save(goal, welcomeDestination(goal))}
+                  onClick={() => save(goal, welcomeDestination(goal), true)}
                   className="min-h-12 w-full rounded-full px-6 text-[15px] font-semibold disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                   style={{ backgroundColor: NAVY, color: "#fff", outlineColor: NAVY }}
                 >

@@ -106,3 +106,9 @@
 - [x] Étapes du bordereau côté buyr réécrites en 4 étapes, chaque information de l'expéditeur copiable.
 - [x] 459 tests et compilation OK ; formulaire et étapes vérifiés à 394 et 1280 px avec des données simulées.
 - [ ] Vente en cours avec Olga : le findr doit compléter son téléphone et son email ; la mise à jour côté Olga passe par la tâche horaire, non déclenchée ici.
+
+# Coordonnées complètes avant une proposition
+
+- [x] Proposition impossible sans coordonnées complètes : page de recherche, page de proposition (lien direct) et serveur.
+- [x] Écran de bienvenue : étape 2 « Tes coordonnées d'expédition » pour « findr » et « Les deux », avec « Plus tard ».
+- [x] 461 tests et compilation OK ; vérifié à 394 et 1280 px avec un profil simulé, sans rien enregistrer.

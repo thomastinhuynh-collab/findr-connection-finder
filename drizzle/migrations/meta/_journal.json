@@ -288,6 +288,13 @@
       "when": 1797517760902,
       "tag": "0040_ship_from_phone_email",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1797519730979,
+      "tag": "0041_guard_proposal_ship_from",
+      "breakpoints": true
     }
   ]
 }

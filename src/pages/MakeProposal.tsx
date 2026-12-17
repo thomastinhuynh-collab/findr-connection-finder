@@ -27,6 +27,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { compressAndValidate, oversizedDescription } from "@/lib/fileValidation";
 import { useTranslation } from "react-i18next";
+import { hasShipFrom } from "@/lib/shipFrom";
+import { SHIP_FROM_SETTINGS_PATH } from "@/lib/mySpaceSections";
 
 interface SearchData {
   brand: string | null;
@@ -73,6 +75,8 @@ const MakeProposal = () => {
   const [search, setSearch] = useState<SearchData | null>(null);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  /** null tant que le profil n'est pas lu ; false = coordonnées d'expédition incomplètes. */
+  const [shipFromReady, setShipFromReady] = useState<boolean | null>(null);
 
   const requestedBrand = normalizeSearchBrand(search?.brand);
   const requestedConditionKey = search ? getSearchConditionLabelKey(search) : null;
@@ -134,13 +138,10 @@ const MakeProposal = () => {
   const fetchUserProfile = async () => {
     if (!user) return;
     
-    const { data } = await supabase
-      .from("profiles")
-      .select("is_premium, xp_points")
-      .eq("user_id", user.id)
-      .maybeSingle();
-    
-    setUserProfile(data);
+    // Profil privé : les coordonnées d'expédition ne sont lisibles que par `get_my_profile()`.
+    const { data } = await supabase.rpc("get_my_profile");
+    setUserProfile(data as any);
+    setShipFromReady(hasShipFrom(data as any));
   };
 
   const formatBudget = (min: number | null, max: number | null) => {
@@ -305,6 +306,10 @@ const MakeProposal = () => {
       navigate(proposalSentUrl(id!, search.user_id), { replace: true });
     } catch (error) {
       console.error("Error submitting proposal:", error);
+      if (String((error as any)?.message ?? "").includes("ship_from_incomplete")) {
+        setShipFromReady(false);
+        return;
+      }
       toast({
         title: "Erreur",
         description: "Impossible d'envoyer la proposition. Réessaie.",
@@ -315,12 +320,35 @@ const MakeProposal = () => {
     }
   };
 
-  if (authLoading || loading) {
+  if (authLoading || loading || (search && shipFromReady === null)) {
     return (
       <div className="min-h-screen bg-background">
         <Navbar />
         <main className="pt-24 pb-16 flex items-center justify-center">
           <Loader2 className="w-12 h-12 animate-spin text-primary" />
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  if (search && shipFromReady === false) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Navbar />
+        <main className="pt-24 pb-16">
+          <div className="container mx-auto max-w-md px-4 text-center">
+            <h1 className="text-2xl font-serif font-bold text-primary mb-3">{t("shipFrom.gateTitle")}</h1>
+            <p className="text-sm text-muted-foreground mb-6">{t("shipFrom.gateText")}</p>
+            <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
+              <Button className="min-h-11" onClick={() => navigate(SHIP_FROM_SETTINGS_PATH)} style={{ backgroundColor: "#070E42", color: "#F5F0EA" }}>
+                {t("shipFrom.gateCta")}
+              </Button>
+              <Button className="min-h-11" variant="outline" onClick={() => navigate(`/recherche/${id}`)}>
+                {t("searchDetail.later")}
+              </Button>
+            </div>
+          </div>
         </main>
         <Footer />
       </div>

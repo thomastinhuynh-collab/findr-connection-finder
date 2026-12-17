@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { shouldShowWelcome, isRecentAccount, welcomeDestination, LATER_ONBOARDING_GOAL, DEFAULT_ONBOARDING_GOAL } from "./onboarding";
+import { shouldShowWelcome, isRecentAccount, welcomeDestination, needsShipFromStep, LATER_ONBOARDING_GOAL, DEFAULT_ONBOARDING_GOAL } from "./onboarding";
 
 const NOW = new Date("2026-12-09T12:00:00Z").getTime();
 const ago = (h: number) => new Date(NOW - h * 3600_000).toISOString();
@@ -32,5 +32,20 @@ describe("écran de bienvenue : règle d'affichage", () => {
     expect(welcomeDestination("findr")).toBe("/mon-espace");
     expect(LATER_ONBOARDING_GOAL).toBe("both");
     expect(DEFAULT_ONBOARDING_GOAL).toBe("buyr");
+  });
+});
+
+describe("écran de bienvenue : étape des coordonnées d'expédition", () => {
+  const complete = { ship_from_street: "1 rue de Paris", ship_from_postal_code: "75001", ship_from_city: "Paris", ship_from_phone: "0612345678", ship_from_email: "a@b.fr" };
+  it("findr et both sans coordonnées complètes : étape proposée", () => {
+    expect(needsShipFromStep("findr", {})).toBe(true);
+    expect(needsShipFromStep("both", null)).toBe(true);
+    expect(needsShipFromStep("findr", { ...complete, ship_from_phone: null })).toBe(true);
+    expect(needsShipFromStep("findr", { ...complete, ship_from_email: "" })).toBe(true);
+  });
+  it("buyr : jamais ; coordonnées déjà complètes : jamais", () => {
+    expect(needsShipFromStep("buyr", {})).toBe(false);
+    expect(needsShipFromStep("findr", complete)).toBe(false);
+    expect(needsShipFromStep("both", complete)).toBe(false);
   });
 });

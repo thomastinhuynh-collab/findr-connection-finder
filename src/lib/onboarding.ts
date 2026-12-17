@@ -1,4 +1,5 @@
 // Écran de bienvenue : règle d'affichage et destinations, sans accès aux données.
+import { hasShipFrom } from "@/lib/shipFrom";
 export type OnboardingGoal = "buyr" | "findr" | "both";
 export const ONBOARDING_GOALS: OnboardingGoal[] = ["buyr", "findr", "both"];
 export const DEFAULT_ONBOARDING_GOAL: OnboardingGoal = "buyr";
@@ -28,3 +29,7 @@ export function shouldShowWelcome(s: OnboardingState, now = Date.now()): boolean
 /** Page ouverte après « Continuer ». */
 export const welcomeDestination = (goal: OnboardingGoal) => (goal === "findr" ? "/mon-espace" : "/poster");
 export const LATER_DESTINATION = "/mon-espace";
+
+/** Après le choix, un futur findr (« findr » ou « both ») est invité à saisir ses coordonnées d'expédition, sauf si elles sont déjà complètes. */
+export const needsShipFromStep = (goal: OnboardingGoal, profile: Parameters<typeof hasShipFrom>[0]) =>
+  goal !== "buyr" && !hasShipFrom(profile);

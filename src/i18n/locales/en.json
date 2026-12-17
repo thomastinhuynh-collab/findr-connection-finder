@@ -2259,7 +2259,14 @@
     "continue": "Continue",
     "saving": "Saving…",
     "later": "Later",
-    "error": "Your choice couldn't be saved. Check your connection and try again."
+    "error": "Your choice couldn't be saved. Check your connection and try again.",
+    "shipFrom": {
+      "eyebrow": "Step 2 of 2",
+      "title": "Your shipping details",
+      "intro": "To make a proposal, your details must be complete: first name, last name, address, phone and email. They are used only to create the shipping label when your item is bought.",
+      "later": "Later",
+      "laterHint": "You can add them at any time in Settings. You'll be asked for them before your first proposal."
+    }
   },
   "accountMenu": {
     "title": "My account",
