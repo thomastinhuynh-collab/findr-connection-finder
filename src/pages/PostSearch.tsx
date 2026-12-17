@@ -1,3 +1,4 @@
+import { normalizeSearchBrand } from "@/lib/searchBrand";
 import { SHOW_SEARCH_DEADLINE } from "@/lib/featureFlags";
 import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
@@ -39,6 +40,7 @@ const PostSearch = () => {
   const [imagePreviews, setImagePreviews] = useState<string[]>([]);
   const [formData, setFormData] = useState({
     title: "",
+    brand: "",
     description: "",
     category: "",
     subcategory: "",
@@ -142,6 +144,7 @@ const PostSearch = () => {
       const { error } = await supabase.from("searches").insert({
         user_id: user.id,
         title: formData.title,
+        brand: normalizeSearchBrand(formData.brand),
         description: formData.description.trim() || null,
         condition: formData.condition || null,
         category: formData.category,
@@ -270,6 +273,22 @@ const PostSearch = () => {
                     />
                     <p style={{ fontSize: "11px", color: "#9A8F84", marginTop: "4px" }}>
                        {t("postSearch.objectHint")}
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="search-brand">{t("postSearch.brand")}</Label>
+                    <Input
+                      id="search-brand"
+                      placeholder={t("postSearch.brandPlaceholder")}
+                      value={formData.brand}
+                      onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
+                      maxLength={100}
+                      className="h-12"
+                      aria-describedby="search-brand-hint"
+                    />
+                    <p id="search-brand-hint" className="text-xs text-muted-foreground">
+                      {t("postSearch.brandHint")}
                     </p>
                   </div>
 

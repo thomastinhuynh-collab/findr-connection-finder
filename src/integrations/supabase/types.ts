@@ -812,6 +812,7 @@ export type Database = {
       }
       searches: {
         Row: {
+          brand: string | null
           budget_max: number | null
           budget_min: number | null
           category: string
@@ -833,6 +834,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          brand?: string | null
           budget_max?: number | null
           budget_min?: number | null
           category: string
@@ -853,6 +855,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          brand?: string | null
           budget_max?: number | null
           budget_min?: number | null
           category?: string

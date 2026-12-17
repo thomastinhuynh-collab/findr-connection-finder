@@ -85,3 +85,9 @@
 - [x] Signalements (règles, limite horaire, capture, email à l'équipe) et page /admin/signalements.
 - [x] Bouton « ⋯ », fenêtre/feuille de signalement, avertissement avant l'envoi, FR/EN et tests.
 - [ ] Suspension de compte : aucune action existante, bouton non affiché ; attend une décision de Thomas.
+
+# Marque souhaitée
+
+- [x] Ajouter une marque facultative aux recherches, sans remplir les anciennes à leur place.
+- [x] Permettre la saisie et la modification, rappeler la marque renseignée dans les deux formulaires de proposition.
+- [x] Compilation OK, 451 tests réussis ; publication et modification simulées, rappels vérifiés à 394 et 1280 px ; aucune recherche réelle modifiée.
