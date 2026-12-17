@@ -76,3 +76,19 @@ describe("suivi du colis dans la conversation", () => {
     expect(exchangeCardState({ ...base, iAmBuyr: true, reservations: [r] })!.awaitingReceipt).toBe(false);
   });
 });
+
+describe("proposition refusée", () => {
+  const rejected = { id: "p1", status: "rejected", proposed_price: 750, created_at: "2026-12-17T13:05:00Z" };
+  it("findr : statut refusé et « Faire une nouvelle proposition » tant que la recherche est ouverte", () => {
+    const c = exchangeCardState({ iAmBuyr: false, searchId: "s", searchOpen: true, proposals: [rejected], reservations: [] })!;
+    expect(c.rejected).toBe(true);
+    expect(c.action).toEqual({ key: "newProposal", href: "/proposition/s" });
+    expect(c.withdrawableId ?? null).toBeNull();
+  });
+  it("recherche fermée ou côté buyr : aucun bouton", () => {
+    expect(exchangeCardState({ iAmBuyr: false, searchId: "s", searchOpen: false, proposals: [rejected], reservations: [] })!.action).toBeNull();
+    const buyr = exchangeCardState({ iAmBuyr: true, searchId: "s", searchOpen: true, proposals: [rejected], reservations: [] })!;
+    expect(buyr.rejected).toBe(true);
+    expect(buyr.action).toBeNull();
+  });
+});

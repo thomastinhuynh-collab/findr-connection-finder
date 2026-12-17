@@ -76,7 +76,9 @@ describe("Mon espace : une seule page et anciens liens", () => {
       expect(src).not.toContain("onglet=propositions");
       expect(src).not.toContain("section=propositions");
     }
-    expect(fs.readFileSync("supabase/functions/stripe-webhook/index.ts", "utf8")).toContain('link: "/messagerie"');
+    // Proposition non retenue : la notification ouvre la conversation concernée.
+    expect(fs.readFileSync("supabase/functions/stripe-webhook/index.ts", "utf8")).toContain("`/messagerie/${reservation.search_id}?with=${reservation.buyr_id}`");
+    expect(fs.readFileSync("src/components/ProposalList.tsx", "utf8")).toContain("_link: `/messagerie/${searchId}?with=${searchOwnerId}`");
   });
   it("chiffre d'« Aujourd'hui » : actions hors messages + échanges non lus", () => {
     const items = [{ key: "a", kind: "label", deadline: null }, { key: "m1", kind: "message", deadline: null }, { key: "m2", kind: "message", deadline: null }] as any;

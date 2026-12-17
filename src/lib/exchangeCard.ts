@@ -16,7 +16,7 @@ export interface CardReservation extends SaleStepRow {
   tracking_number?: string | null; carrier?: string | null; label_tracking_number?: string | null; label_carrier?: string | null;
 }
 
-export type CardActionKey = "pay" | "provideLabel" | "confirmReceipt" | "viewLabel" | "viewSale" | "viewProposal" | "editProposal";
+export type CardActionKey = "pay" | "provideLabel" | "confirmReceipt" | "viewLabel" | "viewSale" | "viewProposal" | "editProposal" | "newProposal";
 export interface ExchangeCardState {
   kind: "vente" | "proposition" | "reservation";
   /** Montant affiché (prix), tel qu'enregistré. */
@@ -30,6 +30,8 @@ export interface ExchangeCardState {
   multipleProposals: boolean;
   /** Proposition annulée par le findr (statut withdrawn) : aucune action. */
   withdrawn?: boolean;
+  /** Proposition refusée par le buyr : le findr peut en faire une nouvelle tant que la recherche est ouverte. */
+  rejected?: boolean;
   /** findr, proposition en attente : peut l'annuler (withdraw_proposal). */
   withdrawableId?: string | null;
   /** Vente payée non finalisée : la conversation ne peut pas être supprimée. */
@@ -47,6 +49,8 @@ export function exchangeCardState(input: {
   searchId: string;
   proposals: CardProposal[];
   reservations: CardReservation[];
+  /** La recherche accepte encore des propositions (statut « active »). */
+  searchOpen?: boolean;
   now?: number;
 }): ExchangeCardState | null {
   const { iAmBuyr, searchId } = input;
@@ -88,6 +92,10 @@ export function exchangeCardState(input: {
     if (iAmBuyr && st === "accepted_pending") action = { key: "pay", href: `/recherche/${searchId}?payer=${latest.id}` };
     else if (!iAmBuyr && st === "pending") action = { key: "editProposal", href: `/modifier-proposition/${latest.id}` };
     if (st === "withdrawn") return { kind: "proposition", price: latest.proposed_price, payout: null, action: null, multipleProposals, withdrawn: true };
+    if (st === "rejected") {
+      return { kind: "proposition", price: latest.proposed_price, payout: null, multipleProposals, rejected: true,
+        action: !iAmBuyr && input.searchOpen === true ? { key: "newProposal", href: `/proposition/${searchId}` } : null };
+    }
     return { kind: "proposition", price: latest.proposed_price, payout: null, action, multipleProposals,
       withdrawableId: !iAmBuyr && st === "pending" ? latest.id : null };
   }

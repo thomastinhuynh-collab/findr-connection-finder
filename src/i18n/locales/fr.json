@@ -1069,6 +1069,13 @@
     "budgetHint": "Indique un minimum et un maximum (le minimum peut être 0)."
   },
   "proposalForm": {
+    "priceRange": "Prix accepté : de {{min}} à {{max}} (20 % autour du budget).",
+    "priceRangeMin": "Prix accepté : à partir de {{min}} (20 % sous le budget).",
+    "priceRangeMax": "Prix accepté : jusqu’à {{max}} (20 % au-dessus du budget).",
+    "priceRangeError": "Ton prix doit être compris entre {{min}} et {{max}}, soit 20 % autour du budget du buyr.",
+    "priceRangeMinError": "Ton prix doit être d’au moins {{min}}, soit 20 % sous le budget du buyr.",
+    "priceRangeMaxError": "Ton prix ne peut pas dépasser {{max}}, soit 20 % au-dessus du budget du buyr.",
+    "priceRangeErrorTitle": "Prix hors fourchette",
     "priceDecimalsError": "Indique un prix avec 2 décimales au maximum.",
     "sentTitle": "Proposition envoyée !",
     "updatedTitle": "Proposition mise à jour !",
@@ -2107,9 +2114,11 @@
       "viewLabel": "Voir l'étiquette",
       "viewSale": "Voir la vente",
       "viewProposal": "Voir la proposition",
-      "editProposal": "Modifier ma proposition"
+      "editProposal": "Modifier ma proposition",
+      "newProposal": "Faire une nouvelle proposition"
     },
     "yourTurn": "À toi de répondre",
+    "rejectedState": "Proposition refusée",
     "withdrawnState": "Proposition annulée",
     "withdraw": {
       "button": "Annuler ma proposition",

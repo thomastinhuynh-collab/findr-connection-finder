@@ -308,14 +308,17 @@ const ProposalList = ({
 
       if (error) throw error;
 
-      // Notify the Findr that their proposal was rejected
+      // La notification cite la recherche (pas le titre marque/état de la proposition) et ouvre la conversation.
+      const { data: rejectedSearch } = await supabase.from("searches").select("title").eq("id", searchId).maybeSingle();
       await supabase
         .rpc("create_notification", {
           _user_id: proposal.findr_id,
           _type: "proposal_rejected",
           _title: "Proposition refusée",
-          _message: `Ta proposition pour "${proposal.title}" a été refusée.`,
-          _link: "/messagerie"
+          _message: rejectedSearch?.title
+            ? `Ta proposition pour « ${rejectedSearch.title} » a été refusée.`
+            : "Ta proposition a été refusée.",
+          _link: `/messagerie/${searchId}?with=${searchOwnerId}`
         });
 
       toast({

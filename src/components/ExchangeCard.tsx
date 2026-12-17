@@ -57,15 +57,16 @@ const ExchangeCard = ({ searchId, searchTitle, searchImage, buyrId, findrId, iAm
   useEffect(() => {
     let alive = true;
     (async () => {
-      const [{ data: props }, { data: resas }] = await Promise.all([
+      const [{ data: props }, { data: resas }, { data: searchRow }] = await Promise.all([
         supabase.from("proposals").select("id, status, proposed_price, created_at, image_urls, title, description, parcel_weight_kg, source_lang")
           .eq("search_id", searchId).eq("findr_id", findrId),
         supabase.from("reservations")
           .select("id, status, proposal_id, expires_at, object_price, total_buyr_amount, findr_payout_amount, dispute_open, created_at, payment_status, delivery_type, label_provided_at, shipped_at, delivered_at, tracking_review_notified_at, tracking_number, carrier, label_tracking_number, label_carrier")
           .eq("search_id", searchId).eq("findr_id", findrId).eq("buyr_id", buyrId),
+        supabase.from("searches").select("status").eq("id", searchId).maybeSingle(),
       ]);
       if (!alive) return;
-      const s = exchangeCardState({ iAmBuyr, searchId, proposals: (props ?? []) as CardProposal[], reservations: (resas ?? []) as CardReservation[] });
+      const s = exchangeCardState({ iAmBuyr, searchId, searchOpen: searchRow?.status === "active", proposals: (props ?? []) as CardProposal[], reservations: (resas ?? []) as CardReservation[] });
       const latest = [...((props ?? []) as CardProposal[])].sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
       const sale = ((resas ?? []) as CardReservation[]).find((r) => s?.action?.href === `/transaction/${r.id}`);
       const selected = sale?.proposal_id ? ((props ?? []) as CardProposal[]).find((p) => p.id === sale.proposal_id) ?? null : latest;
@@ -111,6 +112,8 @@ const ExchangeCard = ({ searchId, searchTitle, searchImage, buyrId, findrId, iAm
     situation = t("exchangeCard.saleClosed");
   } else if (state.kind === "proposition" && state.withdrawn) {
     situation = t("exchangeCard.withdrawnState");
+  } else if (state.kind === "proposition" && state.rejected) {
+    situation = t("exchangeCard.rejectedState");
   } else if (state.kind === "proposition") {
     situation = iAmBuyr ? t("exchangeCard.yourTurn") : t("exchangeCard.awaiting", { name: partnerFirstName });
   } else if (state.kind === "reservation" && state.reservedUntil) {

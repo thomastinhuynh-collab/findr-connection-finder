@@ -182,7 +182,7 @@ Deno.serve(async (req) => {
               type: "proposal_rejected",
               title: "Proposition non retenue",
               message: "Une autre proposition a été acceptée pour cette recherche.",
-              link: "/messagerie",
+              link: reservation.buyr_id ? `/messagerie/${reservation.search_id}?with=${reservation.buyr_id}` : "/messagerie",
             });
           }
 

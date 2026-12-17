@@ -91,3 +91,10 @@
 - [x] Ajouter une marque facultative aux recherches, sans remplir les anciennes à leur place.
 - [x] Permettre la saisie et la modification, rappeler la marque renseignée dans les deux formulaires de proposition.
 - [x] Compilation OK, 451 tests réussis ; publication et modification simulées, rappels vérifiés à 394 et 1280 px ; aucune recherche réelle modifiée.
+
+# Refus d'une proposition et fourchette de prix
+
+- [x] Notification de refus : titre de la recherche et lien vers la conversation (refus par le buyr et proposition non retenue après un paiement).
+- [x] Conversation : statut « Proposition refusée » et bouton « Faire une nouvelle proposition » pour le findr, tant que la recherche est ouverte.
+- [x] Prix d'une proposition limité à -20 % / +20 % du budget, côté formulaire et côté serveur.
+- [x] Tests et compilation OK ; refus simulé vérifié à 394 et 1280 px, limite serveur testée puis annulée. Notification réelle d'un nouveau refus non déclenchée.

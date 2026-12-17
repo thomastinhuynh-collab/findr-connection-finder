@@ -1,3 +1,4 @@
+import { isProposalPriceInRange, proposalPriceRangeLabel } from "@/lib/proposalPriceRange";
 import { FINDR_RATE, parsePrice, hasTooManyDecimals, formatPrice } from "@/lib/fees";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -86,6 +87,10 @@ const EditProposal = () => {
   const parsedPrice = parsePrice(price);
   const priceNum = Number.isNaN(parsedPrice) ? 0 : parsedPrice;
   const priceDecimalsError = hasTooManyDecimals(price);
+  // Fourchette de 20 % autour du budget du buyr ; un prix déjà enregistré et inchangé reste modifiable.
+  const priceRangeLabel = search ? proposalPriceRangeLabel(search.budget_min, search.budget_max, (n) => formatPrice(n, i18n.language)) : null;
+  const priceChecked = !Number.isNaN(parsedPrice) && price.trim() !== "" && (!proposal || parsedPrice !== Number(proposal.proposed_price));
+  const priceRangeError = !!search && priceChecked && !isProposalPriceInRange(parsedPrice, search.budget_min, search.budget_max);
   const findrFee = Math.round(priceNum * FINDR_RATE * 100) / 100;
   const finalAmount = Math.round((priceNum - findrFee) * 100) / 100;
 
@@ -269,6 +274,15 @@ const EditProposal = () => {
       toast({
         title: "Champs requis",
         description: "Remplis tous les champs obligatoires.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (priceRangeError) {
+      toast({
+        title: t("proposalForm.priceRangeErrorTitle"),
+        description: priceRangeLabel ? t(`proposalForm.${priceRangeLabel.key}Error`, priceRangeLabel.params) : undefined,
         variant: "destructive",
       });
       return;
@@ -480,8 +494,8 @@ const EditProposal = () => {
                   value={price}
                   onChange={(e) => setPrice(e.target.value)}
                   className="pr-8 text-lg"
-                  aria-invalid={priceDecimalsError}
-                  aria-describedby={priceDecimalsError ? "price-decimals-error" : undefined}
+                  aria-invalid={priceDecimalsError || priceRangeError}
+                  aria-describedby={priceDecimalsError ? "price-decimals-error" : priceRangeError ? "price-range-error" : priceRangeLabel ? "price-range-hint" : undefined}
                 />
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">€</span>
               </div>
@@ -491,6 +505,11 @@ const EditProposal = () => {
               <p className="text-xs text-muted-foreground mt-2">
                  {t("proposalForm.budgetIs", { budget: formatBudget(search.budget_min, search.budget_max) })}
               </p>
+              {priceRangeLabel && (priceRangeError ? (
+                <p id="price-range-error" role="alert" className="text-xs text-destructive mt-1">{t(`proposalForm.${priceRangeLabel.key}Error`, priceRangeLabel.params)}</p>
+              ) : (
+                <p id="price-range-hint" className="text-xs text-muted-foreground mt-1">{t(`proposalForm.${priceRangeLabel.key}`, priceRangeLabel.params)}</p>
+              ))}
             </div>
 
             {/* Brand */}

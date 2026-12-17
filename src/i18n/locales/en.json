@@ -1069,6 +1069,13 @@
     "budgetHint": "Enter a minimum and a maximum (the minimum can be 0)."
   },
   "proposalForm": {
+    "priceRange": "Accepted price: from {{min}} to {{max}} (20% around the budget).",
+    "priceRangeMin": "Accepted price: from {{min}} (20% below the budget).",
+    "priceRangeMax": "Accepted price: up to {{max}} (20% above the budget).",
+    "priceRangeError": "Your price must be between {{min}} and {{max}}, which is 20% around the buyr’s budget.",
+    "priceRangeMinError": "Your price must be at least {{min}}, which is 20% below the buyr’s budget.",
+    "priceRangeMaxError": "Your price can’t exceed {{max}}, which is 20% above the buyr’s budget.",
+    "priceRangeErrorTitle": "Price out of range",
     "priceDecimalsError": "Enter a price with at most 2 decimals.",
     "sentTitle": "Proposal sent!",
     "updatedTitle": "Proposal updated!",
@@ -2107,9 +2114,11 @@
       "viewLabel": "See the label",
       "viewSale": "See the sale",
       "viewProposal": "See the offer",
-      "editProposal": "Edit my offer"
+      "editProposal": "Edit my offer",
+      "newProposal": "Make a new offer"
     },
     "yourTurn": "Your turn to answer",
+    "rejectedState": "Offer declined",
     "withdrawnState": "Offer cancelled",
     "withdraw": {
       "button": "Cancel my offer",
