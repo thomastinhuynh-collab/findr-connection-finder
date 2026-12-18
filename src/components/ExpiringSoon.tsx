@@ -153,7 +153,7 @@ const ExpiringSoon = () => {
                       padding: "4px 12px", border: "none",
                     }}
                   >
-                    <CategoryGlyph slug={search.category} size={14} />
+                    <CategoryGlyph slug={search.category} size={15} />
                     <span style={{ marginLeft: 4 }}>{search.category}</span>
                   </Badge>
                   <div

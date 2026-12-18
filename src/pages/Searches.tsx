@@ -517,7 +517,7 @@ const Searches = () => {
                           fontWeight: selectedCategory === cat ? 600 : 400,
                         }}
                       >
-                        <CategoryGlyph slug={cat} size={14} />
+                        <CategoryGlyph slug={cat} size={16} />
                         <span>{cat}</span>
                         {comingSoon && (
                           <span className="ml-1.5 text-[11px] italic" style={{ color: "#8A8275" }}>

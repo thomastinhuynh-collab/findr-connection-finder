@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from "react";
-import CategoryGlyph from "@/components/CategoryGlyph";
 import { useNavigate, Link, Navigate, useSearchParams, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import { User, Star, Search, Plus, Crown, Wallet, Package, Heart, Clock, Euro, MapPin, Pencil, CreditCard, CheckCircle2, Loader2 } from "lucide-react";

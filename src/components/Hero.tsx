@@ -338,7 +338,7 @@ const Hero = () => {
                 (e.currentTarget.style.color = "rgba(217, 187, 135, 0.65)")
               }
             >
-              <CategoryGlyph slug={c.slug} size={14} />
+              <CategoryGlyph slug={c.slug} size={16} />
               {t(`categoryNav.categories.c${categoryIndex + 1}.name`)}
             </button>
             {subcategoriesBrowseEnabled && c.subcategories.length > 0 && (

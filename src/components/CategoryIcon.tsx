@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 /** Icônes de catégorie au trait (même épaisseur pour toutes), indexées par slug de `CATEGORIES`. */
 const ICONS: Record<string, ReactNode> = {
@@ -10,10 +10,9 @@ const ICONS: Record<string, ReactNode> = {
   ),
   "Pop Culture & TCG": (
     <>
-      <rect x="11.6" y="3" width="8" height="11.2" rx="1.6" />
+      <path d="M11.6 5.6V4.6a1.6 1.6 0 0 1 1.6-1.6h4.8a1.6 1.6 0 0 1 1.6 1.6v8a1.6 1.6 0 0 1-1.6 1.6H13.4" />
       <rect x="13.4" y="4.8" width="4.4" height="3.4" rx=".6" />
-      {/* Seule exception au « sans remplissage » : la console masque la carte derrière. */}
-      <rect x="3.6" y="5.6" width="9.8" height="15.6" rx="1.9" fill="#fff" />
+      <rect x="3.6" y="5.6" width="9.8" height="15.6" rx="1.9" />
       <rect x="5.4" y="7.6" width="6.2" height="4.8" rx=".8" />
       <path d="M7.2 15.6v2.6M5.9 16.9h2.6" />
     </>
@@ -55,9 +54,10 @@ interface CategoryIconProps {
   slug?: string | null;
   size?: number;
   className?: string;
+  style?: CSSProperties;
 }
 
-const CategoryIcon = ({ slug, size = 24, className }: CategoryIconProps) => {
+const CategoryIcon = ({ slug, size = 24, className, style }: CategoryIconProps) => {
   const icon = slug ? ICONS[slug] : undefined;
   if (!icon) return null;
   return (
@@ -71,7 +71,9 @@ const CategoryIcon = ({ slug, size = 24, className }: CategoryIconProps) => {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
+      focusable="false"
       className={className}
+      style={{ flexShrink: 0, ...style }}
     >
       {icon}
     </svg>

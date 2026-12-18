@@ -158,7 +158,7 @@ const PremiumSearches = () => {
 
                 {/* Category badge top-left */}
                 <Badge className="absolute top-3 left-3 bg-card text-primary font-medium text-xs px-3 py-1 shadow-sm border-0 gap-1">
-                  <CategoryGlyph slug={search.category} size={14} />
+                  <CategoryGlyph slug={search.category} size={15} />
                   {search.category}
                 </Badge>
 
