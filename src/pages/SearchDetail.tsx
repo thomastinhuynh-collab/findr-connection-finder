@@ -700,18 +700,12 @@ const SearchDetail = () => {
             {t("purchase.ribbon")}
           </span>
         )}
-        {isOwner ? (
-          <h1
-            className="font-display text-[24px] leading-[32px] md:text-[32px] md:leading-[40px]"
-            style={{ fontWeight: 500, color: '#1A1A1A' }}
-          >
-            {translatedSearch.title}
-          </h1>
-        ) : (
-          <h1 className="text-2xl md:text-4xl font-serif font-bold text-primary">
-            {translatedSearch.title}
-          </h1>
-        )}
+        <h1
+          className="font-display text-[24px] leading-[32px] md:text-[32px] md:leading-[40px]"
+          style={{ fontWeight: 500, color: '#1A1A1A' }}
+        >
+          {translatedSearch.title}
+        </h1>
       </div>
       {!isOwner && (
         <FavoriteButton searchId={search.id} className="flex-shrink-0 border border-[#E8E0D4]" />
