@@ -122,6 +122,12 @@ interface ProposalListProps {
   onProposalUpdate: () => void;
   buyrFirstName?: string;
   shipRequest?: number;
+  /** Compteur : ouvre la confirmation de réception de la proposition retenue (bloc « Ton achat »). */
+  confirmReceiptRequest?: number;
+  /** Compteur : relit les paiements (retour de Stripe, en attente du webhook). */
+  refreshRequest?: number;
+  /** Faux pour l'exemplaire de la mise en page masquée : il ignore les demandes d'ouverture. */
+  active?: boolean;
   onPaymentsChange?: (payments: Record<string, ReservationPayment>) => void;
 }
 
@@ -135,6 +141,9 @@ const ProposalList = ({
   onProposalUpdate,
   buyrFirstName = "",
   shipRequest = 0,
+  confirmReceiptRequest = 0,
+  refreshRequest = 0,
+  active = true,
   onPaymentsChange,
 }: ProposalListProps) => {
   const navigate = useNavigate();
@@ -178,6 +187,21 @@ const ProposalList = ({
     fetchPayments();
   }, [fetchPayments]);
 
+  useEffect(() => {
+    if (refreshRequest) fetchPayments();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [refreshRequest]);
+
+  // Ouverture de la confirmation de réception demandée depuis le bloc « Ton achat »
+  useEffect(() => {
+    if (!confirmReceiptRequest || !active || !user || !isOwner) return;
+    const retained = proposals.find((p) => p.status === "accepted_pending" || p.status === "completed");
+    if (!retained) return;
+    setSelectedProposal(retained);
+    setConfirmReceiptDialog(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [confirmReceiptRequest]);
+
   // Ouverture de la fenêtre d'expédition demandée depuis la fiche de la recherche
   useEffect(() => {
     if (!shipRequest || !user) return;
@@ -194,7 +218,7 @@ const ProposalList = ({
   const [payParams, setPayParams] = useSearchParams();
   const payRequest = payParams.get("payer");
   useEffect(() => {
-    if (!payRequest || !user || !isOwner) return;
+    if (!payRequest || !active || !user || !isOwner) return;
     const target = proposals.find((p) => p.id === payRequest && p.status === "accepted_pending");
     if (!target) return;
     setSelectedProposal(target);
@@ -203,7 +227,7 @@ const ProposalList = ({
     next.delete("payer");
     setPayParams(next, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [payRequest, proposals, user, isOwner]);
+  }, [payRequest, proposals, user, isOwner, active]);
 
   const handleAccept = async (proposal: Proposal) => {
     setSelectedProposal(proposal);

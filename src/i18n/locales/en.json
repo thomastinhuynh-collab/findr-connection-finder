@@ -2320,5 +2320,59 @@
       "achats": "No purchase to show here.",
       "ventes": "No sale to show here."
     }
+  },
+  "purchase": {
+    "banner": {
+      "okTitle": "Payment confirmed: your search is purchased",
+      "okText": "We have let {{name}} know. Next step: provide the shipping label.",
+      "okTextNoLabel": "We have let {{name}} know.",
+      "waitTitle": "We are confirming your payment…",
+      "waitText": "This takes a few seconds. You can stay on this page, it will update by itself.",
+      "slowTitle": "Confirmation is taking longer than expected",
+      "slowText": "You can leave this page: we will let you know as soon as your payment is confirmed.",
+      "cancelTitle": "Payment cancelled: nothing was charged",
+      "cancelText": "Your search is still open. You can resume the payment whenever you want.",
+      "cancelTextNoPending": "Your search is still open.",
+      "resumePayment": "Resume payment",
+      "provideLabel": "Provide the label",
+      "close": "Close"
+    },
+    "ribbon": "Purchased",
+    "panel": {
+      "title": "Your purchase",
+      "stepOf": "Step {{n}} of 4",
+      "done": "Completed",
+      "dispute": "Dispute in progress",
+      "chosen": "Selected proposal",
+      "amountPaid": "Amount paid",
+      "viewTransaction": "View transaction tracking"
+    },
+    "steps": {
+      "paid": "Paid",
+      "label": "Label",
+      "transit": "On its way",
+      "received": "Received"
+    },
+    "step": {
+      "paid": "Your payment is confirmed.",
+      "labelWaitingShipFrom": "{{name}} first needs to enter their shipping address. We will let you know as soon as it is done.",
+      "labelProvide": "{{name}} needs your label to send the item.",
+      "labelProvideDate": "{{name}} needs your label to send the item. Before {{date}}.",
+      "labelRejected": "{{name}} reported the label as unusable: send a new one.",
+      "labelDone": "Label received.",
+      "preparing": "{{name}} is preparing the shipment.",
+      "shipped": "Your parcel is on its way.",
+      "received": "Confirm receipt to finish.",
+      "done": "Exchange completed."
+    },
+    "cta": {
+      "provideLabel": "Provide the label",
+      "trackParcel": "Track the parcel",
+      "confirmReceipt": "Confirm receipt"
+    },
+    "others": {
+      "title": "Proposals ({{n}})",
+      "subtitle": "The search is purchased: the other proposals were not selected."
+    }
   }
 }

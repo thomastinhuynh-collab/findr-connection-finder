@@ -2320,5 +2320,59 @@
       "achats": "Aucun achat à afficher ici.",
       "ventes": "Aucune vente à afficher ici."
     }
+  },
+  "purchase": {
+    "banner": {
+      "okTitle": "Paiement confirmé : ta recherche est achetée",
+      "okText": "Nous avons prévenu {{name}}. Prochaine étape : fournir l'étiquette d'expédition.",
+      "okTextNoLabel": "Nous avons prévenu {{name}}.",
+      "waitTitle": "Nous confirmons ton paiement…",
+      "waitText": "Cela prend quelques secondes. Tu peux rester sur cette page, elle se mettra à jour toute seule.",
+      "slowTitle": "La confirmation prend plus de temps que prévu",
+      "slowText": "Tu peux quitter cette page : nous te prévenons dès que ton paiement est confirmé.",
+      "cancelTitle": "Paiement annulé : rien n'a été débité",
+      "cancelText": "Ta recherche est toujours ouverte. Tu peux reprendre le paiement quand tu veux.",
+      "cancelTextNoPending": "Ta recherche est toujours ouverte.",
+      "resumePayment": "Reprendre le paiement",
+      "provideLabel": "Fournir l'étiquette",
+      "close": "Fermer"
+    },
+    "ribbon": "Achetée",
+    "panel": {
+      "title": "Ton achat",
+      "stepOf": "Étape {{n}} sur 4",
+      "done": "Terminé",
+      "dispute": "Litige en cours",
+      "chosen": "Proposition retenue",
+      "amountPaid": "Montant payé",
+      "viewTransaction": "Voir le suivi de la transaction"
+    },
+    "steps": {
+      "paid": "Payée",
+      "label": "Étiquette",
+      "transit": "En route",
+      "received": "Reçue"
+    },
+    "step": {
+      "paid": "Ton paiement est confirmé.",
+      "labelWaitingShipFrom": "{{name}} doit d'abord renseigner son adresse d'expédition. Nous te prévenons dès que c'est fait.",
+      "labelProvide": "{{name}} a besoin de ton étiquette pour envoyer l'objet.",
+      "labelProvideDate": "{{name}} a besoin de ton étiquette pour envoyer l'objet. Avant le {{date}}.",
+      "labelRejected": "{{name}} a signalé l'étiquette comme inutilisable : envoie-en une nouvelle.",
+      "labelDone": "Étiquette reçue.",
+      "preparing": "{{name}} prépare l'envoi.",
+      "shipped": "Ton colis est en route.",
+      "received": "Confirme la réception pour terminer.",
+      "done": "Échange terminé."
+    },
+    "cta": {
+      "provideLabel": "Fournir l'étiquette",
+      "trackParcel": "Suivre le colis",
+      "confirmReceipt": "Confirmer la réception"
+    },
+    "others": {
+      "title": "Propositions ({{n}})",
+      "subtitle": "La recherche est achetée : les autres propositions n'ont pas été retenues."
+    }
   }
 }

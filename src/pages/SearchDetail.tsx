@@ -1,6 +1,6 @@
 import { SHOW_SEARCH_DEADLINE } from "@/lib/featureFlags";
 import { usePageMeta } from "@/hooks/usePageMeta";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useState, useEffect, useMemo } from "react";
 import Footer from "@/components/Footer";
@@ -41,6 +41,44 @@ import { hasShipFrom } from "@/lib/shipFrom";
 import { isLabelFlowSale } from "@/lib/deliveryChoice";
 import ContainedPhoto from "@/components/ContainedPhoto";
 import PhotoLightbox from "@/components/PhotoLightbox";
+import { Check } from "lucide-react";
+import PurchasePanel from "@/components/PurchasePanel";
+import PurchaseReturnBanner, { usePaymentReturn } from "@/components/PurchaseReturnBanner";
+import { buyrLabelAction } from "@/lib/buyrLabelAction";
+import { findRetainedProposal, purchaseProgress, type PurchasePayment } from "@/lib/purchaseProgress";
+
+/** Mise en page ordinateur (lg) affichée : un seul exemplaire de la liste répond aux demandes d'ouverture. */
+const useIsDesktopLayout = () => {
+  const [desktop, setDesktop] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches,
+  );
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const update = () => setDesktop(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  return desktop;
+};
+
+const PURCHASE_POLL_MS = 2000;
+const PURCHASE_POLL_MAX = 15;
+
+const PurchasedRibbon = ({ label }: { label: string }) => (
+  <span
+    data-testid="purchased-ribbon"
+    className="absolute flex items-center font-sans"
+    style={{
+      left: 0, top: 18, gap: 8, background: '#0A1628', color: '#D9BB87', padding: '7px 16px 7px 14px',
+      fontSize: 11, fontWeight: 600, letterSpacing: '.16em', textTransform: 'uppercase',
+      borderRadius: '0 6px 6px 0', boxShadow: '0 2px 6px rgba(0,0,0,.18)',
+    }}
+  >
+    <Check size={13} strokeWidth={2.4} aria-hidden="true" />
+    {label}
+  </span>
+);
 
 const CategoryLabel = ({ category, subcategory }: { category: string; subcategory?: string | null }) => {
   const { t } = useTranslation();
@@ -142,10 +180,11 @@ const urgencyLabels: Record<string, string> = {
   "normal": "Normal",
 };
 
-const SearchDetailCarousel = ({ search, activeReservation, isReserved }: {
+const SearchDetailCarousel = ({ search, activeReservation, isReserved, purchased = false }: {
   search: SearchWithProfile;
   activeReservation: Reservation | undefined;
   isReserved: boolean;
+  purchased?: boolean;
 }) => {
   const { t } = useTranslation();
   const allImages = useMemo(() => {
@@ -163,6 +202,7 @@ const SearchDetailCarousel = ({ search, activeReservation, isReserved }: {
       <div className="relative rounded-xl overflow-hidden mb-6 bg-secondary">
         <div className="w-full h-[260px] md:h-[420px] flex items-center justify-center">
         </div>
+        {purchased && <PurchasedRibbon label={t("purchase.ribbon")} />}
         <div className="absolute top-3 right-3 flex gap-2">
           {isReserved && <ReservationBadge expiresAt={activeReservation?.expires_at || null} />}
           <span style={{ backgroundColor: 'rgba(27,42,74,0.92)', color: '#C9A84C', fontSize: '12px', fontWeight: 500, letterSpacing: '0.05em', borderRadius: '20px', padding: '6px 14px' }}><CategoryLabel category={search.category} subcategory={search.subcategory} /></span>
@@ -226,7 +266,8 @@ const SearchDetailCarousel = ({ search, activeReservation, isReserved }: {
         )}
 
         {/* Badges overlay */}
-        {SHOW_SEARCH_DEADLINE && search.urgency === "3-days" && (
+        {purchased && <PurchasedRibbon label={t("purchase.ribbon")} />}
+        {!purchased && SHOW_SEARCH_DEADLINE && search.urgency === "3-days" && (
           <Badge className="absolute top-4 left-4 bg-destructive text-destructive-foreground text-sm px-3 py-1">{t("searchDetail.urgent")}</Badge>
         )}
         <div className="absolute top-3 right-3 flex gap-2">
@@ -300,7 +341,7 @@ const SearchDetail = () => {
   const { t, i18n } = useTranslation();
   const [search, setSearch] = useState<SearchWithProfile | null>(null);
   const [proposals, setProposals] = useState<Proposal[]>([]);
-  const [salePayments, setSalePayments] = useState<Record<string, { id: string; payment_status: string | null; shipped_at: string | null; delivery_type: string | null; label_provided_at?: string | null; label_deadline_at?: string | null }>>({});
+  const [salePayments, setSalePayments] = useState<Record<string, PurchasePayment>>({});
   const [shipRequest, setShipRequest] = useState(0);
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
@@ -311,6 +352,37 @@ const SearchDetail = () => {
   const [stripeGateOpen, setStripeGateOpen] = useState(false);
   const stripeReady = !!userProfile?.stripe_onboarding_complete;
   const [shipFromGateOpen, setShipFromGateOpen] = useState(false);
+
+  // ----- Vue buyr : recherche achetée -----
+  const [, setSearchParams] = useSearchParams();
+  const paymentReturn = usePaymentReturn();
+  const isDesktop = useIsDesktopLayout();
+  const [confirmReceiptRequest, setConfirmReceiptRequest] = useState(0);
+  const [paymentsRefresh, setPaymentsRefresh] = useState(0);
+  const [pollCount, setPollCount] = useState(0);
+  const [proposalsToggled, setProposalsToggled] = useState<boolean | null>(null);
+  const isOwner = !!search && user?.id === search.user_id;
+  const acceptedProposal = findRetainedProposal(proposals);
+  const purchasePayment = acceptedProposal ? salePayments[acceptedProposal.id] : undefined;
+  const progress = purchaseProgress(acceptedProposal, purchasePayment);
+  const purchased = isOwner && progress.purchased;
+
+  // Retour de Stripe : le webhook arrive parfois après le retour, on relit jusqu'à la confirmation.
+  useEffect(() => {
+    if (!isOwner || paymentReturn.outcome !== "succes" || purchased || pollCount >= PURCHASE_POLL_MAX) return;
+    const timer = setTimeout(() => {
+      fetchProposals();
+      setPaymentsRefresh((n) => n + 1);
+      setPollCount((n) => n + 1);
+    }, PURCHASE_POLL_MS);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOwner, paymentReturn.outcome, purchased, pollCount]);
+
+  // Une fois achetée, les autres propositions sont repliées par défaut.
+  useEffect(() => {
+    if (purchased) setProposalsToggled(null);
+  }, [purchased]);
   const translatedSearch = useTranslatedContent({
     type: "search",
     id: search?.id,
@@ -608,16 +680,39 @@ const SearchDetail = () => {
     );
   }
 
-  const isOwner = user?.id === search.user_id;
   const pendingProposals = proposals.filter(p => p.status === "pending").length;
   const deadlineBadge = getDeadlineBadge(search.deadline);
   const conditionLabelKey = getSearchConditionLabelKey(search);
 
   const titleBlock = (
     <div className="flex items-start justify-between gap-4 mb-4">
-      <h1 className="text-2xl md:text-4xl font-serif font-bold text-primary">
-         {translatedSearch.title}
-      </h1>
+      <div>
+        {purchased && (
+          <span
+            data-testid="purchased-pill"
+            className="inline-flex items-center font-sans"
+            style={{
+              gap: 6, marginBottom: 10, background: '#F5F1E8', border: '1px solid #D9BB87', borderRadius: 999,
+              padding: '4px 11px', fontSize: 11, fontWeight: 600, letterSpacing: '.12em', textTransform: 'uppercase', color: '#0A1628',
+            }}
+          >
+            <Check size={11} strokeWidth={2.6} aria-hidden="true" />
+            {t("purchase.ribbon")}
+          </span>
+        )}
+        {isOwner ? (
+          <h1
+            className="font-display text-[24px] leading-[32px] md:text-[32px] md:leading-[40px]"
+            style={{ fontWeight: 500, color: '#1A1A1A' }}
+          >
+            {translatedSearch.title}
+          </h1>
+        ) : (
+          <h1 className="text-2xl md:text-4xl font-serif font-bold text-primary">
+            {translatedSearch.title}
+          </h1>
+        )}
+      </div>
       {!isOwner && (
         <FavoriteButton searchId={search.id} className="flex-shrink-0 border border-[#E8E0D4]" />
       )}
@@ -721,6 +816,132 @@ const SearchDetail = () => {
     </Collapsible>
   );
 
+  // Vue buyr : un seul bloc pour la liste, jamais démonté (forceMount + clé stable), replié ou déplacé
+  // selon l'état d'achat. `active` désigne l'exemplaire de la mise en page affichée.
+  const proposalsOpen = proposalsToggled ?? (purchased ? false : proposals.length > 0);
+  const ownerProposalsCard = (active: boolean) => (
+    <Collapsible
+      key="owner-proposals"
+      open={proposalsOpen}
+      onOpenChange={setProposalsToggled}
+      data-testid="owner-proposals"
+      className={purchased ? "mb-6" : "bg-card border border-border rounded-2xl overflow-hidden"}
+      style={purchased
+        ? { background: '#FFFFFF', border: '1px solid #E8E0D4', borderRadius: 12, padding: '14px 18px', opacity: 0.85, marginTop: 22 }
+        : undefined}
+    >
+      {purchased ? (
+        <CollapsibleTrigger className="flex items-center justify-between gap-3 w-full text-left font-sans">
+          <span>
+            <span className="block" style={{ fontSize: 14, fontWeight: 500, color: '#0A1628' }}>
+              {t("purchase.others.title", { n: proposals.length })}
+            </span>
+            <span className="block" style={{ fontSize: 12, color: '#4A4F63' }}>
+              {t("purchase.others.subtitle")}
+            </span>
+          </span>
+          <ChevronDown className="w-5 h-5 shrink-0 transition-transform duration-200 [[data-state=open]>&]:rotate-180" style={{ color: '#9A8F7A' }} />
+        </CollapsibleTrigger>
+      ) : (
+        <CollapsibleTrigger className="flex items-center justify-between w-full p-6 hover:bg-secondary/30 transition-colors text-left">
+          <h2 className="text-lg font-semibold text-primary flex items-center gap-2">
+            <MessageCircle className="w-5 h-5 text-accent" />
+            {t("searchDetail.proposals")}
+          </h2>
+          <div className="flex items-center gap-2">
+            {proposals.length === 0 ? (
+              <span style={{ fontSize: '13px', color: '#C9A84C', fontStyle: 'italic' }}>
+                {t("searchDetail.noProposals")}
+              </span>
+            ) : (
+              <>
+                <span className="text-sm text-accent font-medium">
+                  {proposals.length} proposition{proposals.length !== 1 ? "s" : ""}
+                </span>
+                {pendingProposals > 0 && (
+                  <Badge className="bg-accent text-accent-foreground">
+                    {pendingProposals} nouvelle{pendingProposals !== 1 ? "s" : ""}
+                  </Badge>
+                )}
+                <ChevronDown className="w-5 h-5 text-muted-foreground transition-transform duration-200 [[data-state=open]>&]:rotate-180" />
+              </>
+            )}
+          </div>
+        </CollapsibleTrigger>
+      )}
+      {proposals.length > 0 && (
+        <CollapsibleContent forceMount className="data-[state=closed]:hidden">
+          <div className={purchased ? "pt-4" : "px-6 pb-6"}>
+            <ProposalList
+              proposals={proposals}
+              isOwner
+              searchId={id || ""}
+              searchOwnerId={search.user_id}
+              isPremium={userProfile?.is_premium || false}
+              onProposalUpdate={() => {
+                fetchProposals();
+              }}
+              buyrFirstName={(search.profiles?.full_name || "").trim().split(/\s+/)[0] || ""}
+              shipRequest={shipRequest}
+              confirmReceiptRequest={confirmReceiptRequest}
+              refreshRequest={paymentsRefresh}
+              active={active}
+              onPaymentsChange={(m) => setSalePayments(m as typeof salePayments)}
+            />
+          </div>
+        </CollapsibleContent>
+      )}
+    </Collapsible>
+  );
+
+  const purchasePanel = purchased && acceptedProposal ? (
+    <PurchasePanel
+      proposal={acceptedProposal}
+      payment={purchasePayment}
+      progress={progress}
+      onConfirmReceipt={() => setConfirmReceiptRequest((n) => n + 1)}
+    />
+  ) : null;
+
+  const findrFirstName =
+    (acceptedProposal?.findr_profile?.full_name || "").trim().split(/\s+/)[0] || t("buyrLabelCard.theFindr");
+  const labelAction = buyrLabelAction(purchasePayment);
+  const canProvideLabel = progress.step === 1 && (labelAction === "provide" || labelAction === "rejected");
+  const resumeProposal = !purchased ? proposals.find((p) => p.status === "accepted_pending") : undefined;
+  const bannerVariant = !isOwner || !paymentReturn.outcome
+    ? null
+    : paymentReturn.outcome === "annule"
+      ? "cancel"
+      : purchased
+        ? "ok"
+        : pollCount >= PURCHASE_POLL_MAX
+          ? "slow"
+          : "wait";
+  const purchaseBanner = bannerVariant ? (
+    <PurchaseReturnBanner
+      variant={bannerVariant}
+      name={findrFirstName}
+      canProvideLabel={bannerVariant === "ok" && canProvideLabel && !!purchasePayment?.id}
+      canResumePayment={!!resumeProposal}
+      onClose={paymentReturn.dismiss}
+      onAction={() => {
+        if (bannerVariant === "ok" && purchasePayment?.id) {
+          navigate(`/transaction/${purchasePayment.id}`);
+        } else if (bannerVariant === "cancel" && resumeProposal) {
+          // Même mécanisme que « À faire maintenant » : ProposalList ouvre la fenêtre de paiement.
+          setSearchParams(
+            (prev) => {
+              const next = new URLSearchParams(prev);
+              next.set("payer", resumeProposal.id);
+              return next;
+            },
+            { replace: true },
+          );
+        }
+      }}
+    />
+  ) : null;
+
   const userCard = (
     <div className="bg-card border border-border rounded-2xl p-6 mb-6">
       <h3
@@ -804,9 +1025,6 @@ const SearchDetail = () => {
     </div>
   );
 
-  const acceptedProposal = proposals.find(
-    (p) => p.status === "accepted_pending" || p.status === "completed",
-  );
   const myAcceptedProposal =
     acceptedProposal && acceptedProposal.findr_id === user?.id ? acceptedProposal : null;
   const myPayment = myAcceptedProposal ? salePayments[myAcceptedProposal.id] : undefined;
@@ -1040,12 +1258,13 @@ const SearchDetail = () => {
     </div>
   );
 
-  const carousel = <SearchDetailCarousel search={search} activeReservation={activeReservation} isReserved={!!isReserved} />;
+  const carousel = <SearchDetailCarousel search={search} activeReservation={activeReservation} isReserved={!!isReserved} purchased={purchased} />;
 
   return (
     <div className="min-h-screen bg-background">
       <main className="pt-28 pb-16">
         <div className="container mx-auto px-4">
+          {purchaseBanner}
           {/* ===== Desktop layout ===== */}
           <div className="hidden lg:grid lg:grid-cols-5 gap-8">
             <motion.div
@@ -1068,15 +1287,13 @@ const SearchDetail = () => {
               className="lg:col-span-2 self-start sticky"
               style={{ top: '90px' }}
             >
+              {purchasePanel}
+              {purchased && ownerProposalsCard(isDesktop)}
               {userCard}
               {reservationStatusBlock}
               {actionsBlock}
-              {isOwner && (
-                <div className="space-y-6">
-                  {proposalsPanel}
-                  {ownerReservationsBlock}
-                </div>
-              )}
+              {isOwner && !purchased && ownerProposalsCard(isDesktop)}
+              {isOwner && ownerReservationsBlock && <div className="mt-6">{ownerReservationsBlock}</div>}
               {trustBlock}
             </motion.div>
           </div>
@@ -1086,18 +1303,15 @@ const SearchDetail = () => {
             {carousel}
             {titleBlock}
             {badgesBlock}
+            {purchasePanel}
+            {purchased && ownerProposalsCard(!isDesktop)}
             {reservationStatusBlock}
             {actionsBlock && <div className="mb-6">{actionsBlock}</div>}
             {descriptionBlock}
             {userCard}
-            {isOwner ? (
-              <div className="space-y-6">
-                {proposalsPanel}
-                {ownerReservationsBlock}
-              </div>
-            ) : (
-              proposalsPanel
-            )}
+            {isOwner && !purchased && ownerProposalsCard(!isDesktop)}
+            {isOwner && ownerReservationsBlock && <div className="mt-6">{ownerReservationsBlock}</div>}
+            {!isOwner && proposalsPanel}
             {trustBlock}
           </div>
         </div>

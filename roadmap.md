@@ -112,3 +112,9 @@
 - [x] Proposition impossible sans coordonnées complètes : page de recherche, page de proposition (lien direct) et serveur.
 - [x] Écran de bienvenue : étape 2 « Tes coordonnées d'expédition » pour « findr » et « Les deux », avec « Plus tard ».
 - [x] 461 tests et compilation OK ; vérifié à 394 et 1280 px avec un profil simulé, sans rien enregistrer.
+
+# Fiche d'une recherche achetée (vue buyr)
+
+- [x] Règles d'avancement (`purchaseProgress`), bannière de retour de Stripe, ruban et pastille « Achetée », bloc « Ton achat », autres propositions repliées, textes FR/EN.
+- [x] Tests des règles et du bloc « Ton achat » ; compilation et tests lancés. Aucune vérification à l'écran (demande de Thomas).
+- [ ] Titre de la fiche en Playfair 500 : appliqué côté buyr seulement, en attente de la réponse de Thomas pour les autres vues.
