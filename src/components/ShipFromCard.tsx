@@ -5,7 +5,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useToast } from "@/hooks/use-toast";
 import { hasShipFrom, normalizeShipFromPhone, validateShipFrom, type ShipFromFields } from "@/lib/shipFrom";
 
@@ -116,20 +115,8 @@ const ShipFromCard = ({ profile, defaultEmail = "", onSaved }: { profile: Profil
             <Package className="w-5 h-5" style={{ color: "#8B6B1F" }} />
           </div>
           <div>
-            <h3 className="font-semibold inline-flex items-center gap-1.5" style={{ color: "#070E42" }}>
+            <h3 className="font-semibold" style={{ color: "#070E42" }}>
               {t("shipFrom.title")}
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    type="button"
-                    aria-label={t("shipFrom.info")}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-muted-foreground/50 text-[12px] font-semibold leading-none text-muted-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    ?
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent className="max-w-xs text-xs leading-relaxed">{t("shipFrom.info")}</TooltipContent>
-              </Tooltip>
             </h3>
             {saved && !editing ? (
               <>
