@@ -29,7 +29,12 @@ const TYPES = [
   "dispute_resolved_buyr",
   "dispute_resolved_findr",
   "reservation_reminder",
+  "review_invite",
+  "review_reminder",
 ] as const;
+
+// Envoyés uniquement par le serveur (ouverture des avis, relance à 48 h), jamais à la demande d'un utilisateur.
+const SERVER_ONLY_TYPES: readonly string[] = ["review_invite", "review_reminder"];
 
 const BodySchema = z.object({
   type: z.enum(TYPES),
@@ -58,6 +63,7 @@ Deno.serve(async (req) => {
     const { type, userId, data } = parsed.data;
 
     if (!internal && !caller) return json({ error: "Non authentifié" }, 401);
+    if (!internal && SERVER_ONLY_TYPES.includes(type)) return json({ error: "Interdit" }, 403);
 
     if (type === "welcome") {
       // Bienvenue : uniquement pour soi-même, après confirmation de l'email, une seule fois.

@@ -123,3 +123,7 @@
 
 - [x] `RatingStars`, `ProfileIdentityCard` partagée, variante « carte » du bloc « À faire maintenant », fond crème et deux colonnes sur Mon espace et le profil public.
 - [x] Tests des trois éléments ; compilation et tests lancés. Aucune vérification à l'écran (demande de Thomas).
+
+## Avis de fin de vente (1/3 : base et serveur)
+- [x] Fichiers SQL (`db/manual-migrations/01`, `02`, `03`), ouverture des avis, tâche horaire, emails, tests.
+- [ ] Thomas exécute lui-même les trois fichiers SQL dans l'ordre ; ensuite, rafraîchir les types générés avant les prompts 2 et 3 (interface).

@@ -185,6 +185,8 @@ export type EmailType =
   | "dispute_resolved_buyr"
   | "dispute_resolved_findr"
   | "chargeback_opened"
+  | "review_invite"
+  | "review_reminder"
   | "reservation_reminder"
   | "waitlist_signup"
   | "waitlist_welcome"
@@ -796,6 +798,38 @@ export function buildEmail(
         }),
       };
 
+
+    case "review_invite": {
+      const item = data.itemTitle ? ` « ${esc(String(data.itemTitle))} »` : "";
+      return {
+        subject: "Laisse ton avis",
+        html: renderEmail({
+          eyebrow: "Avis",
+          title: "Laisse ton avis",
+          paragraphs: [
+            `${hello} ta vente${item} est terminée. Tu as <strong>3 jours</strong> pour laisser ton avis.`,
+            "Ton avis reste invisible tant que vous n'avez pas tous les deux donné le vôtre, ou jusqu'à la fin des 3 jours.",
+          ],
+          cta: { label: "Laisser mon avis", url: `${transactionUrl}?avis=1` },
+        }),
+      };
+    }
+
+    case "review_reminder": {
+      const item = data.itemTitle ? ` sur « ${esc(String(data.itemTitle))} »` : "";
+      return {
+        subject: "Il te reste 24 h pour donner ton avis",
+        html: renderEmail({
+          eyebrow: "Avis",
+          title: "Il te reste 24 h pour donner ton avis",
+          paragraphs: [
+            `${hello} il te reste 24 h pour donner ton avis${item}.`,
+            "Passé ce délai, une note automatique de 5 étoiles sera publiée à ta place.",
+          ],
+          cta: { label: "Laisser mon avis", url: `${transactionUrl}?avis=1` },
+        }),
+      };
+    }
 
     case "reservation_reminder":
       return {
