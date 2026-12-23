@@ -54,6 +54,13 @@ const ShipFromCard = ({ profile, defaultEmail = "", onSaved }: { profile: Profil
 
   const errors = validateShipFrom(fields);
   const valid = Object.keys(errors).length === 0;
+  const hasSavedPart = !!(
+    profile.ship_from_street ||
+    profile.ship_from_postal_code ||
+    profile.ship_from_city ||
+    profile.ship_from_phone ||
+    profile.ship_from_email
+  );
 
   const save = async () => {
     setTouched({ first_name: true, last_name: true, street: true, postal_code: true, city: true, phone: true, email: true });
@@ -79,23 +86,27 @@ const ShipFromCard = ({ profile, defaultEmail = "", onSaved }: { profile: Profil
     onSaved();
   };
 
-  const field = (key: keyof ShipFromFields, extra: Partial<React.ComponentProps<typeof Input>> = {}) => (
-    <div className="space-y-1">
-      <Label htmlFor={`ship-from-${key}`}>{t(`shipFrom.fields.${key}`)}</Label>
-      <Input
-        id={`ship-from-${key}`}
-        value={fields[key]}
-        onChange={(e) => setFields((f) => ({ ...f, [key]: e.target.value }))}
-        onBlur={() => setTouched((s) => ({ ...s, [key]: true }))}
-        aria-invalid={touched[key] && errors[key] ? true : undefined}
-        aria-describedby={touched[key] && errors[key] ? `ship-from-${key}-error` : undefined}
-        {...extra}
-      />
-      {touched[key] && errors[key] && (
-        <p id={`ship-from-${key}-error`} className="text-xs text-destructive">{t(`shipFrom.errors.${key}`)}</p>
-      )}
-    </div>
-  );
+  const field = (key: keyof ShipFromFields, extra: Partial<React.ComponentProps<typeof Input>> = {}) => {
+    const showError = !!((touched[key] || (hasSavedPart && !fields[key].trim())) && errors[key]);
+    return (
+      <div className="space-y-1">
+        <Label htmlFor={`ship-from-${key}`}>{t(`shipFrom.fields.${key}`)}</Label>
+        <Input
+          id={`ship-from-${key}`}
+          value={fields[key]}
+          onChange={(e) => setFields((f) => ({ ...f, [key]: e.target.value }))}
+          onBlur={() => setTouched((s) => ({ ...s, [key]: true }))}
+          aria-invalid={showError ? true : undefined}
+          aria-describedby={showError ? `ship-from-${key}-error` : undefined}
+          className={showError ? "border-destructive focus-visible:ring-destructive" : undefined}
+          {...extra}
+        />
+        {showError && (
+          <p id={`ship-from-${key}-error`} className="text-xs text-destructive">{t(`shipFrom.errors.${key}`)}</p>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div id={SHIP_FROM_ANCHOR} ref={ref} className="mb-6 rounded-xl p-5 bg-white scroll-mt-24" style={{ border: "1px solid #E5E1D8" }}>
@@ -156,7 +167,7 @@ const ShipFromCard = ({ profile, defaultEmail = "", onSaved }: { profile: Profil
           <div className="sm:col-span-2">{field("street", { autoComplete: "street-address", maxLength: 120 })}</div>
           {field("postal_code", { autoComplete: "postal-code", inputMode: "numeric", maxLength: 5 })}
           {field("city", { autoComplete: "address-level2", maxLength: 80 })}
-          {field("phone", { type: "tel", autoComplete: "tel", inputMode: "tel", maxLength: 20, placeholder: "06 12 34 56 78" })}
+          {field("phone", { type: "tel", autoComplete: "tel", inputMode: "tel", maxLength: 20 })}
           {field("email", { type: "email", autoComplete: "email", inputMode: "email", maxLength: 254 })}
           <p className="text-xs sm:col-span-2 rounded-lg px-3 py-2" style={{ color: "#070E42", backgroundColor: "#F5F0EA" }}>{t("shipFrom.privacy")}</p>
           <p className="text-xs sm:col-span-2" style={{ color: "#6B7280" }}>{t("shipFrom.countryFr")}</p>
