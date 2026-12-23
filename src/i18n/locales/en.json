@@ -2374,5 +2374,20 @@
       "title": "Proposals ({{n}})",
       "subtitle": "The search is purchased: the other proposals were not selected."
     }
+  },
+  "profileCard": {
+    "seeReviews": "View reviews",
+    "noReviews": "No reviews yet",
+    "reviewCount_one": "{{count}} review",
+    "reviewCount_other": "{{count}} reviews",
+    "ratingAria_one": "Rating: {{rating}} out of 5, {{count}} review",
+    "ratingAria_other": "Rating: {{rating}} out of 5, {{count}} reviews",
+    "about": "About",
+    "editProfile": "Edit my profile",
+    "searchesLabel_one": "search",
+    "searchesLabel_other": "searches",
+    "salesLabel_one": "sale",
+    "salesLabel_other": "sales",
+    "todoTitle": "To do now"
   }
 }

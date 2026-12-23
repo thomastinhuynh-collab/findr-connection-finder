@@ -2,15 +2,18 @@ import ContainedPhoto from "@/components/ContainedPhoto";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowLeft, Star, Crown, Award, MapPin, Calendar, MessageCircle } from "lucide-react";
+import { ArrowLeft, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { supabase } from "@/integrations/supabase/client";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import TranslatedContent from "@/components/TranslatedContent";
 import { useTranslation } from "react-i18next";
+import ProfileIdentityCard from "@/components/ProfileIdentityCard";
+import EditProfileDialog from "@/components/account/EditProfileDialog";
+import { findrSalesCountQuery } from "@/components/TodoNowBlock";
+import { useAuth } from "@/hooks/useAuth";
 
 interface Profile {
   id: string;
@@ -52,12 +55,16 @@ interface Evaluation {
 const PublicProfile = () => {
   const { userId } = useParams();
   const navigate = useNavigate();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  const isOwner = !!user && user.id === userId;
+  const [salesCount, setSalesCount] = useState<number | null>(null);
+  const [editOpen, setEditOpen] = useState(false);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [searches, setSearches] = useState<SearchItem[]>([]);
   const [evaluations, setEvaluations] = useState<Evaluation[]>([]);
   const [loading, setLoading] = useState(true);
-  const [averageRating, setAverageRating] = useState(0);
+  const [averageRating, setAverageRating] = useState<number | null>(null);
   const [gamificationEnabled, setGamificationEnabled] = useState(false);
 
   useEffect(() => {
@@ -72,6 +79,12 @@ const PublicProfile = () => {
       if (data) setGamificationEnabled(!!data.gamification_enabled);
     })();
   }, [userId]);
+
+  useEffect(() => {
+    // Le nombre de ventes n'est lisible que par la personne elle-même.
+    if (!isOwner || !userId) { setSalesCount(null); return; }
+    findrSalesCountQuery(userId).then(({ count, error }) => { if (!error) setSalesCount(count || 0); });
+  }, [isOwner, userId]);
 
   const fetchProfileData = async () => {
     // Fetch profile
@@ -141,26 +154,9 @@ const PublicProfile = () => {
     return t("common.notDefined");
   };
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString(i18n.language.startsWith("en") ? "en-GB" : "fr-FR", { month: "long", year: "numeric" });
-  };
-
-  const getLevelBadge = (level: number | null) => {
-    const levels: Record<number, { name: string; color: string }> = {
-      1: { name: "Débutant", color: "bg-gray-500" },
-      2: { name: "Apprenti", color: "bg-green-500" },
-      3: { name: "Confirmé", color: "bg-blue-500" },
-      4: { name: "Expert", color: "bg-purple-500" },
-      5: { name: "Maître", color: "bg-amber-500" },
-      6: { name: "Légende", color: "bg-gradient-to-r from-amber-500 to-red-500" },
-    };
-    return levels[level || 1] || levels[1];
-  };
-
   if (loading) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen bg-[#F5F1E8]">
         <Navbar />
         <div className="flex items-center justify-center py-32">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
@@ -187,10 +183,8 @@ const PublicProfile = () => {
     );
   }
 
-  const levelInfo = getLevelBadge(profile.level);
-
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-[#F5F1E8]">
       <Navbar />
       
       <main className="container mx-auto px-4 pb-8 pt-24">
@@ -208,85 +202,29 @@ const PublicProfile = () => {
            {t("common.back")}
         </Button>
 
-        <div className="grid lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-7">
           {/* Left column - Profile info */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="lg:col-span-1"
           >
-            <div className="bg-card rounded-2xl border border-border p-6 sticky top-24">
-              {/* Avatar & Name */}
-              <div className="text-center mb-6">
-                <Avatar className="w-24 h-24 mx-auto mb-4 border-4 border-accent">
-                  <AvatarImage src={profile.avatar_url || ""} alt={profile.full_name || ""} />
-                  <AvatarFallback className="text-2xl bg-primary text-primary-foreground">
-                    {profile.full_name?.charAt(0) || "U"}
-                  </AvatarFallback>
-                </Avatar>
-                <h1 className="text-2xl font-bold text-primary flex items-center justify-center gap-2">
-                  {profile.full_name || "Utilisateur"}
-                  {profile.is_premium && <Crown className="w-5 h-5 text-accent" />}
-                </h1>
-                
-                {/* Badges */}
-                <div className="flex flex-wrap gap-2 justify-center mt-3">
-                  {gamificationEnabled && (
-                    <Badge className={`${levelInfo.color} text-white`}>
-                      Niveau {profile.level} - {levelInfo.name}
-                    </Badge>
-                  )}
-                  {profile.is_findr && (
-                    <Badge variant="outline" className="border-accent text-accent">
-                      <Award className="w-3 h-3 mr-1" />
-                      findr
-                    </Badge>
-                  )}
-                </div>
-              </div>
-
-              {/* Stats */}
-              <div className={`grid ${gamificationEnabled ? 'grid-cols-3' : 'grid-cols-2'} gap-4 py-4 border-y border-border mb-4`}>
-                <div className="text-center">
-                  <p className="text-2xl font-bold text-primary">{searches.length}</p>
-                   <p className="text-xs text-muted-foreground">{t("publicProfile.searches")}</p>
-                </div>
-                <button
-                  onClick={() => navigate(`/profil/${userId}/evaluations`)}
-                  className="text-center hover:bg-secondary/50 rounded-lg transition-colors py-1 -my-1"
-                >
-                  <p className="text-2xl font-bold text-primary flex items-center justify-center gap-1">
-                    {averageRating.toFixed(1)}
-                    <Star className="w-4 h-4 text-accent fill-accent" />
-                  </p>
-                   <p className="text-xs text-muted-foreground">{t("publicProfile.rating", { count: evaluations.length })}</p>
-                </button>
-                {gamificationEnabled && (
-                  <div className="text-center">
-                    <p className="text-2xl font-bold text-primary">{profile.xp_points || 0}</p>
-                    <p className="text-xs text-muted-foreground">XP</p>
-                  </div>
-                )}
-              </div>
-
-              {/* Bio */}
-              {profile.bio && (
-                <div className="mb-4">
-                   <h3 className="font-medium text-primary mb-2">{t("publicProfile.about")}</h3>
-                  <p className="text-sm text-muted-foreground">{profile.bio}</p>
-                </div>
-              )}
-
-              {/* Member since */}
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Calendar className="w-4 h-4" />
-                 {t("publicProfile.memberSince", { date: formatDate(profile.created_at) })}
-              </div>
+            <div className="sticky top-24">
+              <ProfileIdentityCard
+                profile={profile}
+                userId={profile.user_id}
+                rating={{ average: averageRating, count: evaluations.length }}
+                searchesCount={searches.length}
+                salesCount={isOwner ? salesCount : null}
+                isOwner={isOwner}
+                verified={isOwner && !!user?.email_confirmed_at}
+                onEdit={isOwner ? () => setEditOpen(true) : undefined}
+                gamificationEnabled={gamificationEnabled}
+              />
             </div>
           </motion.div>
 
           {/* Right column - Searches only */}
-          <div className="lg:col-span-2">
+          <div className="min-w-0">
             {/* Searches */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -342,6 +280,8 @@ const PublicProfile = () => {
       </main>
 
       <Footer />
+
+      {isOwner && <EditProfileDialog open={editOpen} onOpenChange={setEditOpen} profile={profile as any} onSaved={fetchProfileData} />}
     </div>
   );
 };

@@ -17,9 +17,15 @@ interface Props {
   onRetry?: () => void;
   onStripe: () => void;
   onShipFrom: () => void;
+  /** « card » : version compacte affichée dans la carte d'identité de Mon espace. */
+  variant?: "default" | "card";
 }
 
 const firstName = (n?: string | null) => (n || "").trim().split(" ")[0] || "";
+
+/** Ventes du findr : ses propositions acceptées ou finalisées (aussi le compteur « ventes » de Mon espace). */
+export const findrSalesCountQuery = (userId: string) =>
+  supabase.from("proposals").select("id", { count: "exact", head: true }).eq("findr_id", userId).in("status", ["accepted_pending", "completed"]);
 
 export async function loadTodos(userId: string, profile: any): Promise<TodoItem[]> {
   const items: TodoItem[] = [];
@@ -32,7 +38,7 @@ export async function loadTodos(userId: string, profile: any): Promise<TodoItem[
       .eq("findr_id", userId).eq("payment_status", "paye_en_attente_reception"),
     supabase.from("searches").select("id, title").eq("user_id", userId),
     supabase.from("messages").select("search_id, sender_id, receiver_id, is_read").eq("receiver_id", userId).eq("is_read", false).limit(200),
-    supabase.from("proposals").select("id", { count: "exact", head: true }).eq("findr_id", userId).in("status", ["accepted_pending", "completed"]),
+    findrSalesCountQuery(userId),
   ]);
   if (first.some((r) => r.error)) throw new Error("todo_load_failed");
   const [{ data: buyRes }, { data: findRes }, { data: mySearches }, { data: msgs }, { count: findrSales }] = first;
@@ -121,10 +127,21 @@ export function useTodoItems(userId: string | undefined, profile: any, refreshKe
 /** Actions du compte (adresse d'expédition, inscription Stripe). */
 export const ACCOUNT_TODO_KINDS = ["shipFrom", "stripe"];
 
-const TodoNowBlock = ({ items, error, onRetry, onStripe, onShipFrom }: Props) => {
+const TodoNowBlock = ({ items, error, onRetry, onStripe, onShipFrom, variant = "default" }: Props) => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [expanded, setExpanded] = useState(false);
+
+  const cardFrame = "mt-4 rounded-[10px] border border-[#D9BB87] bg-[#F5F1E8]";
+
+  if (!items && variant === "card") {
+    return (
+      <section aria-labelledby="todo-now-title" data-testid="todo-card" className={`${cardFrame} p-[14px]`}>
+        <h2 id="todo-now-title" className="sr-only">{t("profileCard.todoTitle")}</h2>
+        {error ? <LoadError onRetry={() => onRetry?.()} /> : <RowSkeletons count={2} />}
+      </section>
+    );
+  }
 
   if (!items) {
     return (
@@ -168,6 +185,56 @@ const TodoNowBlock = ({ items, error, onRetry, onStripe, onShipFrom }: Props) =>
     if (it.kind === "shipFrom") return onShipFrom();
     if (it.href) navigate(it.href);
   };
+
+  if (variant === "card") {
+    if (total === 0) {
+      return <p data-testid="todo-card-empty" className="mt-[14px] text-center text-[12.5px]" style={{ color: "#6E6451" }}>{t("todoNow.emptyTitle")}</p>;
+    }
+    return (
+      <section aria-labelledby="todo-now-title" data-testid="todo-card" className={`${cardFrame} px-[14px] pb-[6px] pt-[14px]`}>
+        <div className="mb-2 flex items-center justify-between gap-3">
+          <h2 id="todo-now-title" className="font-sans text-[11px] uppercase" style={{ letterSpacing: "0.14em", fontWeight: 600, color: "#0A1628" }}>
+            {t("profileCard.todoTitle")}
+          </h2>
+          <span data-testid="todo-card-count" className="shrink-0 rounded-full px-[9px] py-[2px] text-[11px]" style={{ backgroundColor: "#D9BB87", color: "#070E42", fontWeight: 600 }}>
+            {total}
+          </span>
+        </div>
+        <ul>
+          {visible.map((it) => (
+            <li key={it.key}>
+              <button
+                type="button"
+                onClick={() => act(it)}
+                aria-label={`${title(it)}, ${t(`todoNow.${it.kind}.button`)}`}
+                data-testid={`todo-row-${it.kind}`}
+                className="flex min-h-[44px] w-full items-center gap-[10px] border-t py-[10px] text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                style={{ borderColor: "#EFE8DC" }}
+              >
+                <span aria-hidden="true" className="h-[7px] w-[7px] shrink-0 rounded-full bg-[#D9BB87]" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[13px] leading-[18px]" style={{ fontWeight: 600, color: "#0A1628" }}>{title(it)}</span>
+                  <span className="block break-words text-[11.5px] leading-4" style={{ color: "#6E6451" }}>{context(it)}</span>
+                </span>
+                <span aria-hidden="true" className="shrink-0 text-[16px] leading-none" style={{ color: "#3B507D" }}>›</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        {hiddenCount > 0 && (
+          <button
+            type="button"
+            onClick={() => setExpanded(true)}
+            aria-expanded={false}
+            className="min-h-[44px] w-full border-t text-left text-[12.5px] underline underline-offset-[3px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            style={{ borderColor: "#EFE8DC", color: "#3B507D" }}
+          >
+            {t("todoNow.more", { count: hiddenCount })}
+          </button>
+        )}
+      </section>
+    );
+  }
 
   const gold = "inline-flex items-center justify-center min-h-[44px] px-5 rounded-full text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2";
   const goldStyle = { backgroundColor: "#D9BB87", color: "#070E42" };

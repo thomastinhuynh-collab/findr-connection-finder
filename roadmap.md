@@ -117,4 +117,9 @@
 
 - [x] Règles d'avancement (`purchaseProgress`), bannière de retour de Stripe, ruban et pastille « Achetée », bloc « Ton achat », autres propositions repliées, textes FR/EN.
 - [x] Tests des règles et du bloc « Ton achat » ; compilation et tests lancés. Aucune vérification à l'écran (demande de Thomas).
-- [ ] Titre de la fiche en Playfair 500 : appliqué côté buyr seulement, en attente de la réponse de Thomas pour les autres vues.
+- [x] Titre de la fiche en Playfair 500 : appliqué à toutes les vues (réponse de Thomas).
+
+# Carte d'identité du profil et Mon espace en deux colonnes
+
+- [x] `RatingStars`, `ProfileIdentityCard` partagée, variante « carte » du bloc « À faire maintenant », fond crème et deux colonnes sur Mon espace et le profil public.
+- [x] Tests des trois éléments ; compilation et tests lancés. Aucune vérification à l'écran (demande de Thomas).

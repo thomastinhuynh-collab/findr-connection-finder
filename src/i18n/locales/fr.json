@@ -2374,5 +2374,19 @@
       "title": "Propositions ({{n}})",
       "subtitle": "La recherche est achetée : les autres propositions n'ont pas été retenues."
     }
+  },
+  "profileCard": {
+    "seeReviews": "Consulter les avis",
+    "noReviews": "Pas encore d'avis",
+    "reviewCount_one": "{{count}} avis",
+    "reviewCount_other": "{{count}} avis",
+    "ratingAria": "Note : {{rating}} sur 5, {{count}} avis",
+    "about": "À propos",
+    "editProfile": "Modifier mon profil",
+    "searchesLabel_one": "recherche",
+    "searchesLabel_other": "recherches",
+    "salesLabel_one": "vente",
+    "salesLabel_other": "ventes",
+    "todoTitle": "À faire maintenant"
   }
 }

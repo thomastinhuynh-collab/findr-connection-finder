@@ -24,7 +24,7 @@ import { shouldShowShipFromActionBadge } from "@/lib/shipFrom";
 import { buyrMustProvideLabel } from "@/lib/buyrLabelAction";
 import { awaitsDeliveryChoice } from "@/lib/deliveryChoice";
 import { EmptySection, LoadError, RowSkeletons } from "@/components/MySpaceStates";
-import TodoNowBlock, { useTodoItems } from "@/components/TodoNowBlock";
+import TodoNowBlock, { useTodoItems, findrSalesCountQuery } from "@/components/TodoNowBlock";
 import { resolveMySpaceLocation, EARNINGS_PATH, SHIP_FROM_SETTINGS_PATH } from "@/lib/mySpaceSections";
 import OngoingSalesBlock from "@/components/OngoingSalesBlock";
 import GettingStartedCard from "@/components/GettingStartedCard";
@@ -39,7 +39,7 @@ import { enrichProposals } from "@/hooks/useFindrSales";
 import { useStripeOnboarding } from "@/hooks/useStripeOnboarding";
 import StripeInfoDialog from "@/components/account/StripeInfoDialog";
 import EditProfileDialog from "@/components/account/EditProfileDialog";
-import MySpaceMobileProfile from "@/components/MySpaceMobileProfile";
+import ProfileIdentityCard from "@/components/ProfileIdentityCard";
 
 
 
@@ -112,6 +112,7 @@ const MySpace = () => {
   const [findrActionByProposal, setFindrActionByProposal] = useState<Record<string, "dispute" | "ship">>({});
   const [hasCommission, setHasCommission] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
+  const [salesCount, setSalesCount] = useState<number | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const unreadExchanges = useUnreadExchanges();
   const openEditProfile = () => setEditOpen(true);
@@ -134,6 +135,7 @@ const MySpace = () => {
       fetchGamificationFlag();
       fetchActivityFlags();
       fetchFindrActions();
+      findrSalesCountQuery(user.id).then(({ count, error }) => { if (!error) setSalesCount(count || 0); });
     }
   }, [user]);
 
@@ -525,7 +527,7 @@ const MySpace = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: '#FFFFFF' }}>
+      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: '#F5F1E8' }}>
         <div className="animate-spin rounded-full h-12 w-12 border-b-2" style={{ borderColor: '#070E42' }}></div>
       </div>
     );
@@ -536,11 +538,13 @@ const MySpace = () => {
   }
 
   const averageRating = evaluations.length > 0
-    ? (evaluations.reduce((acc, e) => acc + e.rating, 0) / evaluations.length).toFixed(1)
-    : "N/A";
+    ? evaluations.reduce((acc, e) => acc + e.rating, 0) / evaluations.length
+    : null;
+  // Recherches affichées dans le panneau : seulement celles encore ouvertes.
+  const openSearchesCount = searches.filter((s: any) => classifySearchTab(s.paid_status ?? null) === "active").length;
 
   return (
-    <div className="min-h-screen bg-account-surface max-[640px]:pb-4">
+    <div className="min-h-screen bg-[#F5F1E8] max-[640px]:pb-4">
       <Navbar />
       
       <main className="pt-20 pb-10 md:pt-24 md:pb-16">
@@ -562,27 +566,37 @@ const MySpace = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
           >
-            {/* Profile Header */}
-            <MySpaceMobileProfile profile={profile} userId={user.id} verified={!!user.email_confirmed_at} reviewCount={evaluations.length} rating={averageRating} uploading={uploadingAvatar} onPhoto={() => fileInputRef.current?.click()} onEdit={openEditProfile} />
-            <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} />
-
             <GettingStartedCard userId={user.id} profile={profile} onStripe={stripe.openModal} onDismissed={fetchProfile} />
-
-            {(<>
-            <TodoNowBlock
-              items={todoItems}
-              error={todoError}
-              onRetry={retryTodos}
-              onStripe={() => navigate(EARNINGS_PATH)}
-              onShipFrom={() => navigate(SHIP_FROM_SETTINGS_PATH)}
-            />
-
-            <OngoingSalesBlock userId={user.id} />
-            </>)}
+            <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} />
 
             <StripeInfoDialog stripe={stripe} />
 
-            <div>
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start lg:gap-7">
+            <ProfileIdentityCard
+              profile={profile as any}
+              userId={user.id}
+              rating={{ average: averageRating, count: evaluations.length }}
+              searchesCount={openSearchesCount}
+              salesCount={salesCount}
+              isOwner
+              verified={!!user.email_confirmed_at}
+              onEdit={openEditProfile}
+              onPhoto={() => fileInputRef.current?.click()}
+              uploadingAvatar={uploadingAvatar}
+              gamificationEnabled={gamificationEnabled}
+              todo={
+                <TodoNowBlock
+                  variant="card"
+                  items={todoItems}
+                  error={todoError}
+                  onRetry={retryTodos}
+                  onStripe={() => navigate(EARNINGS_PATH)}
+                  onShipFrom={() => navigate(SHIP_FROM_SETTINGS_PATH)}
+                />
+              }
+            />
+            <div className="min-w-0">
+            <OngoingSalesBlock userId={user.id} />
             {(
               <div>
                 <div className="flex justify-between items-center gap-3 mb-3 md:mb-4">
@@ -610,6 +624,7 @@ const MySpace = () => {
                 )}
               </div>
             )}
+            </div>
             </div>
 
 
