@@ -81,6 +81,7 @@ beforeAll(async () => {
   await db.exec(EXISTING_SCHEMA);
   await db.exec(sqlFile("01_reviews_schema.sql"));
   await db.exec(sqlFile("02_reviews_functions.sql"));
+  await db.exec(sqlFile("05_public_rating_summary.sql"));
   await db.exec(`INSERT INTO public.searches VALUES ('${SEARCH}', 'Recherche veste');
     INSERT INTO public.proposals VALUES ('${PROPOSAL}', '${SEARCH}', 'Veste Kenzo');`);
 }, 120_000);
@@ -301,6 +302,18 @@ describe("reply, report and summary", () => {
     expect(await summary(FINDR)).toEqual([{ average: 3.5, total: 2, as_findr: 1, as_buyr: 0 }]);
     expect(await summary(BUYR)).toEqual([{ average: 5, total: 1, as_findr: 0, as_buyr: 1 }]);
     expect(await summary(OTHER)).toEqual([{ average: null, total: 0, as_findr: 0, as_buyr: 0 }]);
-    await expect(as(null, "SELECT * FROM public.get_rating_summary($1)", [FINDR])).rejects.toThrow(/not_authenticated/);
+    expect(await as(null, "SELECT average::float8 AS average, total, as_findr, as_buyr FROM public.get_rating_summary($1)", [FINDR], "anon"))
+      .toEqual([{ average: 3.5, total: 2, as_findr: 1, as_buyr: 0 }]);
+  });
+
+  it("anon can read only summary totals, not review details or unpublished ratings", async () => {
+    await open();
+    await submit(BUYR, 1, { reason: "other", comment: "Secret avant publication" });
+    expect(await as(null, "SELECT average::float8 AS average, total, as_findr, as_buyr FROM public.get_rating_summary($1)", [FINDR], "anon"))
+      .toEqual([{ average: 4, total: 1, as_findr: 0, as_buyr: 0 }]);
+    await expect(as(null, "SELECT comment FROM public.evaluations", [], "anon")).rejects.toThrow(/permission denied/);
+    await expect(as(null, "SELECT public.submit_evaluation($1, 5, null, null, null)", [SALE], "anon")).rejects.toThrow(/permission denied/);
+    expect(await as(null, "SELECT * FROM public.get_rating_summary($1)", [OTHER], "anon"))
+      .toEqual([{ average: null, total: 0, as_findr: 0, as_buyr: 0 }]);
   });
 });

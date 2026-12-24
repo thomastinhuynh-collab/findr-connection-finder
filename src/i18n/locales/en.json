@@ -2378,6 +2378,7 @@
   },
   "profileCard": {
     "seeReviews": "View reviews",
+    "signInToReadReviews": "Sign in to read reviews",
     "noReviews": "No reviews yet",
     "reviewCount_one": "{{count}} review",
     "reviewCount_other": "{{count}} reviews",

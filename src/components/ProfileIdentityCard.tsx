@@ -1,10 +1,10 @@
 import { useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Crown } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import RatingStars from "@/components/RatingStars";
+import ReviewAccessLink from "@/components/ReviewAccessLink";
 
 interface CardProfile {
   full_name?: string | null;
@@ -120,13 +120,13 @@ const ProfileIdentityCard = ({
         </div>
 
         {rating.count > 0 && (
-          <Link
+          <ReviewAccessLink
             to={`/profil/${userId}/evaluations`}
             className="relative mt-3 flex h-[38px] w-full items-center justify-center rounded-full border-[1.5px] border-[#0A1628] bg-transparent text-[13px] after:absolute after:inset-x-0 after:-inset-y-[3px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             style={{ fontWeight: 600, color: INK }}
           >
             {t("profileCard.seeReviews")}
-          </Link>
+          </ReviewAccessLink>
         )}
 
         {isOwner && onEdit && (

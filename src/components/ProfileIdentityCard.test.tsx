@@ -1,7 +1,11 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ProfileIdentityCard from "./ProfileIdentityCard";
+
+const auth = vi.hoisted(() => ({ user: { id: "viewer" } as { id: string } | null }));
+vi.mock("@/hooks/useAuth", () => ({ useAuth: () => auth }));
+vi.mock("@/components/AuthModal", () => ({ default: () => <div role="dialog" aria-label="Connexion" /> }));
 
 vi.mock("react-i18next", async () => {
   const { frT } = await import("@/test/frT");
@@ -9,6 +13,7 @@ vi.mock("react-i18next", async () => {
 });
 
 afterEach(cleanup);
+beforeEach(() => { auth.user = { id: "viewer" }; });
 
 const base = { full_name: "Olga Petrova", avatar_url: null, bio: "Chineuse de vinyles.", is_findr: true, created_at: "2026-03-10T10:00:00Z" };
 type CardProps = Parameters<typeof ProfileIdentityCard>[0];
@@ -21,6 +26,16 @@ const renderCard = (props: Partial<CardProps> = {}) =>
   );
 
 describe("ProfileIdentityCard", () => {
+  it("déconnecté : note et nombre publics, bouton de connexion sans lien vers le détail", () => {
+    auth.user = null;
+    renderCard();
+    expect(screen.getByText("4,8")).toBeInTheDocument();
+    expect(screen.getByText("4,8").parentElement).toHaveTextContent("4,8 · 23 avis");
+    expect(screen.queryByRole("link", { name: "Consulter les avis" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Connecte-toi pour lire les avis" }));
+    expect(screen.getByRole("dialog", { name: "Connexion" })).toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem("findr_auth_destination") || "null").path).toBe("/profil/u-1/evaluations");
+  });
   it("« Consulter les avis » pointe vers les avis quand il y en a", () => {
     renderCard();
     expect(screen.getByRole("link", { name: "Consulter les avis" })).toHaveAttribute("href", "/profil/u-1/evaluations");

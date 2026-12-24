@@ -218,8 +218,12 @@ describe("page « Les avis »", () => {
 
   it("visiteur non connecté : invitation à se connecter, jamais « Pas encore d'avis »", async () => {
     state.viewer = null;
+    setReviews([review({})]);
     open();
     expect(await screen.findByRole("button", { name: "Se connecter" })).toBeInTheDocument();
     expect(screen.queryByText("Pas encore d'avis")).toBeNull();
+    expect(screen.queryByText("Objet superbe.")).toBeNull();
+    expect(cards()).toHaveLength(0);
+    expect(state.rpc).toHaveLength(0);
   });
 });

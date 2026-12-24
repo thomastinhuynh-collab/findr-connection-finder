@@ -2378,6 +2378,7 @@
   },
   "profileCard": {
     "seeReviews": "Consulter les avis",
+    "signInToReadReviews": "Connecte-toi pour lire les avis",
     "noReviews": "Pas encore d'avis",
     "reviewCount_one": "{{count}} avis",
     "reviewCount_other": "{{count}} avis",
