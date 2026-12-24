@@ -2,7 +2,7 @@
 // par le buyr et le findr de la réservation (RLS côté serveur).
 import { computeSaleSteps } from "@/lib/saleSteps";
 import { useCallback, useEffect, useState } from "react";
-import { useNavigate, useParams, Link } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   CheckCircle2,
@@ -29,6 +29,10 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import NotFound from "@/pages/NotFound";
+import ReviewDialog from "@/components/ReviewDialog";
+import SaleReviewBlock from "@/components/SaleReviewBlock";
+import { useMyReview } from "@/hooks/useSaleReview";
+import { canReview, reviewDeadline, saleFacts } from "@/lib/reviews";
 import DisputeDialog from "@/components/DisputeDialog";
 import DeliveryChoicePicker, {
   DeliveryAddress,
@@ -86,6 +90,8 @@ interface ReservationRow {
   accepted_at: string | null;
   created_at: string;
   dispute_status: string | null;
+  dispute_open: boolean | null;
+  reviews_opened_at: string | null;
   ship_from: ShipFrom | null;
   label_deadline_at: string | null;
   label_provided_at: string | null;
@@ -127,6 +133,10 @@ const Transaction = () => {
   const [confirmReceiptOpen, setConfirmReceiptOpen] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [disputeOpen, setDisputeOpen] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const wantsReview = searchParams.get("avis") === "1";
+  const { myReview, reload: reloadReview } = useMyReview(reservationId, user?.id);
 
   const load = useCallback(async () => {
     if (!user || !reservationId) {
@@ -136,7 +146,7 @@ const Transaction = () => {
     const { data: r } = await supabase
       .from("reservations")
       .select(
-        "id, search_id, findr_id, buyr_id, proposal_id, object_price, buyr_fee, findr_fee, total_buyr_amount, findr_payout_amount, payment_status, delivery_type, delivery_address, delivery_relay_point, tracking_number, tracking_recognized, tracking_review_notified_at, carrier, shipped_at, delivered_at, accepted_at, created_at, dispute_status, ship_from, label_deadline_at, label_provided_at, label_carrier, label_tracking_number",
+        "id, search_id, findr_id, buyr_id, proposal_id, object_price, buyr_fee, findr_fee, total_buyr_amount, findr_payout_amount, payment_status, delivery_type, delivery_address, delivery_relay_point, tracking_number, tracking_recognized, tracking_review_notified_at, carrier, shipped_at, delivered_at, accepted_at, created_at, dispute_status, dispute_open, reviews_opened_at, ship_from, label_deadline_at, label_provided_at, label_carrier, label_tracking_number",
       )
       .eq("id", reservationId)
       .maybeSingle();
@@ -144,7 +154,7 @@ const Transaction = () => {
     if (!r) {
       setReservation(null);
       setLoading(false);
-      return;
+      return null;
     }
     const res = r as unknown as ReservationRow;
     setReservation(res);
@@ -170,11 +180,30 @@ const Transaction = () => {
       if (pr.user_id === res.findr_id) setFindrName(pr.full_name || "");
     });
     setLoading(false);
+    return res;
   }, [user, authLoading, reservationId]);
 
   useEffect(() => {
     load();
   }, [load]);
+
+  // Lien des emails et notifications (?avis=1) : on relit la vente, on ouvre la fenêtre si possible,
+  // puis on retire le paramètre de l'adresse.
+  useEffect(() => {
+    if (!wantsReview || !user || !reservationId) return;
+    let alive = true;
+    Promise.all([load(), reloadReview()]).then(([sale, mine]) => {
+      if (!alive) return;
+      if (canReview(sale, mine)) setReviewOpen(true);
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev);
+        next.delete("avis");
+        return next;
+      }, { replace: true });
+    });
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wantsReview, user?.id, reservationId]);
 
   const handleMarkShipped = async () => {
     if (!reservation) return;
@@ -340,6 +369,8 @@ const Transaction = () => {
   const showLabelCard = labelFlowEnabled && isBuyr && ["paye_attente_etiquette", "etiquette_refusee"].includes(ps);
   const showBuyrReceipt = isBuyr && ["expedie", "livre"].includes(ps) && reservation.dispute_status !== "ouvert";
 
+  // Rôle de la personne que je note.
+  const ratedRole = isBuyr ? "findr" : "buyr";
   const sizeKey = proposal?.object_size as "S" | "M" | "L" | "XL" | null;
 
   return (
@@ -683,6 +714,13 @@ const Transaction = () => {
           </section>
         )}
 
+        <SaleReviewBlock
+          sale={reservation}
+          myReview={myReview}
+          otherName={otherName || t(`review.fallbackName.${ratedRole}`)}
+          onOpen={() => setReviewOpen(true)}
+        />
+
         {reservation.tracking_review_notified_at && !payoutDone && <p role="status" className="text-sm text-muted-foreground">{t("trackingSafety.review")}</p>}
         {isBuyr && reservation.tracking_number && !shipped && !showBuyrReceipt && !payoutDone && <div className="flex flex-wrap items-center gap-2"><a href={trackUrl ?? "#"} target="_blank" rel="noopener noreferrer" className="text-sm text-primary underline">{reservation.carrier} — {reservation.tracking_number}</a><TrackingRecognition recognized={reservation.tracking_recognized} isFindr={false} /></div>}
         {/* Carte montants (masquée pendant l'étape étiquette du buyr pour éviter de croire à un second paiement) */}
@@ -867,6 +905,19 @@ const Transaction = () => {
         searchId={reservation.search_id}
         itemTitle={proposal?.title ?? ""}
         onSubmitted={load}
+      />
+
+      <ReviewDialog
+        reservationId={reservation.id}
+        role={ratedRole}
+        otherName={otherName || t(`review.fallbackName.${ratedRole}`)}
+        itemTitle={proposal?.title ?? searchTitle}
+        facts={saleFacts(reservation)}
+        deadline={reviewDeadline(reservation)}
+        existing={myReview}
+        open={reviewOpen}
+        onOpenChange={setReviewOpen}
+        onDone={reloadReview}
       />
     </div>
   );

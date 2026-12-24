@@ -103,4 +103,21 @@ describe("PurchasePanel", () => {
     expect(screen.getByTestId("purchase-pill")).toHaveTextContent("Litige en cours");
     expect(screen.queryByRole("button", { name: "Confirmer la réception" })).toBeNull();
   });
+
+  it("fenêtre d'avis ouverte : « Laisser un avis » remplace le bouton de fin d'étape", () => {
+    const payment = { id: "res-1", total_buyr_amount: 120, payment_status: "livre" } as PurchasePayment;
+    const onOpen = vi.fn();
+    render(
+      <PurchasePanel
+        proposal={proposal}
+        payment={payment}
+        progress={purchaseProgress(proposal, payment)}
+        onConfirmReceipt={vi.fn()}
+        review={{ labelKey: "review.leave", onOpen }}
+      />,
+    );
+    expect(screen.queryByRole("button", { name: "Confirmer la réception" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Laisser un avis" }));
+    expect(onOpen).toHaveBeenCalledTimes(1);
+  });
 });

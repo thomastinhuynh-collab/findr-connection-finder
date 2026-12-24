@@ -19,13 +19,15 @@ interface Props {
   payment?: PurchasePayment | null;
   progress: PurchaseProgress;
   onConfirmReceipt: () => void;
+  /** Fenêtre d'avis ouverte : ce bouton remplace celui de l'étape. */
+  review?: { labelKey: string; onOpen: () => void } | null;
 }
 
 const NAVY = "#0A1628";
 const GOLD = "#D9BB87";
 const label: CSSProperties = { fontSize: 11, fontWeight: 500, textTransform: "uppercase", letterSpacing: ".14em" };
 
-const PurchasePanel = ({ proposal, payment, progress, onConfirmReceipt }: Props) => {
+const PurchasePanel = ({ proposal, payment, progress, onConfirmReceipt, review }: Props) => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const lang = i18n.language || "fr";
@@ -161,14 +163,14 @@ const PurchasePanel = ({ proposal, payment, progress, onConfirmReceipt }: Props)
         })}
       </ol>
 
-      {cta && (
+      {(review || cta) && (
         <button
           type="button"
-          onClick={cta === "confirmReceipt" ? onConfirmReceipt : goToTransaction}
+          onClick={review ? review.onOpen : cta === "confirmReceipt" ? onConfirmReceipt : goToTransaction}
           className="w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#070E42]"
           style={{ marginTop: 18, height: 46, background: GOLD, color: "#070E42", borderRadius: 8, fontSize: 14, fontWeight: 600 }}
         >
-          {t(`purchase.cta.${cta}`)}
+          {t(review ? review.labelKey : `purchase.cta.${cta}`)}
         </button>
       )}
 

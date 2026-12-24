@@ -2025,7 +2025,13 @@
       "context": "Pour recevoir l'argent de tes ventes",
       "button": "Terminer mon inscription"
     },
-    "heading": "À faire maintenant"
+    "heading": "À faire maintenant",
+    "rate": {
+      "title": "Donne ton avis sur {{name}}",
+      "context_one": "{{object}} · il te reste 1 jour",
+      "context_other": "{{object}} · il te reste {{count}} jours",
+      "button": "Laisser un avis"
+    }
   },
   "saleSteps": {
     "label": {
@@ -2465,6 +2471,80 @@
       "newFindr": "Nouveau findr",
       "rated": "Note : {{rating}} sur 5, {{count}} avis. Voir les avis",
       "unrated": "{{label}}. Voir les avis"
+    }
+  },
+  "review": {
+    "leave": "Laisser un avis",
+    "edit": "Modifier mon avis",
+    "close": "Fermer",
+    "rolePill": "Tu notes le",
+    "title": "Donne ton avis sur {{name}}",
+    "fallbackName": {
+      "findr": "ton findr",
+      "buyr": "ton buyr"
+    },
+    "overall": "Note générale",
+    "starAria": "{{value}} sur 5 : {{label}}",
+    "rating": {
+      "1": "Très décevant",
+      "2": "Décevant",
+      "3": "Correct",
+      "4": "Très bien",
+      "5": "Parfait"
+    },
+    "reasonLabel": "Qu'est-ce qui s'est mal passé ? (obligatoire)",
+    "lowReasons": {
+      "not_conform": "Objet non conforme",
+      "damaged": "Objet abîmé",
+      "shipping_slow": "Envoi trop lent",
+      "communication": "Problème de communication",
+      "other": "Autre"
+    },
+    "detail": "Détail de la transaction",
+    "criteria": {
+      "conformity": "Objet conforme à la description",
+      "packaging": "Emballage et soin",
+      "communication": "Communication",
+      "reactivity": "Réactivité",
+      "clarity": "Recherche claire et fidèle"
+    },
+    "facts": {
+      "shipped": "Expédiée en {{days}} j",
+      "shippedSameDay": "Expédiée le jour même",
+      "onTime": "Dans les délais",
+      "late": "Hors délai",
+      "label": "Étiquette fournie en {{days}} j",
+      "labelSameDay": "Étiquette fournie le jour même",
+      "receipt": "Réception confirmée en {{days}} j",
+      "receiptSameDay": "Réception confirmée le jour même"
+    },
+    "commentLabel": "Commentaire (facultatif)",
+    "commentPlaceholder": {
+      "findr": "Raconte comment ça s'est passé, pour aider les prochains buyrs.",
+      "buyr": "Raconte comment ça s'est passé, pour aider les prochains findrs."
+    },
+    "commentPlaceholderLow": "Explique ce qui s'est passé, de façon factuelle et polie.",
+    "reveal": {
+      "days": "Ton avis sera visible quand l'autre personne aura donné le sien, ou dans {{days}} jours.",
+      "tomorrow": "Ton avis sera visible quand l'autre personne aura donné le sien, ou demain.",
+      "hours": "Ton avis sera visible quand l'autre personne aura donné le sien, ou dans quelques heures."
+    },
+    "submit": "Publier mon avis",
+    "update": "Modifier mon avis",
+    "sending": "Envoi en cours…",
+    "saved": "Merci, ton avis est enregistré. Il sera visible dès que l'autre personne aura donné le sien.",
+    "published": "Merci, ton avis est publié.",
+    "errors": {
+      "windowClosed": "La période pour donner ton avis est terminée.",
+      "alreadyGiven": "Tu as déjà donné ton avis.",
+      "dispute": "Un litige est ouvert sur cette vente : les avis sont suspendus.",
+      "generic": "Ton avis n'a pas pu être enregistré. Réessaie dans un instant."
+    },
+    "block": {
+      "daysLeft_one": "Il te reste 1 jour.",
+      "daysLeft_other": "Il te reste {{count}} jours.",
+      "saved": "Ton avis est enregistré. Il sera visible dès que {{name}} aura donné le sien, ou le {{date}}.",
+      "published": "Ton avis a été publié."
     }
   }
 }

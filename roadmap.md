@@ -134,10 +134,14 @@
 
 ## Avis (3/3 : affichage)
 - [x] Page « Les avis », note sur les propositions et la fiche, réponse, signalement, tests. Aucune vérification à l'écran (demande de Thomas).
-- [ ] Prompt 2/3 (fenêtre pour laisser un avis) pas encore reçu : sans lui, chaque vente terminée reçoit des avis automatiques après 72 h.
 - [x] Thomas conserve les 14 avis existants et gère lui-même leur nettoyage SQL.
 - [x] Thomas souhaite les notes et totaux publics, le détail réservé aux connectés.
 - [x] `05_public_rating_summary.sql` préparé, non exécuté : moyenne et totaux publics, aucune lecture directe pour anon.
 - [x] Carte de profil et notes de la fiche : étoiles, moyenne et N avis ; connexion au lieu du détail pour les visiteurs.
 - [x] 568 tests réussis, dont SQL isolé et refus de lecture des avis pour anon ; compilation OK, relecture sans problème majeur.
 - [ ] Exécution du SQL public par Thomas.
+
+## Avis (2/3 : donner un avis)
+- [x] Fenêtre, tâche « Laisser un avis », page transaction, bloc « Ton achat », liens ?avis=1, textes FR/EN.
+- [x] 592 tests et compilation OK ; aucune vérification à l'écran (demande de Thomas), aucune donnée modifiée.
+- [ ] Libellés des motifs de note basse proposés : à valider par Thomas.

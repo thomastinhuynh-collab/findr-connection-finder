@@ -6,6 +6,7 @@ import { buyrMustProvideLabel } from "@/lib/buyrLabelAction";
 import { isAwaitingFirstScan, scanDeadlineAt } from "@/lib/scanDeadline";
 import { hasShipFrom } from "@/lib/shipFrom";
 import { needsStripeOnboarding } from "@/lib/stripeOnboarding";
+import { REVIEW_WINDOW_HOURS, reviewDeadline } from "@/lib/reviews";
 import { LoadError, RowSkeletons } from "@/components/MySpaceStates";
 import { splitTodos, daysLeft, daysAgo, type TodoItem } from "@/lib/todoActions";
 
@@ -39,9 +40,25 @@ export async function loadTodos(userId: string, profile: any): Promise<TodoItem[
     supabase.from("searches").select("id, title").eq("user_id", userId),
     supabase.from("messages").select("search_id, sender_id, receiver_id, is_read").eq("receiver_id", userId).eq("is_read", false).limit(200),
     findrSalesCountQuery(userId),
+    // Ventes dont la fenêtre d'avis est encore ouverte, sans litige.
+    supabase.from("reservations")
+      .select("id, buyr_id, findr_id, proposal_id, reviews_opened_at")
+      .or(`buyr_id.eq.${userId},findr_id.eq.${userId}`)
+      .gt("reviews_opened_at", new Date(Date.now() - REVIEW_WINDOW_HOURS * 3_600_000).toISOString())
+      .is("dispute_status", null)
+      .eq("dispute_open", false),
   ]);
   if (first.some((r) => r.error)) throw new Error("todo_load_failed");
-  const [{ data: buyRes }, { data: findRes }, { data: mySearches }, { data: msgs }, { count: findrSales }] = first;
+  const [{ data: buyRes }, { data: findRes }, { data: mySearches }, { data: msgs }, { count: findrSales }, { data: openSales }] = first;
+
+  const openIds = (openSales || []).map((r: any) => r.id);
+  const { data: given, error: givenError } = openIds.length
+    ? await supabase.from("evaluations").select("reservation_id").eq("from_user_id", userId).in("reservation_id", openIds)
+    : { data: [] as any[], error: null };
+  if (givenError) throw new Error("todo_load_failed");
+  const givenIds = new Set((given || []).map((e: any) => e.reservation_id));
+  const toRate = ((openSales || []) as any[]).filter((r) => !givenIds.has(r.id));
+  const ratedId = (r: any) => (r.buyr_id === userId ? r.findr_id : r.buyr_id);
 
   const searchIds = (mySearches || []).map((s: any) => s.id);
   const { data: myProps } = searchIds.length
@@ -53,7 +70,7 @@ export async function loadTodos(userId: string, profile: any): Promise<TodoItem[
     : { data: [] as any[] };
   const paidIds = new Set((paidRows || []).filter((r: any) => PAID.includes(r.payment_status ?? "")).map((r: any) => r.proposal_id));
 
-  const resRows = [...(buyRes || []), ...(findRes || [])] as any[];
+  const resRows = [...(buyRes || []), ...(findRes || []), ...toRate] as any[];
   const propIds = [...new Set(resRows.map((r) => r.proposal_id).filter(Boolean))];
   const { data: resProps } = propIds.length
     ? await supabase.from("proposals").select("id, title").in("id", propIds)
@@ -63,6 +80,7 @@ export async function loadTodos(userId: string, profile: any): Promise<TodoItem[
   const people = [...new Set([
     ...(myProps || []).filter((p: any) => p.status === "accepted_pending").map((p: any) => p.findr_id),
     ...(msgs || []).map((m: any) => m.sender_id),
+    ...toRate.map(ratedId),
   ])];
   const { data: profs } = people.length
     ? await supabase.from("profiles").select("user_id, full_name").in("user_id", people)
@@ -99,6 +117,10 @@ export async function loadTodos(userId: string, profile: any): Promise<TodoItem[
     else convs.set(key, { key: `msg-${key}`, kind: "message", deadline: null, count: 1, name: nameOf.get(m.sender_id) || "", href: `/messagerie/${m.search_id}?with=${m.sender_id}` });
   }
   items.push(...convs.values());
+
+  for (const r of toRate) {
+    items.push({ key: `rate-${r.id}`, kind: "rate", deadline: reviewDeadline(r)?.getTime() ?? null, objectTitle: propTitle.get(r.proposal_id) || "", name: nameOf.get(ratedId(r)) || "", href: `/transaction/${r.id}?avis=1` });
+  }
 
   const isSeller = (findrSales || 0) > 0;
   if (isSeller && !hasShipFrom(profile)) items.push({ key: "shipFrom", kind: "shipFrom", deadline: null });
@@ -171,6 +193,7 @@ const TodoNowBlock = ({ items, error, onRetry, onStripe, onShipFrom, variant = "
       }
       case "pay": return `${obj} · ${t("todoNow.pay.context", { name: it.name || t("todoNow.findrFallback") })}`;
       case "review": return obj;
+      case "rate": return it.deadline ? t("todoNow.rate.context", { object: obj, count: daysLeft(it.deadline) }) : obj;
       case "dropoff": return it.deadline ? `${obj} · ${t("todoNow.dropoff.context", { date: fmtDate(it.deadline) })}` : obj;
       case "message": return t("todoNow.message.context", { count: it.count || 1 });
       default: return t(`todoNow.${it.kind}.context`);
@@ -178,7 +201,9 @@ const TodoNowBlock = ({ items, error, onRetry, onStripe, onShipFrom, variant = "
   };
 
   const title = (it: TodoItem) =>
-    it.kind === "message" ? t("todoNow.message.title", { name: it.name || t("todoNow.someoneFallback") }) : t(`todoNow.${it.kind}.title`);
+    it.kind === "message" || it.kind === "rate"
+      ? t(`todoNow.${it.kind}.title`, { name: it.name || t("todoNow.someoneFallback") })
+      : t(`todoNow.${it.kind}.title`);
 
   const act = (it: TodoItem) => {
     if (it.kind === "stripe") return onStripe();

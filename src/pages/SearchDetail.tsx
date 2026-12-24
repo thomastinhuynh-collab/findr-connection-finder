@@ -44,6 +44,9 @@ import ContainedPhoto from "@/components/ContainedPhoto";
 import PhotoLightbox from "@/components/PhotoLightbox";
 import { Check } from "lucide-react";
 import PurchasePanel from "@/components/PurchasePanel";
+import ReviewDialog from "@/components/ReviewDialog";
+import { useSaleReview } from "@/hooks/useSaleReview";
+import { canReview, reviewDeadline, saleFacts } from "@/lib/reviews";
 import PurchaseReturnBanner, { usePaymentReturn } from "@/components/PurchaseReturnBanner";
 import { buyrLabelAction } from "@/lib/buyrLabelAction";
 import { findRetainedProposal, purchaseProgress, type PurchasePayment } from "@/lib/purchaseProgress";
@@ -365,6 +368,9 @@ const SearchDetail = () => {
   const acceptedProposal = findRetainedProposal(proposals);
   const purchasePayment = acceptedProposal ? salePayments[acceptedProposal.id] : undefined;
   const progress = purchaseProgress(acceptedProposal, purchasePayment);
+  // Avis du buyr sur le findr, proposé dans « Ton achat » tant que la fenêtre est ouverte.
+  const saleReview = useSaleReview(isOwner ? purchasePayment?.id : undefined, user?.id, purchasePayment?.payment_status);
+  const [reviewOpen, setReviewOpen] = useState(false);
   const purchased = isOwner && progress.purchased;
 
   // Retour de Stripe : le webhook arrive parfois après le retour, on relit jusqu'à la confirmation.
@@ -886,6 +892,9 @@ const SearchDetail = () => {
       payment={purchasePayment}
       progress={progress}
       onConfirmReceipt={() => setConfirmReceiptRequest((n) => n + 1)}
+      review={canReview(saleReview.sale, saleReview.myReview)
+        ? { labelKey: saleReview.myReview ? "review.edit" : "review.leave", onOpen: () => setReviewOpen(true) }
+        : null}
     />
   ) : null;
 
@@ -1331,6 +1340,21 @@ const SearchDetail = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {saleReview.sale && acceptedProposal && (
+        <ReviewDialog
+          reservationId={saleReview.sale.id}
+          role="findr"
+          otherName={(acceptedProposal.findr_profile?.full_name || "").trim().split(/\s+/)[0] || t("review.fallbackName.findr")}
+          itemTitle={acceptedProposal.title}
+          facts={saleFacts(saleReview.sale)}
+          deadline={reviewDeadline(saleReview.sale)}
+          existing={saleReview.myReview}
+          open={reviewOpen}
+          onOpenChange={setReviewOpen}
+          onDone={saleReview.reload}
+        />
+      )}
 
       <Footer />
     </div>

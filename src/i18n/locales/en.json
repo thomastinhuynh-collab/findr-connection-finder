@@ -2025,7 +2025,13 @@
       "context": "To receive the money from your sales",
       "button": "Finish my sign-up"
     },
-    "heading": "To do now"
+    "heading": "To do now",
+    "rate": {
+      "title": "Review {{name}}",
+      "context_one": "{{object}} · 1 day left",
+      "context_other": "{{object}} · {{count}} days left",
+      "button": "Leave a review"
+    }
   },
   "saleSteps": {
     "label": {
@@ -2467,5 +2473,79 @@
     "back_elided": "← Back to {{name}}'s profile",
     "title_elided": "Reviews of {{name}}",
     "replyFrom_elided": "Reply from {{name}}"
+  },
+  "review": {
+    "leave": "Leave a review",
+    "edit": "Edit my review",
+    "close": "Close",
+    "rolePill": "You are rating the",
+    "title": "Review {{name}}",
+    "fallbackName": {
+      "findr": "your findr",
+      "buyr": "your buyr"
+    },
+    "overall": "Overall rating",
+    "starAria": "{{value}} out of 5: {{label}}",
+    "rating": {
+      "1": "Very disappointing",
+      "2": "Disappointing",
+      "3": "Okay",
+      "4": "Very good",
+      "5": "Perfect"
+    },
+    "reasonLabel": "What went wrong? (required)",
+    "lowReasons": {
+      "not_conform": "Item not as described",
+      "damaged": "Item damaged",
+      "shipping_slow": "Shipping too slow",
+      "communication": "Communication problem",
+      "other": "Other"
+    },
+    "detail": "Transaction details",
+    "criteria": {
+      "conformity": "Item matches the description",
+      "packaging": "Packaging and care",
+      "communication": "Communication",
+      "reactivity": "Responsiveness",
+      "clarity": "Clear and accurate search"
+    },
+    "facts": {
+      "shipped": "Shipped in {{days}} d",
+      "shippedSameDay": "Shipped the same day",
+      "onTime": "On time",
+      "late": "Late",
+      "label": "Label provided in {{days}} d",
+      "labelSameDay": "Label provided the same day",
+      "receipt": "Receipt confirmed in {{days}} d",
+      "receiptSameDay": "Receipt confirmed the same day"
+    },
+    "commentLabel": "Comment (optional)",
+    "commentPlaceholder": {
+      "findr": "Tell us how it went, to help future buyrs.",
+      "buyr": "Tell us how it went, to help future findrs."
+    },
+    "commentPlaceholderLow": "Explain what happened, factually and politely.",
+    "reveal": {
+      "days": "Your review will be visible once the other person has left theirs, or in {{days}} days.",
+      "tomorrow": "Your review will be visible once the other person has left theirs, or tomorrow.",
+      "hours": "Your review will be visible once the other person has left theirs, or in a few hours."
+    },
+    "submit": "Publish my review",
+    "update": "Edit my review",
+    "sending": "Sending…",
+    "saved": "Thanks, your review is saved. It will be visible once the other person has left theirs.",
+    "published": "Thanks, your review is published.",
+    "errors": {
+      "windowClosed": "The review period is over.",
+      "alreadyGiven": "You have already left your review.",
+      "dispute": "A dispute is open on this sale: reviews are paused.",
+      "generic": "Your review could not be saved. Please try again in a moment."
+    },
+    "block": {
+      "daysLeft_one": "You have 1 day left.",
+      "daysLeft_other": "You have {{count}} days left.",
+      "saved": "Your review is saved. It will be visible once {{name}} has left theirs, or on {{date}}.",
+      "published": "Your review has been published."
+    }
   }
 }

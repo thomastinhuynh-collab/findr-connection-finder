@@ -1,12 +1,11 @@
 /** Règles d'affichage des avis (page « Les avis »), sans accès aux données. */
+import { REVIEW_WINDOW_HOURS } from "./reviews";
 
 export type ReviewRole = "findr" | "buyr";
 
 export const REVIEW_PAGE_SIZE = 20;
 export const REVIEW_REPLY_MAX = 300;
 export const REVIEW_REPORT_MAX = 300;
-/** Même durée que la fenêtre des avis côté serveur. */
-export const REVIEW_WINDOW_HOURS = 72;
 
 const CRITERIA_ORDER = ["conformity", "packaging", "communication", "reactivity", "clarity"];
 

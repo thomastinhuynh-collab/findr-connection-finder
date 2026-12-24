@@ -6,6 +6,7 @@ export type TodoKind =
   | "receipt"
   | "pay"
   | "review"
+  | "rate"
   | "dropoff"
   | "message"
   | "shipFrom"

@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 
-const STAR = "M12 3.4l2.65 5.6 6.1.8-4.5 4.25 1.15 6.05L12 17.1l-5.4 3 1.15-6.05L3.25 9.8l6.1-.8z";
+export const STAR_PATH = "M12 3.4l2.65 5.6 6.1.8-4.5 4.25 1.15 6.05L12 17.1l-5.4 3 1.15-6.05L3.25 9.8l6.1-.8z";
 
 interface Props {
   average: number | null;
@@ -39,14 +39,14 @@ const RatingStars = ({ average, count, size = 18, showText = false, align = "cen
           const clipId = `${baseId}-star-${i}`;
           return (
             <svg key={i} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-testid="rating-star" data-state={state} style={{ flexShrink: 0 }}>
-              {state !== "full" && <path d={STAR} fill="none" stroke="#D8CFC4" strokeWidth={1.4} strokeLinejoin="round" />}
+              {state !== "full" && <path d={STAR_PATH} fill="none" stroke="#D8CFC4" strokeWidth={1.4} strokeLinejoin="round" />}
               {state === "partial" && (
                 <clipPath id={clipId}>
                   <rect x={0} y={0} width={fill * 24} height={24} />
                 </clipPath>
               )}
               {state !== "empty" && (
-                <path d={STAR} fill="#D9BB87" stroke="#C9A84C" strokeWidth={1.2} strokeLinejoin="round" clipPath={state === "partial" ? `url(#${clipId})` : undefined} />
+                <path d={STAR_PATH} fill="#D9BB87" stroke="#C9A84C" strokeWidth={1.2} strokeLinejoin="round" clipPath={state === "partial" ? `url(#${clipId})` : undefined} />
               )}
             </svg>
           );
