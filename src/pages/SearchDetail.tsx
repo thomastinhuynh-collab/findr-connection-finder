@@ -26,6 +26,7 @@ import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import ProposalList from "@/components/ProposalList";
+import { UserRatingInline } from "@/components/RatingInline";
 import ReservationCard from "@/components/ReservationCard";
 import ReservationBadge from "@/components/ReservationBadge";
 import FavoriteButton from "@/components/FavoriteButton";
@@ -346,7 +347,6 @@ const SearchDetail = () => {
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
-  const [ownerRating, setOwnerRating] = useState<{ avg: number; count: number } | null>(null);
   const [responseHours, setResponseHours] = useState<number | null>(null);
   const [gamificationEnabled, setGamificationEnabled] = useState(false);
   const [stripeGateOpen, setStripeGateOpen] = useState(false);
@@ -444,9 +444,8 @@ const SearchDetail = () => {
   };
 
   const fetchOwnerMeta = async (ownerId: string) => {
-    const [{ data: settings }, { data: evals }, { data: msgs }] = await Promise.all([
+    const [{ data: settings }, { data: msgs }] = await Promise.all([
       supabase.from("app_settings").select("gamification_enabled").maybeSingle(),
-      supabase.from("evaluations").select("rating").eq("to_user_id", ownerId),
       supabase
         .from("messages")
         .select("search_id, sender_id, receiver_id, created_at")
@@ -455,13 +454,6 @@ const SearchDetail = () => {
     ]);
 
     setGamificationEnabled(!!settings?.gamification_enabled);
-
-    if (evals && evals.length > 0) {
-      const avg = evals.reduce((s, e) => s + (e.rating || 0), 0) / evals.length;
-      setOwnerRating({ avg: Math.round(avg * 10) / 10, count: evals.length });
-    } else {
-      setOwnerRating({ avg: 0, count: 0 });
-    }
 
     // Average first-response delay: per conversation thread, first inbound -> first reply
     if (msgs && msgs.length > 0) {
@@ -973,33 +965,17 @@ const SearchDetail = () => {
             )}
           </div>
 
-          {gamificationEnabled ? (
+          {gamificationEnabled && (
             <div className="flex items-center gap-2 text-sm">
               <Star className="w-4 h-4 text-accent fill-accent" />
               <span style={{ fontWeight: 500, color: '#1B2A4A' }}>Niveau {search.profiles?.level || 1}</span>
               <span style={{ color: '#8A8070' }}>•</span>
               <span style={{ color: '#8A8070' }}>{search.profiles?.xp_points || 0} XP</span>
             </div>
-          ) : ownerRating && ownerRating.count > 0 ? (
-            <div className="flex items-center gap-1.5 text-sm">
-              <span className="flex items-center gap-0.5">
-                {[1, 2, 3, 4, 5].map((i) => (
-                  <Star
-                    key={i}
-                    className="w-3.5 h-3.5"
-                    style={{
-                      color: '#D9BB87',
-                      fill: i <= Math.round(ownerRating.avg) ? '#D9BB87' : 'transparent',
-                    }}
-                  />
-                ))}
-              </span>
-              <span style={{ fontWeight: 600, color: '#1B2A4A' }}>{ownerRating.avg.toFixed(1)}</span>
-               <span style={{ color: '#8A8070' }}>({t("searchDetail.reviews", { count: ownerRating.count })})</span>
-            </div>
-          ) : (
-             <span style={{ fontSize: '13px', color: '#8A8070' }}>{t("searchDetail.noReviews")}</span>
           )}
+          <div className="mt-0.5">
+            <UserRatingInline userId={search.user_id} newLabel={t("reviewsPage.inline.new")} />
+          </div>
 
           {responseHours !== null && (
             <p style={{ fontSize: '12px', color: '#6B6355', marginTop: '2px' }}>

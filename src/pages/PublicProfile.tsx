@@ -14,6 +14,7 @@ import ProfileIdentityCard from "@/components/ProfileIdentityCard";
 import EditProfileDialog from "@/components/account/EditProfileDialog";
 import { findrSalesCountQuery } from "@/components/TodoNowBlock";
 import { useAuth } from "@/hooks/useAuth";
+import { useRatingSummary } from "@/hooks/useRatingSummary";
 
 interface Profile {
   id: string;
@@ -41,17 +42,6 @@ interface SearchItem {
   created_at: string;
 }
 
-interface Evaluation {
-  id: string;
-  rating: number;
-  comment: string | null;
-  created_at: string;
-  from_profile: {
-    full_name: string | null;
-    avatar_url: string | null;
-  } | null;
-}
-
 const PublicProfile = () => {
   const { userId } = useParams();
   const navigate = useNavigate();
@@ -62,10 +52,9 @@ const PublicProfile = () => {
   const [editOpen, setEditOpen] = useState(false);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [searches, setSearches] = useState<SearchItem[]>([]);
-  const [evaluations, setEvaluations] = useState<Evaluation[]>([]);
   const [loading, setLoading] = useState(true);
-  const [averageRating, setAverageRating] = useState<number | null>(null);
   const [gamificationEnabled, setGamificationEnabled] = useState(false);
+  const rating = useRatingSummary(userId);
 
   useEffect(() => {
     if (userId) {
@@ -115,35 +104,6 @@ const PublicProfile = () => {
       setSearches(searchesData);
     }
 
-    // Fetch evaluations received by this user
-    const { data: evaluationsData } = await supabase
-      .from("evaluations")
-      .select("*")
-      .eq("to_user_id", userId)
-      .order("created_at", { ascending: false });
-
-    if (evaluationsData && evaluationsData.length > 0) {
-      // Fetch profiles of evaluators
-      const fromUserIds = [...new Set(evaluationsData.map(e => e.from_user_id))];
-      const { data: fromProfiles } = await supabase
-        .from("profiles")
-        .select("user_id, full_name, avatar_url")
-        .in("user_id", fromUserIds);
-
-      const profilesMap = new Map(fromProfiles?.map(p => [p.user_id, p]) || []);
-
-      const evalsWithProfiles = evaluationsData.map(evaluation => ({
-        ...evaluation,
-        from_profile: profilesMap.get(evaluation.from_user_id) || null
-      }));
-
-      setEvaluations(evalsWithProfiles);
-
-      // Calculate average rating
-      const avg = evaluationsData.reduce((sum, e) => sum + e.rating, 0) / evaluationsData.length;
-      setAverageRating(avg);
-    }
-
     setLoading(false);
   };
 
@@ -154,7 +114,7 @@ const PublicProfile = () => {
     return t("common.notDefined");
   };
 
-  if (loading) {
+  if (loading || rating.isLoading) {
     return (
       <div className="min-h-screen bg-[#F5F1E8]">
         <Navbar />
@@ -212,7 +172,7 @@ const PublicProfile = () => {
               <ProfileIdentityCard
                 profile={profile}
                 userId={profile.user_id}
-                rating={{ average: averageRating, count: evaluations.length }}
+                rating={{ average: rating.data?.average ?? null, count: rating.data?.count ?? 0 }}
                 searchesCount={searches.length}
                 salesCount={isOwner ? salesCount : null}
                 isOwner={isOwner}

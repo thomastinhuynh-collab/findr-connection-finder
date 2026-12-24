@@ -40,6 +40,7 @@ import {
 
 } from "lucide-react";
 import { trackingUrl } from "@/lib/tracking";
+import { UserRatingInline } from "@/components/RatingInline";
 import { normalizeTrackingNumber, validateTrackingNumber, cancellationDays, type TrackingError } from "@/lib/trackingValidation";
 import { isAwaitingFirstScan, scanCancelUnlockAt } from "@/lib/scanDeadline";
 import TrackingRecognition from "@/components/TrackingRecognition";
@@ -566,15 +567,18 @@ const ProposalList = ({
                        </TranslatedContent>
                       {getStatusBadge(proposal)}
                     </div>
-                    <button
-                      onClick={(e) => { e.stopPropagation(); navigate(`/profil/${proposal.findr_id}`); }}
-                      className={`${isPendingBuyr ? "text-proposal-muted" : "text-muted-foreground"} text-xs hover:text-accent transition-colors flex items-center gap-1 mb-1`}
-                    >
-                      {isPendingBuyr ? t("proposal.proposedBy", { name: proposal.findr_profile?.full_name || "findr" }) : proposal.findr_profile?.full_name || "findr"}
-                      {proposal.findr_profile?.is_premium && (
-                        <Crown className="w-3 h-3 text-accent" />
-                      )}
-                    </button>
+                    <div className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <button
+                        onClick={(e) => { e.stopPropagation(); navigate(`/profil/${proposal.findr_id}`); }}
+                        className={`${isPendingBuyr ? "text-proposal-muted" : "text-muted-foreground"} text-xs hover:text-accent transition-colors flex items-center gap-1`}
+                      >
+                        {isPendingBuyr ? t("proposal.proposedBy", { name: proposal.findr_profile?.full_name || "findr" }) : proposal.findr_profile?.full_name || "findr"}
+                        {proposal.findr_profile?.is_premium && (
+                          <Crown className="w-3 h-3 text-accent" />
+                        )}
+                      </button>
+                      {isOwner && <UserRatingInline userId={proposal.findr_id} newLabel={t("reviewsPage.inline.newFindr")} />}
+                    </div>
 
                     {isPendingBuyr && (
                       <div className="mt-3">

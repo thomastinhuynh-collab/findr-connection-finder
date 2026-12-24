@@ -35,6 +35,7 @@ import { useUnreadExchanges } from "@/hooks/useUnreadExchanges";
 import { classifySearchTab, excludeWithdrawn } from "@/lib/buyrSearchRows";
 
 import { useMyProfile } from "@/hooks/useMyProfile";
+import { useRatingSummary } from "@/hooks/useRatingSummary";
 import { enrichProposals } from "@/hooks/useFindrSales";
 import { useStripeOnboarding } from "@/hooks/useStripeOnboarding";
 import StripeInfoDialog from "@/components/account/StripeInfoDialog";
@@ -68,18 +69,6 @@ interface SearchItem {
   has_invoice?: boolean;
 }
 
-interface Evaluation {
-  id: string;
-  rating: number;
-  comment: string | null;
-  created_at: string;
-  from_user: {
-    full_name: string | null;
-  } | null;
-}
-
-
-
 const MySpace = () => {
   const navigate = useNavigate();
   const { user, loading } = useAuth();
@@ -92,7 +81,6 @@ const MySpace = () => {
   const [searches, setSearches] = useState<SearchItem[]>([]);
   const [loadingSearches, setLoadingSearches] = useState(true);
   const [searchesError, setSearchesError] = useState(false);
-  const [evaluations, setEvaluations] = useState<Evaluation[]>([]);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [uploadingBanner, setUploadingBanner] = useState(false);
   // Repositionnement de la bannière
@@ -115,6 +103,7 @@ const MySpace = () => {
   const [salesCount, setSalesCount] = useState<number | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const unreadExchanges = useUnreadExchanges();
+  const rating = useRatingSummary(user?.id);
   const openEditProfile = () => setEditOpen(true);
 
   useEffect(() => {
@@ -131,7 +120,6 @@ const MySpace = () => {
     if (user) {
       lastFocusRefresh.current = Date.now();
       fetchSearches();
-      fetchEvaluations();
       fetchGamificationFlag();
       fetchActivityFlags();
       fetchFindrActions();
@@ -348,20 +336,6 @@ const MySpace = () => {
     setLoadingSearches(false);
   };
 
-  const fetchEvaluations = async () => {
-    if (!user) return;
-    const { data } = await supabase
-      .from("evaluations")
-      .select(`
-        *,
-        from_user:profiles!evaluations_from_user_id_fkey(full_name)
-      `)
-      .eq("to_user_id", user.id)
-      .order("created_at", { ascending: false });
-    if (data) setEvaluations(data as any);
-  };
-
-
   const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !user) return;
@@ -537,9 +511,6 @@ const MySpace = () => {
     return null;
   }
 
-  const averageRating = evaluations.length > 0
-    ? evaluations.reduce((acc, e) => acc + e.rating, 0) / evaluations.length
-    : null;
   // Recherches affichées dans le panneau : seulement celles encore ouvertes.
   const openSearchesCount = searches.filter((s: any) => classifySearchTab(s.paid_status ?? null) === "active").length;
 
@@ -575,7 +546,7 @@ const MySpace = () => {
             <ProfileIdentityCard
               profile={profile as any}
               userId={user.id}
-              rating={{ average: averageRating, count: evaluations.length }}
+              rating={{ average: rating.data?.average ?? null, count: rating.data?.count ?? 0 }}
               searchesCount={openSearchesCount}
               salesCount={salesCount}
               isOwner

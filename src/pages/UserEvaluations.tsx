@@ -1,217 +1,225 @@
-import { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
-import { ArrowLeft, Star } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { supabase } from "@/integrations/supabase/client";
+import { useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { useQuery } from "@tanstack/react-query";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import AuthModal from "@/components/AuthModal";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { LoadError } from "@/components/MySpaceStates";
+import ReviewCard from "@/components/reviews/ReviewCard";
+import ReviewSummaryCard from "@/components/reviews/ReviewSummaryCard";
+import NotFound from "@/pages/NotFound";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { useRatingSummary, type RatingSummary } from "@/hooks/useRatingSummary";
+import { useReviews } from "@/hooks/useReviews";
+import { averageShipDays, elidedKey, firstName, starDistribution, type ReviewRole } from "@/lib/reviewDisplay";
 
-interface Evaluation {
-  id: string;
-  rating: number;
-  comment: string | null;
-  created_at: string;
-  from_profile: {
-    user_id: string;
-    full_name: string | null;
-    avatar_url: string | null;
-  } | null;
+const INK = "#0A1628";
+const MUTED = "#6E6451";
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+type RoleFilter = ReviewRole | "all";
+type Tab = "received" | "given";
+
+const Loading = () => {
+  const { t } = useTranslation();
+  return (
+    <div role="status" aria-busy="true" className="space-y-3">
+      <span className="sr-only">{t("common.loading")}</span>
+      <Skeleton className="h-36 w-full rounded-xl" />
+      <Skeleton className="h-28 w-full rounded-xl" />
+      <Skeleton className="h-28 w-full rounded-xl" />
+    </div>
+  );
+};
+
+interface ListProps {
+  userId: string;
+  viewerId: string;
+  direction: Tab;
+  role: RoleFilter;
+  profileName: string;
 }
 
-interface Profile {
-  full_name: string | null;
-  avatar_url: string | null;
-}
+const ReviewList = ({ userId, viewerId, direction, role, profileName }: ListProps) => {
+  const { t } = useTranslation();
+  const query = useReviews({ userId, direction, role, enabled: true });
+  const reviews = query.data?.pages.flatMap((p) => p.reviews) ?? [];
 
-const UserEvaluations = () => {
-  const { userId } = useParams();
-  const navigate = useNavigate();
-  const [evaluations, setEvaluations] = useState<Evaluation[]>([]);
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [averageRating, setAverageRating] = useState(0);
-
-  useEffect(() => {
-    if (userId) {
-      fetchData();
-    }
-  }, [userId]);
-
-  const fetchData = async () => {
-    // Fetch profile
-    const { data: profileData } = await supabase
-      .from("profiles")
-      .select("full_name, avatar_url")
-      .eq("user_id", userId)
-      .single();
-
-    if (profileData) {
-      setProfile(profileData);
-    }
-
-    // Fetch evaluations
-    const { data: evaluationsData } = await supabase
-      .from("evaluations")
-      .select("*")
-      .eq("to_user_id", userId)
-      .order("created_at", { ascending: false });
-
-    if (evaluationsData && evaluationsData.length > 0) {
-      const fromUserIds = [...new Set(evaluationsData.map(e => e.from_user_id))];
-      const { data: fromProfiles } = await supabase
-        .from("profiles")
-        .select("user_id, full_name, avatar_url")
-        .in("user_id", fromUserIds);
-
-      const profilesMap = new Map(fromProfiles?.map(p => [p.user_id, p]) || []);
-
-      const evalsWithProfiles = evaluationsData.map(evaluation => ({
-        ...evaluation,
-        from_profile: profilesMap.get(evaluation.from_user_id) || null
-      }));
-
-      setEvaluations(evalsWithProfiles);
-
-      const avg = evaluationsData.reduce((sum, e) => sum + e.rating, 0) / evaluationsData.length;
-      setAverageRating(avg);
-    }
-
-    setLoading(false);
-  };
-
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
-  };
-
-  if (loading) {
+  if (query.isLoading) return <Loading />;
+  if (query.isError && reviews.length === 0) return <LoadError onRetry={() => query.refetch()} />;
+  if (reviews.length === 0) {
+    // Sans aucun avis reçu, la synthèse le dit déjà.
+    if (direction === "received" && role === "all") return null;
     return (
-      <div className="min-h-screen bg-background">
-        <Navbar />
-        <div className="flex items-center justify-center py-32">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-        </div>
-        <Footer />
-      </div>
+      <p className="py-8 text-center text-[13px]" style={{ color: MUTED }}>
+        {t(direction === "given" ? "reviewsPage.emptyGiven" : "reviewsPage.emptyFilter")}
+      </p>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="space-y-3">
+      {reviews.map((review) => (
+        <ReviewCard
+          key={review.id}
+          review={review}
+          viewerId={viewerId}
+          direction={direction}
+          recipientName={direction === "given" ? firstName(review.person?.full_name) || t("reviewsPage.anonymous") : profileName}
+        />
+      ))}
+      {query.hasNextPage && (
+        <div className="pt-2 text-center">
+          <Button variant="outline" className="min-h-11 rounded-full" disabled={query.isFetchingNextPage} onClick={() => query.fetchNextPage()}>
+            {t("reviewsPage.loadMore")}
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const RoleFilters = ({ summary, value, onChange }: { summary: RatingSummary; value: RoleFilter; onChange: (r: RoleFilter) => void }) => {
+  const { t } = useTranslation();
+  const filters: { key: RoleFilter; count: number }[] = [
+    { key: "all", count: summary.count },
+    { key: "findr", count: summary.asFindr },
+    { key: "buyr", count: summary.asBuyr },
+  ];
+  return (
+    <div className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:px-0">
+      {filters.map((filter) => {
+        const active = value === filter.key;
+        const label = t(`reviewsPage.filters.${filter.key}`, { count: filter.count });
+        return (
+          <button
+            key={filter.key}
+            type="button"
+            aria-pressed={active}
+            aria-label={label}
+            onClick={() => onChange(filter.key)}
+            className={`min-h-11 shrink-0 whitespace-nowrap rounded-full border px-4 text-[13px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${active ? "border-[#0A1628] bg-[#0A1628] text-white" : "border-[#E8E0D4] bg-transparent text-[#0A1628]"}`}
+            style={{ fontWeight: active ? 600 : 400 }}
+          >
+            <span className="sm:hidden">{t(`reviewsPage.filtersShort.${filter.key}`)}</span>
+            <span className="hidden sm:inline">{label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+};
+
+const ReviewsContent = ({ userId, viewerId, profileName }: { userId: string; viewerId: string; profileName: string }) => {
+  const { t } = useTranslation();
+  const [tab, setTab] = useState<Tab>("received");
+  const [role, setRole] = useState<RoleFilter>("all");
+  const isOwner = viewerId === userId;
+
+  const summaryQuery = useRatingSummary(userId);
+  const all = useReviews({ userId, direction: "received", role: "all", enabled: true });
+  const profile = useQuery({
+    queryKey: ["review-profile-findr", userId],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("profiles").select("is_findr").eq("user_id", userId).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  if (summaryQuery.isLoading || all.isLoading) return <Loading />;
+  const summary = summaryQuery.data;
+  if (!summary || (all.isError && !all.data)) {
+    return <LoadError onRetry={() => { summaryQuery.refetch(); all.refetch(); }} />;
+  }
+
+  const loaded = all.data?.pages.flatMap((p) => p.reviews) ?? [];
+  const received = (
+    <div className="space-y-4">
+      {summary.count > 0 && <RoleFilters summary={summary} value={role} onChange={setRole} />}
+      <ReviewList userId={userId} viewerId={viewerId} direction="received" role={role} profileName={profileName} />
+    </div>
+  );
+
+  return (
+    <div className="space-y-4">
+      <ReviewSummaryCard
+        summary={summary}
+        distribution={starDistribution(loaded)}
+        shipDays={profile.data?.is_findr ? averageShipDays(loaded) : null}
+      />
+      {isOwner ? (
+        <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)}>
+          <TabsList>
+            <TabsTrigger value="received" className="min-h-9">{t("reviewsPage.tabs.received")}</TabsTrigger>
+            <TabsTrigger value="given" className="min-h-9">{t("reviewsPage.tabs.given")}</TabsTrigger>
+          </TabsList>
+          <TabsContent value="received" className="mt-3">{received}</TabsContent>
+          <TabsContent value="given" className="mt-3">
+            <ReviewList userId={userId} viewerId={viewerId} direction="given" role="all" profileName={profileName} />
+          </TabsContent>
+        </Tabs>
+      ) : received}
+    </div>
+  );
+};
+
+const ReviewsPage = ({ userId }: { userId: string }) => {
+  const { t } = useTranslation();
+  const { user, loading } = useAuth();
+  const [authOpen, setAuthOpen] = useState(false);
+  const { data: fullName } = useQuery({
+    queryKey: ["review-profile-name", userId],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("profiles").select("full_name").eq("user_id", userId).maybeSingle();
+      if (error) throw error;
+      return data?.full_name ?? null;
+    },
+  });
+  const name = firstName(fullName) || t("reviewsPage.thisUser");
+  const elided = (key: string) => t(elidedKey(key, firstName(fullName)), { name });
+
+  return (
+    <div className="min-h-screen bg-[#F5F1E8]">
       <Navbar />
-      
-      <main className="container mx-auto px-4 pb-8 pt-24">
-        <Button
-          variant="ghost"
-          onClick={() => {
-            const idx = (window.history.state as any)?.idx;
-            if (typeof idx === "number" && idx > 0) navigate(-1);
-            else navigate("/");
-          }}
-          className="mb-6 -ml-2"
-        >
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          Retour
-        </Button>
+      <main className="container mx-auto px-4 pb-10 pt-24">
+        <div className="mx-auto max-w-[860px]">
+          <Link to={`/profil/${userId}`} className="relative inline-block rounded-sm text-[13px] after:absolute after:-inset-x-2 after:-inset-y-3 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" style={{ color: "#3B507D" }}>
+            {elided("reviewsPage.back")}
+          </Link>
+          <h1 className="mb-5 mt-3 break-words font-display text-[30px] leading-[38px]" style={{ fontWeight: 500, color: "#1A1A1A" }}>
+            {elided("reviewsPage.title")}
+          </h1>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="max-w-2xl mx-auto"
-        >
-          {/* Header */}
-          <div className="text-center mb-8">
-            <h1 className="text-2xl md:text-3xl font-serif font-bold text-primary mb-2">
-              Évaluations de {profile?.full_name || "l'utilisateur"}
-            </h1>
-            <div className="flex items-center justify-center gap-2 text-lg">
-              <div className="flex items-center gap-1">
-                {[...Array(5)].map((_, i) => (
-                  <Star
-                    key={i}
-                    className={`w-5 h-5 ${
-                      i < Math.round(averageRating)
-                        ? "text-accent fill-accent"
-                        : "text-muted-foreground"
-                    }`}
-                  />
-                ))}
-              </div>
-              <span className="font-semibold text-primary">{averageRating.toFixed(1)}</span>
-              <span className="text-muted-foreground">({evaluations.length} avis)</span>
-            </div>
-          </div>
-
-          {/* Evaluations list */}
-          {evaluations.length === 0 ? (
-            <div className="bg-card rounded-xl border border-border p-8 text-center">
-              <p className="text-muted-foreground">Aucune évaluation pour le moment</p>
-            </div>
+          {loading ? (
+            <Loading />
+          ) : user ? (
+            <ReviewsContent userId={userId} viewerId={user.id} profileName={name} />
           ) : (
-            <div className="space-y-4">
-              {evaluations.map((evaluation, index) => (
-                <motion.div
-                  key={evaluation.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.05 }}
-                  className="bg-card rounded-xl border border-border p-5"
-                >
-                  <div className="flex items-start gap-4">
-                    <button
-                      onClick={() => navigate(`/profil/${evaluation.from_profile?.user_id}`)}
-                      className="hover:opacity-80 transition-opacity"
-                    >
-                      <Avatar className="w-12 h-12">
-                        <AvatarImage src={evaluation.from_profile?.avatar_url || ""} />
-                        <AvatarFallback className="bg-primary text-primary-foreground">
-                          {evaluation.from_profile?.full_name?.charAt(0) || "U"}
-                        </AvatarFallback>
-                      </Avatar>
-                    </button>
-                    <div className="flex-1">
-                      <div className="flex items-center justify-between mb-2">
-                        <button
-                          onClick={() => navigate(`/profil/${evaluation.from_profile?.user_id}`)}
-                          className="font-medium text-primary hover:text-accent transition-colors"
-                        >
-                          {evaluation.from_profile?.full_name || "Utilisateur"}
-                        </button>
-                        <div className="flex items-center gap-1">
-                          {[...Array(5)].map((_, i) => (
-                            <Star
-                              key={i}
-                              className={`w-4 h-4 ${
-                                i < evaluation.rating
-                                  ? "text-accent fill-accent"
-                                  : "text-muted-foreground"
-                              }`}
-                            />
-                          ))}
-                        </div>
-                      </div>
-                      {evaluation.comment && (
-                        <p className="text-muted-foreground leading-relaxed">
-                          "{evaluation.comment}"
-                        </p>
-                      )}
-                      <p className="text-xs text-muted-foreground mt-3">
-                        {formatDate(evaluation.created_at)}
-                      </p>
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
+            // La base réserve les avis aux personnes connectées.
+            <div className="rounded-xl border border-[#E8E0D4] bg-white px-4 py-8 text-center">
+              <p className="text-[14px]" style={{ color: INK }}>{t("reviewsPage.signInTitle")}</p>
+              <Button className="mt-4 min-h-11 rounded-full" onClick={() => setAuthOpen(true)}>{t("reviewsPage.signIn")}</Button>
+              <AuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} />
             </div>
           )}
-        </motion.div>
+        </div>
       </main>
-
       <Footer />
     </div>
   );
+};
+
+const UserEvaluations = () => {
+  const { userId } = useParams();
+  if (!userId || !UUID.test(userId)) return <NotFound />;
+  // La clé remet les onglets et filtres à zéro quand on passe d'une personne à l'autre.
+  return <ReviewsPage key={userId} userId={userId} />;
 };
 
 export default UserEvaluations;

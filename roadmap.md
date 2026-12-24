@@ -126,8 +126,14 @@
 
 ## Avis de fin de vente (1/3 : base et serveur)
 - [x] Fichiers SQL (`db/manual-migrations/01`, `02`, `03`), ouverture des avis, tâche horaire, emails, tests.
-- [ ] Thomas exécute lui-même les trois fichiers SQL dans l'ordre ; ensuite, rafraîchir les types générés avant les prompts 2 et 3 (interface).
+- [x] Trois fichiers SQL exécutés par Thomas, types à jour.
 
 ## Paiements Stripe exigés pour proposer
 - [x] Blocage sur la page de proposition, textes FR/EN, tests
-- [ ] Thomas exécute `db/manual-migrations/04_guard_proposal_stripe.sql`
+- [x] `db/manual-migrations/04_guard_proposal_stripe.sql` exécuté
+
+## Avis (3/3 : affichage)
+- [x] Page « Les avis », note sur les propositions et la fiche, réponse, signalement, tests. Aucune vérification à l'écran (demande de Thomas).
+- [ ] Prompt 2/3 (fenêtre pour laisser un avis) pas encore reçu : sans lui, chaque vente terminée reçoit des avis automatiques après 72 h.
+- [ ] Réponse de Thomas : 14 avis sans vente liée (gardés en attendant).
+- [ ] Réponse de Thomas : note visible ou non par les visiteurs non connectés.

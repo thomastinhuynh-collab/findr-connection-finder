@@ -2390,5 +2390,81 @@
     "salesLabel_one": "sale",
     "salesLabel_other": "sales",
     "todoTitle": "To do now"
+  },
+  "reviewsPage": {
+    "back": "← Back to {{name}}'s profile",
+    "title": "Reviews of {{name}}",
+    "thisUser": "this user",
+    "anonymous": "User",
+    "count_one": "{{count}} review",
+    "count_other": "{{count}} reviews",
+    "noReviews": "No reviews yet",
+    "noReviewsHint": "Reviews appear after a first completed transaction.",
+    "asFindr": "Received as findr",
+    "asBuyr": "Received as buyr",
+    "shipsIn": "Ships in {{days}} days on average",
+    "distribution": "{{stars}} out of 5: {{count}} reviews",
+    "filters": {
+      "all": "All ({{count}})",
+      "findr": "As findr ({{count}})",
+      "buyr": "As buyr ({{count}})"
+    },
+    "filtersShort": {
+      "all": "All",
+      "findr": "findr",
+      "buyr": "buyr"
+    },
+    "tabs": {
+      "received": "Received",
+      "given": "Given"
+    },
+    "forName": "For {{name}}",
+    "pending": "Awaiting publication until {{date}}",
+    "pendingNoDate": "Awaiting publication",
+    "verified": "✓ Verified review",
+    "automatic": "Automatic review, transaction without incident",
+    "criteria": {
+      "conformity": "Item as described",
+      "packaging": "Packaging",
+      "communication": "Communication",
+      "reactivity": "Responsiveness",
+      "clarity": "Clarity of the request"
+    },
+    "facts": {
+      "shipped": "Shipped within {{days}} days",
+      "shippedSameDay": "Shipped the same day",
+      "onTime": "Shipped on time",
+      "label": "Shipping label provided within {{days}} days",
+      "labelSameDay": "Shipping label provided the same day",
+      "receipt": "Receipt confirmed within {{days}} days",
+      "receiptSameDay": "Receipt confirmed the same day"
+    },
+    "reply": "Reply",
+    "replyLabel": "Your reply",
+    "replySubmit": "Post my reply",
+    "replySent": "Your reply is published.",
+    "replyError": "Your reply could not be published. Please try again.",
+    "replyFrom": "Reply from {{name}}",
+    "report": "Report",
+    "reportTitle": "Report this review",
+    "reportLabel": "Why are you reporting this review?",
+    "reportSubmit": "Send report",
+    "reportThanks": "Thank you, we will look into this review.",
+    "reportAlready": "You have already reported this review.",
+    "reportError": "The report could not be sent. Please try again.",
+    "loadMore": "Show more",
+    "emptyFilter": "No reviews in this category.",
+    "emptyGiven": "You have not given any reviews yet.",
+    "signInTitle": "Sign in to see reviews.",
+    "signIn": "Sign in",
+    "inline": {
+      "new": "New",
+      "newFindr": "New findr",
+      "rated": "Rating: {{rating}} out of 5, {{count}} reviews. See reviews",
+      "unrated": "{{label}}. See reviews"
+    },
+    "back_elided": "← Back to {{name}}'s profile",
+    "title_elided": "Reviews of {{name}}",
+    "replyFrom_elided": "Reply from {{name}}"
   }
 }

@@ -24,6 +24,8 @@ vi.mock("react-i18next", () => ({
   Trans: ({ children }: { children: React.ReactNode }) => children,
 }));
 vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ user: { id: "buyr-1" } }) }));
+const rating = vi.hoisted(() => ({ value: { average: null as number | null, count: 0 } }));
+vi.mock("@/hooks/useRatingSummary", () => ({ useRatingSummary: () => ({ data: rating.value }) }));
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: vi.fn() }), toast: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
@@ -53,7 +55,7 @@ vi.mock("@/components/TranslatedContent", () => ({
 }));
 vi.mock("@/components/DeliveryChoicePicker", () => ({ default: () => null }));
 
-afterEach(() => { cleanup(); vi.restoreAllMocks(); mocks.language = "fr"; });
+afterEach(() => { cleanup(); vi.restoreAllMocks(); mocks.language = "fr"; rating.value = { average: null, count: 0 }; });
 
 const proposalWithLink = {
   id: "prop-1",
@@ -87,5 +89,31 @@ describe("ProposalList product link", () => {
     );
     expect(screen.queryByRole("link", { name: /annonce|listing/i })).toBeNull();
     expect(document.querySelector('a[href*="vinted.fr"]')).toBeNull();
+  });
+});
+
+describe("ProposalList note du findr", () => {
+  const show = (isOwner = true) =>
+    render(
+      <MemoryRouter>
+        <TooltipProvider>
+          <ProposalList proposals={[proposalWithLink]} isOwner={isOwner} searchId="search-1" searchOwnerId="buyr-1" isPremium={false} onProposalUpdate={() => {}} />
+        </TooltipProvider>
+      </MemoryRouter>,
+    );
+
+  it("sans avis : « Nouveau findr », avec un lien vers ses avis", () => {
+    show();
+    expect(screen.getByTestId("rating-inline").textContent).toContain(fr.reviewsPage.inline.newFindr);
+    expect(document.querySelector('a[href="/profil/findr-1/evaluations"]')).not.toBeNull();
+  });
+
+  it("avec avis : moyenne et nombre ; rien hors de la vue du buyr", () => {
+    rating.value = { average: 4.8, count: 23 };
+    show();
+    expect(screen.getByTestId("rating-inline").textContent).toBe("4,8(23)");
+    cleanup();
+    show(false);
+    expect(screen.queryByTestId("rating-inline")).toBeNull();
   });
 });

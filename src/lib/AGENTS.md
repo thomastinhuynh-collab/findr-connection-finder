@@ -1,1 +1,2 @@
 - Search condition (column, legacy description prefix): only `searchCondition.ts`.
+- Ratings come only from `useRatingSummary` (server `get_rating_summary`), never averaged in the browser; review display rules only from `reviewDisplay.ts`. Why: publication and visibility rules live in the database.

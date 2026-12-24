@@ -2389,5 +2389,81 @@
     "salesLabel_one": "vente",
     "salesLabel_other": "ventes",
     "todoTitle": "À faire maintenant"
+  },
+  "reviewsPage": {
+    "back": "← Retour au profil de {{name}}",
+    "back_elided": "← Retour au profil d’{{name}}",
+    "title": "Les avis de {{name}}",
+    "title_elided": "Les avis d’{{name}}",
+    "thisUser": "cet utilisateur",
+    "anonymous": "Utilisateur",
+    "count_one": "{{count}} avis",
+    "count_other": "{{count}} avis",
+    "noReviews": "Pas encore d'avis",
+    "noReviewsHint": "Les avis apparaissent après une première transaction terminée.",
+    "asFindr": "Reçus en tant que findr",
+    "asBuyr": "Reçus en tant que buyr",
+    "shipsIn": "Expédie en moyenne en {{days}} j",
+    "distribution": "{{stars}} sur 5 : {{count}} avis",
+    "filters": {
+      "all": "Tous ({{count}})",
+      "findr": "En tant que findr ({{count}})",
+      "buyr": "En tant que buyr ({{count}})"
+    },
+    "filtersShort": {
+      "all": "Tous",
+      "findr": "findr",
+      "buyr": "buyr"
+    },
+    "tabs": {
+      "received": "Reçus",
+      "given": "Donnés"
+    },
+    "forName": "Pour {{name}}",
+    "pending": "En attente de publication jusqu'au {{date}}",
+    "pendingNoDate": "En attente de publication",
+    "verified": "✓ Avis vérifié",
+    "automatic": "Avis automatique, transaction sans incident",
+    "criteria": {
+      "conformity": "Objet conforme",
+      "packaging": "Emballage",
+      "communication": "Communication",
+      "reactivity": "Réactivité",
+      "clarity": "Clarté de la demande"
+    },
+    "facts": {
+      "shipped": "Expédié en {{days}} j",
+      "shippedSameDay": "Expédié le jour même",
+      "onTime": "Envoi dans les délais",
+      "label": "Bordereau fourni en {{days}} j",
+      "labelSameDay": "Bordereau fourni le jour même",
+      "receipt": "Réception confirmée en {{days}} j",
+      "receiptSameDay": "Réception confirmée le jour même"
+    },
+    "reply": "Répondre",
+    "replyLabel": "Ta réponse",
+    "replySubmit": "Publier ma réponse",
+    "replySent": "Ta réponse est publiée.",
+    "replyError": "Ta réponse n'a pas pu être publiée. Réessaie.",
+    "replyFrom": "Réponse de {{name}}",
+    "replyFrom_elided": "Réponse d’{{name}}",
+    "report": "Signaler",
+    "reportTitle": "Signaler cet avis",
+    "reportLabel": "Pourquoi signales-tu cet avis ?",
+    "reportSubmit": "Envoyer le signalement",
+    "reportThanks": "Merci, nous allons examiner cet avis.",
+    "reportAlready": "Tu as déjà signalé cet avis.",
+    "reportError": "Le signalement n'a pas pu être envoyé. Réessaie.",
+    "loadMore": "Voir plus",
+    "emptyFilter": "Aucun avis dans cette catégorie.",
+    "emptyGiven": "Tu n'as pas encore donné d'avis.",
+    "signInTitle": "Connecte-toi pour voir les avis.",
+    "signIn": "Se connecter",
+    "inline": {
+      "new": "Nouveau",
+      "newFindr": "Nouveau findr",
+      "rated": "Note : {{rating}} sur 5, {{count}} avis. Voir les avis",
+      "unrated": "{{label}}. Voir les avis"
+    }
   }
 }
