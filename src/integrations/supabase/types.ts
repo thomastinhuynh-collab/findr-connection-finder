@@ -55,9 +55,19 @@ export type Database = {
         Row: {
           comment: string | null
           created_at: string
+          criteria: Json | null
+          facts: Json | null
           from_user_id: string
           id: string
+          is_automatic: boolean
+          item_title: string | null
+          low_reason: string | null
+          published_at: string | null
           rating: number
+          recipient_role: string | null
+          replied_at: string | null
+          reply_text: string | null
+          reservation_id: string | null
           search_id: string | null
           to_user_id: string
         }
@@ -65,22 +75,49 @@ export type Database = {
         Insert: {
           comment?: string | null
           created_at?: string
+          criteria?: Json | null
+          facts?: Json | null
           from_user_id: string
           id?: string
+          is_automatic?: boolean
+          item_title?: string | null
+          low_reason?: string | null
+          published_at?: string | null
           rating: number
+          recipient_role?: string | null
+          replied_at?: string | null
+          reply_text?: string | null
+          reservation_id?: string | null
           search_id?: string | null
           to_user_id: string
         }
         Update: {
           comment?: string | null
           created_at?: string
+          criteria?: Json | null
+          facts?: Json | null
           from_user_id?: string
           id?: string
+          is_automatic?: boolean
+          item_title?: string | null
+          low_reason?: string | null
+          published_at?: string | null
           rating?: number
+          recipient_role?: string | null
+          replied_at?: string | null
+          reply_text?: string | null
+          reservation_id?: string | null
           search_id?: string | null
           to_user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "evaluations_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: false
+            referencedRelation: "reservations"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "evaluations_search_id_fkey"
             columns: ["search_id"]
@@ -608,6 +645,9 @@ export type Database = {
           renewal_count: number
           renewal_requested: boolean
           requested_duration_days: number
+          reviews_closed_at: string | null
+          reviews_opened_at: string | null
+          reviews_reminded_at: string | null
           scan_reminder_2d_at: string | null
           scan_reminder_5d_at: string | null
           search_id: string
@@ -627,8 +667,10 @@ export type Database = {
           tracking_review_notified_at: string | null
           tracking_status: string | null
           updated_at: string
+          review_facts: Json | null
+          review_item_title: string | null
         }
-        ComputedFields: never
+        ComputedFields: "review_facts" | "review_item_title"
         Insert: {
           accepted_at?: string | null
           approved_duration_days?: number | null
@@ -673,6 +715,9 @@ export type Database = {
           renewal_count?: number
           renewal_requested?: boolean
           requested_duration_days?: number
+          reviews_closed_at?: string | null
+          reviews_opened_at?: string | null
+          reviews_reminded_at?: string | null
           scan_reminder_2d_at?: string | null
           scan_reminder_5d_at?: string | null
           search_id: string
@@ -737,6 +782,9 @@ export type Database = {
           renewal_count?: number
           renewal_requested?: boolean
           requested_duration_days?: number
+          reviews_closed_at?: string | null
+          reviews_opened_at?: string | null
+          reviews_reminded_at?: string | null
           scan_reminder_2d_at?: string | null
           scan_reminder_5d_at?: string | null
           search_id?: string
@@ -770,6 +818,39 @@ export type Database = {
             columns: ["search_id"]
             isOneToOne: false
             referencedRelation: "searches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      review_reports: {
+        Row: {
+          created_at: string
+          evaluation_id: string
+          id: string
+          reason: string
+          reporter_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          evaluation_id: string
+          id?: string
+          reason: string
+          reporter_id: string
+        }
+        Update: {
+          created_at?: string
+          evaluation_id?: string
+          id?: string
+          reason?: string
+          reporter_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "review_reports_evaluation_id_fkey"
+            columns: ["evaluation_id"]
+            isOneToOne: false
+            referencedRelation: "evaluations"
             referencedColumns: ["id"]
           },
         ]
@@ -1160,6 +1241,10 @@ export type Database = {
       cleanup_message_email_markers:
         | { Args: { _at?: string }; Returns: number }
         | { Args: { _at: string; _recipient: string }; Returns: number }
+      close_review_window: {
+        Args: { p_reservation_id: string }
+        Returns: string
+      }
       create_notification: {
         Args: {
           _link?: string
@@ -1217,6 +1302,15 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      get_rating_summary: {
+        Args: { p_user_id: string }
+        Returns: {
+          as_buyr: number
+          as_findr: number
+          average: number
+          total: number
+        }[]
       }
       get_waitlist_count: { Args: Record<PropertyKey, never>; Returns: number }
       handle_message_report: {
@@ -1280,12 +1374,49 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      reply_to_evaluation: {
+        Args: { p_evaluation_id: string; p_text: string }
+        Returns: undefined
+      }
+      report_evaluation: {
+        Args: { p_evaluation_id: string; p_reason: string }
+        Returns: undefined
+      }
       report_message: {
         Args: { _comment?: string; _message_id: string; _reason: string }
         Returns: string
       }
+      review_facts: {
+        Args: {
+          r: Omit<
+            Database["public"]["Tables"]["reservations"]["Row"],
+            Database["public"]["Tables"]["reservations"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
+      review_item_title: {
+        Args: {
+          r: Omit<
+            Database["public"]["Tables"]["reservations"]["Row"],
+            Database["public"]["Tables"]["reservations"]["ComputedFields"]
+          >
+        }
+        Returns: string
+      }
+      review_publish: { Args: { p_reservation_id: string }; Returns: undefined }
       show_limit: { Args: Record<PropertyKey, never>; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
+      submit_evaluation: {
+        Args: {
+          p_comment: string
+          p_criteria: Json
+          p_low_reason: string
+          p_rating: number
+          p_reservation_id: string
+        }
+        Returns: string
+      }
       tracking_carrier_key: { Args: { value: string }; Returns: string }
       unread_exchanges_count: {
         Args: Record<PropertyKey, never>
