@@ -127,3 +127,7 @@
 ## Avis de fin de vente (1/3 : base et serveur)
 - [x] Fichiers SQL (`db/manual-migrations/01`, `02`, `03`), ouverture des avis, tâche horaire, emails, tests.
 - [ ] Thomas exécute lui-même les trois fichiers SQL dans l'ordre ; ensuite, rafraîchir les types générés avant les prompts 2 et 3 (interface).
+
+## Paiements Stripe exigés pour proposer
+- [x] Blocage sur la page de proposition, textes FR/EN, tests
+- [ ] Thomas exécute `db/manual-migrations/04_guard_proposal_stripe.sql`

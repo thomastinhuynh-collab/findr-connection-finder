@@ -28,6 +28,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { compressAndValidate, oversizedDescription } from "@/lib/fileValidation";
 import { useTranslation } from "react-i18next";
 import { hasShipFrom } from "@/lib/shipFrom";
+import { needsStripeOnboarding } from "@/lib/stripeOnboarding";
+import { useStripeConnect } from "@/hooks/useStripeConnect";
 import { SHIP_FROM_SETTINGS_PATH } from "@/lib/mySpaceSections";
 
 interface SearchData {
@@ -77,6 +79,9 @@ const MakeProposal = () => {
   const [loading, setLoading] = useState(true);
   /** null tant que le profil n'est pas lu ; false = coordonnées d'expédition incomplètes. */
   const [shipFromReady, setShipFromReady] = useState<boolean | null>(null);
+  /** null tant que le profil n'est pas lu ; false = paiements Stripe non configurés. */
+  const [stripeReady, setStripeReady] = useState<boolean | null>(null);
+  const { startOnboarding, loading: stripeLoading } = useStripeConnect();
 
   const requestedBrand = normalizeSearchBrand(search?.brand);
   const requestedConditionKey = search ? getSearchConditionLabelKey(search) : null;
@@ -139,9 +144,11 @@ const MakeProposal = () => {
     if (!user) return;
     
     // Profil privé : les coordonnées d'expédition ne sont lisibles que par `get_my_profile()`.
+    // La même lecture dit si les paiements Stripe sont configurés.
     const { data } = await supabase.rpc("get_my_profile");
     setUserProfile(data as any);
     setShipFromReady(hasShipFrom(data as any));
+    setStripeReady(!needsStripeOnboarding((data ?? {}) as any));
   };
 
   const formatBudget = (min: number | null, max: number | null) => {
@@ -310,6 +317,10 @@ const MakeProposal = () => {
         setShipFromReady(false);
         return;
       }
+      if (String((error as any)?.message ?? "").includes("stripe_onboarding_incomplete")) {
+        setStripeReady(false);
+        return;
+      }
       toast({
         title: "Erreur",
         description: "Impossible d'envoyer la proposition. Réessaie.",
@@ -320,12 +331,40 @@ const MakeProposal = () => {
     }
   };
 
-  if (authLoading || loading || (search && shipFromReady === null)) {
+  if (authLoading || loading || (search && (shipFromReady === null || stripeReady === null))) {
     return (
       <div className="min-h-screen bg-background">
         <Navbar />
         <main className="pt-24 pb-16 flex items-center justify-center">
           <Loader2 className="w-12 h-12 animate-spin text-primary" />
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  // Stripe d'abord, puis les coordonnées d'expédition.
+  if (search && stripeReady === false) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Navbar />
+        <main className="pt-24 pb-16">
+          <div className="container mx-auto max-w-md px-4 text-center">
+            <h1 className="text-2xl font-serif font-bold text-primary mb-3">{t("searchDetail.paymentsSetup")}</h1>
+            <p className="text-sm text-muted-foreground mb-6">{t("searchDetail.paymentsSetupText")}</p>
+            <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
+              <Button className="min-h-11" onClick={startOnboarding} disabled={stripeLoading} style={{ backgroundColor: "#070E42", color: "#F5F0EA" }}>
+                {stripeLoading ? (
+                  <><Loader2 className="w-4 h-4 mr-2 animate-spin" />{t("common.redirecting")}</>
+                ) : (
+                  t("proposalForm.stripeGateCta")
+                )}
+              </Button>
+              <Button className="min-h-11" variant="outline" onClick={() => navigate(`/recherche/${id}`)}>
+                {t("searchDetail.later")}
+              </Button>
+            </div>
+          </div>
         </main>
         <Footer />
       </div>

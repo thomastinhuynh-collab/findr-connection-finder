@@ -1107,6 +1107,7 @@
     "earnings": "Earnings summary",
     "commission": "findr fee (4%)",
     "youReceive": "You’ll receive",
+    "stripeGateCta": "Set up my payouts",
     "feeNote": "You receive your item price minus 4%.",
     "securePayment": "Payment via Stripe",
     "stripePayment": "The buyr will pay via Stripe if accepted",
