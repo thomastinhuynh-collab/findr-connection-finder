@@ -39,7 +39,7 @@ const UserBadge = ({
       className="flex items-center gap-2 group/user hover:opacity-80 transition-opacity"
     >
       {avatarUrl ? (
-        <img
+        <img loading="lazy" decoding="async" width={size === "sm" ? 24 : size === "md" ? 28 : 32} height={size === "sm" ? 24 : size === "md" ? 28 : 32}
           src={avatarUrl}
           alt={fullName || "User"}
           className={`${sizes.avatar} rounded-full object-cover border-2 border-transparent group-hover/user:border-accent transition-colors`}

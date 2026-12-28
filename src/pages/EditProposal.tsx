@@ -115,7 +115,7 @@ const EditProposal = () => {
   const fetchProposal = async () => {
     const { data: proposalData, error: proposalError } = await supabase
       .from("proposals")
-      .select("*")
+      .select("id, search_id, findr_id, title, description, proposed_price, image_urls, product_link, status, created_at, updated_at, source_lang, object_size, parcel_weight_kg")
       .eq("id", id)
       .maybeSingle();
 

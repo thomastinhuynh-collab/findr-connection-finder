@@ -119,7 +119,7 @@ const Orders = () => {
                   <li key={r.id} style={i > 0 ? { borderTop: "1px solid #E5E1D8" } : undefined}>
                     <Link to={`/transaction/${r.id}`} className={`flex items-center gap-4 p-4 no-underline hover:bg-[#FAF8F3] ${focusRing}`} style={{ color: NAVY, outlineColor: NAVY, outlineOffset: -2 }}>
                       <div className="h-20 w-16 shrink-0 overflow-hidden rounded-lg" style={{ backgroundColor: "#F5F1E8" }}>
-                        {r.imageUrl && <img src={r.imageUrl} alt="" loading="lazy" className="h-full w-full object-cover" />}
+                        {r.imageUrl && <img src={r.imageUrl} alt="" loading="lazy" decoding="async" width={64} height={80} className="h-full w-full object-cover" />}
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="break-words text-[15px] font-semibold">{r.title}</p>

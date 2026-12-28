@@ -74,7 +74,7 @@ const FavoritesList = ({ userId, columns = 2 }: { userId: string; columns?: 2 | 
       {favorites.map((search) => (
         <Link key={search.id} to={`/recherche/${search.id}`} className="flex items-center gap-3 rounded-lg p-2 bg-white border hover:shadow-md transition-shadow min-h-[44px]" style={{ borderColor: "#E5E1D8" }}>
           <div className="w-16 h-16 flex-shrink-0 rounded-md overflow-hidden" style={{ backgroundColor: "#F5F0EA" }}>
-            {search.image_url && <img src={search.image_url} alt="" className="w-full h-full object-cover" loading="lazy" />}
+            {search.image_url && <img src={search.image_url} alt="" className="w-full h-full object-cover" loading="lazy" decoding="async" width={64} height={64} />}
           </div>
           <div className="min-w-0">
             <TranslatedContent type="search" id={search.id} title={search.title} description={search.description} sourceLang={search.source_lang}>

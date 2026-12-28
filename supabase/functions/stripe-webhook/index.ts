@@ -1,3 +1,4 @@
+import { handleCheckoutExpired, handleChargeRefunded } from "../_shared/checkoutEvents.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import Stripe from "npm:stripe@18";
 import { isStripeAccountComplete } from "../_shared/stripeAccount.ts";
@@ -60,6 +61,13 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
+
+    if (event.type === "checkout.session.expired") {
+      await handleCheckoutExpired(admin, event.data.object as Stripe.Checkout.Session);
+    }
+    if (event.type === "charge.refunded") {
+      await handleChargeRefunded(admin, event.data.object as Stripe.Charge);
+    }
 
     if (event.type === "account.updated") {
       const account = event.data.object as Stripe.Account;

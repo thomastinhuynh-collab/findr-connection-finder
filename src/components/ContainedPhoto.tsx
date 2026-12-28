@@ -20,6 +20,9 @@ const ContainedPhoto = ({ src, alt, className, backdropClassName, loading = "laz
       src={src}
       alt={alt}
       loading={loading}
+      decoding="async"
+      width={400}
+      height={400}
       onError={onError}
       className="h-full w-full object-contain"
     />

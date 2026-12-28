@@ -79,7 +79,7 @@ const EditSearch = () => {
   const fetchSearch = async () => {
     const { data, error } = await supabase
       .from("searches")
-      .select("*")
+      .select("id, user_id, title, description, category, subcategory, condition, brand, budget_min, budget_max, urgency, image_url, image_urls, status, created_at, deadline, source_lang")
       .eq("id", id)
       .eq("user_id", user?.id)
       .maybeSingle();

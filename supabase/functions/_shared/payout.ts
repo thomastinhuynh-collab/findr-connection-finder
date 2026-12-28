@@ -23,15 +23,16 @@ export async function releaseFundsForReservation(
   let previous: PreviousSaleState = reservation;
   // Re-read the server-owned review marker before any automatic transfer.
   // Tracking review must never be treated as an ordinary account payout hold.
-  if (auto) {
+  {
     const { data: current, error } = await admin.from("reservations")
       .select("tracking_review_notified_at, tracking_recognized, shipped_at, delivered_at, payment_status")
       .eq("id", reservation.id).maybeSingle();
     if (error || !current) return { ok: false, error: "Vérification du versement impossible." };
     previous = current;
-    if (blocksAutomaticTrackingPayout(current)) {
+    if (auto && blocksAutomaticTrackingPayout(current)) {
       return { ok: false, held: true, error: "Le suivi doit être examiné avant tout versement automatique." };
     }
+    if (["annule", "rembourse"].includes(current.payment_status)) return { ok: false, error: "Cette vente est annulée." };
     if (current.payment_status === "termine") return { ok: false, error: "Versement déjà effectué." };
     if (current.payment_status === "paye_attente_etiquette" || current.payment_status === "etiquette_refusee") return { ok: false, error: "L'objet n'a pas encore été expédié." };
   }
@@ -81,6 +82,12 @@ export async function releaseFundsForReservation(
 
   let transferId: string | null = null;
   if (amount > 0) {
+    // Re-read immediately before Stripe. The idempotency key covers simultaneous callers.
+    const { data: latest, error: latestError } = await admin.from("reservations")
+      .select("payment_status").eq("id", reservation.id).maybeSingle();
+    if (latestError || !latest) return { ok: false, error: "Vérification du versement impossible." };
+    if (latest.payment_status === "termine") return { ok: false, error: "Versement déjà effectué." };
+    if (["annule", "rembourse"].includes(latest.payment_status)) return { ok: false, error: "Cette vente est annulée." };
     const transfer = await stripe.transfers.create({
       amount,
       currency: "eur",
@@ -88,12 +95,20 @@ export async function releaseFundsForReservation(
       ...(sourceTransaction ? { source_transaction: sourceTransaction } : {}),
       metadata: {
         reservation_id: reservation.id,
-        auto: String(auto),
         compensated: compensated.toFixed(2),
       },
-    });
+    }, { idempotencyKey: `payout_${reservation.id}` });
     transferId = transfer.id;
   }
+
+  // Only the caller recording completion performs bookkeeping and sends notifications.
+  const { data: completed, error: completionError } = await admin.from("reservations")
+    .update({ payment_status: "termine", stripe_transfer_id: transferId })
+    .eq("id", reservation.id).not("payment_status", "in", "(termine,annule,rembourse)")
+    .select("id").maybeSingle();
+  if (completionError) throw completionError;
+  if (!completed) return { ok: false, error: "Versement déjà effectué." };
+  await openReviews(admin, reservation, previous);
 
   if (compensated > 0) {
     const remaining = Math.max(0, Number((negativeBalance - compensated).toFixed(2)));
@@ -121,11 +136,6 @@ export async function releaseFundsForReservation(
     });
   }
 
-  await admin
-    .from("reservations")
-    .update({ payment_status: "termine", stripe_transfer_id: transferId })
-    .eq("id", reservation.id);
-  await openReviews(admin, reservation, previous);
 
 
   await admin.from("transactions").insert({

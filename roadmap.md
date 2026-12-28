@@ -145,3 +145,10 @@
 - [x] Fenêtre, tâche « Laisser un avis », page transaction, bloc « Ton achat », liens ?avis=1, textes FR/EN.
 - [x] 592 tests et compilation OK ; aucune vérification à l'écran (demande de Thomas), aucune donnée modifiée.
 - [ ] Libellés des motifs de note basse proposés : à valider par Thomas.
+
+# Audit du 28 décembre 2026
+- [x] SQL 06 préparé, 40 tests SQL isolés réussis ; formulaires de réservation, livraison et litige compatibles ; aucune exécution réelle.
+- [x] Destinations Stripe, événements expiration/remboursement et versements protégés, fonctions concernées déployées ; email-test retiré du code (aucune entrée de configuration). Clé de remboursement existante conservée pour les reprises anciennes.
+- [x] Liste d'attente déjà fermée aux INSERT directs (migration 0001 et politiques actuelles) ; aucun INSERT front, aucun SQL 07 nécessaire. Douze select("*") remplacés et attributs des images de listes complétés.
+- [x] Compilation OK, 669 tests réussis ; relecture sans problème critique ou majeur. Aucune vérification à l'écran, aucun paiement réel ni modification de données ou app_settings.
+- [ ] Exécution du SQL 06 et suppression du déploiement email-test : réservées à Thomas.

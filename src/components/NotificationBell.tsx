@@ -41,7 +41,7 @@ const NotificationBell = () => {
 
     const { data, error } = await supabase
       .from("notifications")
-      .select("*")
+      .select("id, type, title, message, link, is_read, created_at")
       .eq("user_id", user.id)
       .order("created_at", { ascending: false })
       .limit(20);

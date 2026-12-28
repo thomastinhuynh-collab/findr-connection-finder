@@ -15,7 +15,7 @@ const FinalizedSalesList = ({ sales, withPhoto = false, hideEmpty = false }: { s
           <div className="flex items-center gap-3 min-w-0">
             {withPhoto && (
               <div className="w-14 h-14 shrink-0 rounded-md overflow-hidden" style={{ backgroundColor: "#F5F0EA" }}>
-                {f.imageUrl && <img src={f.imageUrl} alt="" className="w-full h-full object-cover" loading="lazy" />}
+                {f.imageUrl && <img src={f.imageUrl} alt="" className="w-full h-full object-cover" loading="lazy" decoding="async" width={56} height={56} />}
               </div>
             )}
             <div className="min-w-0">

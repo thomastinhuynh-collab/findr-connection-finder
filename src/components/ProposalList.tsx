@@ -539,7 +539,7 @@ const ProposalList = ({
                   {/* Images */}
                   {proposal.image_urls && proposal.image_urls.length > 0 ? (
                     <div className="relative w-20 h-20 rounded-xl overflow-hidden flex-shrink-0 group">
-                      <img
+                      <img loading="lazy" decoding="async" width={80} height={80}
                         src={proposal.image_urls[0]}
                         alt={proposal.title}
                         className="w-full h-full object-cover"
@@ -934,7 +934,7 @@ const ProposalList = ({
                 <div className="bg-secondary/50 rounded-lg p-4">
                   <div className="flex gap-3">
                     {selectedProposal.image_urls?.[0] && (
-                      <img
+                      <img loading="lazy" decoding="async" width={64} height={64}
                         src={selectedProposal.image_urls[0]}
                         alt={selectedProposal.title}
                         className="w-16 h-16 rounded-lg object-cover"
@@ -1014,7 +1014,7 @@ const ProposalList = ({
                 <div className="relative">
                   {selectedProposal.image_urls.length === 1 ? (
                     <div className="aspect-video rounded-xl overflow-hidden">
-                      <img
+                      <img loading="lazy" decoding="async" width={640} height={360}
                         src={selectedProposal.image_urls[0]}
                         alt={selectedProposal.title}
                         className="w-full h-full object-cover"
@@ -1026,7 +1026,7 @@ const ProposalList = ({
                         {selectedProposal.image_urls.map((url, index) => (
                           <CarouselItem key={index}>
                             <div className="aspect-video rounded-xl overflow-hidden">
-                              <img
+                              <img loading="lazy" decoding="async" width={640} height={360}
                                 src={url}
                                 alt={`${selectedProposal.title} - Image ${index + 1}`}
                                 className="w-full h-full object-cover"

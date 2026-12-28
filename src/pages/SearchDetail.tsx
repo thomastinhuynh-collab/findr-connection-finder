@@ -424,7 +424,7 @@ const SearchDetail = () => {
   const fetchSearch = async () => {
     const { data, error } = await supabase
       .from("searches")
-      .select("*")
+      .select("id, user_id, title, description, category, subcategory, condition, brand, budget_min, budget_max, urgency, image_url, image_urls, status, created_at, deadline, source_lang")
       .eq("id", id)
       .single();
 
@@ -489,7 +489,7 @@ const SearchDetail = () => {
   const fetchProposals = async () => {
     const { data, error } = await supabase
       .from("proposals")
-      .select("*")
+      .select("id, search_id, findr_id, title, description, proposed_price, image_urls, product_link, status, created_at, updated_at, source_lang, object_size, parcel_weight_kg")
       .eq("search_id", id)
       .neq("status", "withdrawn")
       .order("created_at", { ascending: false });
@@ -523,7 +523,7 @@ const SearchDetail = () => {
 
     const { data, error } = await supabase
       .from("reservations")
-      .select("*")
+      .select("id, search_id, findr_id, buyr_id, justification, requested_duration_days, approved_duration_days, status, expires_at, created_at, renewal_count")
       .eq("search_id", id)
       .in("status", ["pending", "approved"])
       .order("created_at", { ascending: false });

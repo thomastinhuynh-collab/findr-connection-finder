@@ -81,7 +81,7 @@ const ReviewCard = ({ review, viewerId, direction, recipientName }: Props) => {
 
   const avatar = (
     <Avatar className="h-9 w-9 shrink-0 bg-[#F5F1E8]">
-      <AvatarImage src={review.person?.avatar_url || undefined} alt="" className="object-cover" />
+      <AvatarImage loading="lazy" decoding="async" width={36} height={36} src={review.person?.avatar_url || undefined} alt="" className="object-cover" />
       <AvatarFallback className="bg-[#F5F1E8] font-display text-[15px]" style={{ color: INK }}>
         {name.charAt(0).toUpperCase()}
       </AvatarFallback>

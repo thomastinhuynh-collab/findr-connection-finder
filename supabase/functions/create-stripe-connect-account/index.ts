@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import Stripe from "npm:stripe@18";
+import { allowedOrigin } from "../_shared/allowedOrigins.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -45,7 +46,7 @@ Deno.serve(async (req) => {
     } catch (_) {
       // no body — fine
     }
-    if (!origin) return json({ error: "Origine manquante" }, 400);
+    origin = allowedOrigin(origin, stripeKey.startsWith("sk_test_"));
 
     // Service role client to write the account id (bypasses RLS safely, scoped to this user)
     const admin = createClient(

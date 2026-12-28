@@ -168,7 +168,7 @@ const SearchCardAccordion = ({ search }: SearchCardAccordionProps) => {
         <div className="flex gap-3">
           <Link to={`/recherche/${search.id}`} className="flex-shrink-0">
             {search.image_url ? (
-              <img
+              <img loading="lazy" decoding="async" width={56} height={56}
                 src={search.image_url}
                 alt={search.title}
                 style={{ width: 56, height: 56, borderRadius: 8, objectFit: "cover" }}

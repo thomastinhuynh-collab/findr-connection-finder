@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import Stripe from "npm:stripe@18";
+import { allowedOrigin } from "../_shared/allowedOrigins.ts";
 import { computeFees } from "../_shared/fees.ts";
 
 const json = (body: unknown, status = 200) =>
@@ -32,8 +33,8 @@ Deno.serve(async (req) => {
 
     const body = await req.json().catch(() => ({}));
     const proposalId = typeof body?.proposalId === "string" ? body.proposalId : null;
-    const origin = typeof body?.origin === "string" ? body.origin : "";
-    if (!proposalId || !origin) return json({ error: "Paramètres invalides" }, 400);
+    const origin = allowedOrigin(body?.origin, stripeKey.startsWith("sk_test_"));
+    if (!proposalId) return json({ error: "Paramètres invalides" }, 400);
 
     const admin = createClient(supabaseUrl, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 

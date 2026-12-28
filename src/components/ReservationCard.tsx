@@ -242,7 +242,7 @@ const ReservationCard = ({
             {/* Findr info */}
             <div className="flex items-center gap-3">
               {reservation.findr_profile?.avatar_url ? (
-                <img
+                <img loading="lazy" decoding="async" width={40} height={40}
                   src={reservation.findr_profile.avatar_url}
                   alt={reservation.findr_profile.full_name || "findr"}
                   className="w-10 h-10 rounded-full object-cover border border-border"

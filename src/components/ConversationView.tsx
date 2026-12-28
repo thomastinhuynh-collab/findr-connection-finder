@@ -317,7 +317,7 @@ const ConversationView = ({ searchId, withUserId, embedded = false, onDeleted }:
   const fetchMessages = async () => {
     const { data, error } = await supabase
       .from("messages")
-      .select("*")
+      .select("id, content, sender_id, receiver_id, is_read, created_at, images, hidden_at")
       .eq("search_id", id)
       .order("created_at", { ascending: false })
       .range(0, PAGE_SIZE - 1);
@@ -342,7 +342,7 @@ const ConversationView = ({ searchId, withUserId, embedded = false, onDeleted }:
     // nouveaux messages reçus en temps réel, contrairement à un offset.
     const { data, error } = await supabase
       .from("messages")
-      .select("*")
+      .select("id, content, sender_id, receiver_id, is_read, created_at, images, hidden_at")
       .eq("search_id", id)
       .lt("created_at", oldest.created_at)
       .order("created_at", { ascending: false })

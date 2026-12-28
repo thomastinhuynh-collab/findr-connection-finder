@@ -203,12 +203,12 @@ const MySpace = () => {
     if (!user) return;
     const { count: propCount } = await supabase
       .from("proposals")
-      .select("*", { count: "exact", head: true })
+      .select("id", { count: "exact", head: true })
       .eq("findr_id", user.id);
     setHasProposals((propCount || 0) > 0);
     const { count: comCount } = await supabase
       .from("proposals")
-      .select("*", { count: "exact", head: true })
+      .select("id", { count: "exact", head: true })
       .eq("findr_id", user.id)
       .eq("status", "completed");
     setHasCommission((comCount || 0) > 0);
@@ -221,7 +221,7 @@ const MySpace = () => {
     setSearchesError(false);
     const { data, error } = await supabase
       .from("searches")
-      .select("*")
+      .select("id, title, description, category, budget_min, budget_max, status, created_at, image_url, urgency")
       .eq("user_id", user.id)
       .order("created_at", { ascending: false });
     if (error) { setSearchesError(true); setLoadingSearches(false); return; }

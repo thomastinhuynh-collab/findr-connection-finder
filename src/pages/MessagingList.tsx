@@ -238,11 +238,11 @@ const MessagingList = ({ wide, selectedId, selectedWith }: { wide: boolean; sele
                       <span aria-hidden="true" className="relative h-14 w-14 shrink-0">
                         <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-lg"
                           style={{ backgroundColor: "#F5F1E8", border: "1px solid #E5E1D8" }}>
-                          {itemImg && <img src={itemImg} alt="" loading="lazy" className="h-full w-full object-cover" />}
+                          {itemImg && <img src={itemImg} alt="" loading="lazy" decoding="async" width={56} height={56} className="h-full w-full object-cover" />}
                         </span>
                         <span className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center overflow-hidden rounded-full text-xs font-semibold"
                           style={{ backgroundColor: "#F5F1E8", color: NAVY, boxShadow: `0 0 0 2px ${rowBg}` }}>
-                          {r.partner_avatar_url ? <img src={r.partner_avatar_url} alt="" loading="lazy" className="h-full w-full object-cover" /> : (firstName(name).charAt(0).toUpperCase() || "?")}
+                          {r.partner_avatar_url ? <img src={r.partner_avatar_url} alt="" loading="lazy" decoding="async" width={28} height={28} className="h-full w-full object-cover" /> : (firstName(name).charAt(0).toUpperCase() || "?")}
                         </span>
                       </span>
                       <span className="min-w-0 flex-1" aria-hidden="true">
