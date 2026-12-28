@@ -446,7 +446,7 @@ const PostSearch = () => {
                             tabIndex={0}
                             onClick={() => fileInputRef.current?.click()}
                             onKeyDown={activateOnKeyDown(() => fileInputRef.current?.click())}
-                            className="aspect-square rounded-lg flex items-center justify-center cursor-pointer transition-colors"
+                            className="aspect-square rounded-lg flex items-center justify-center cursor-pointer transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D9BB87]"
                             style={{
                               border: "2px dashed #C9A84C",
                               backgroundColor: "#FDFAF5",
@@ -462,7 +462,7 @@ const PostSearch = () => {
                         tabIndex={0}
                         onClick={() => fileInputRef.current?.click()}
                         onKeyDown={activateOnKeyDown(() => fileInputRef.current?.click())}
-                        className="rounded-xl p-8 text-center cursor-pointer transition-colors"
+                        className="rounded-xl p-8 text-center cursor-pointer transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D9BB87]"
                         style={{
                           border: "2px dashed #C9A84C",
                           backgroundColor: "#FDFAF5",

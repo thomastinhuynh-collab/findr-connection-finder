@@ -210,7 +210,7 @@ const PublicProfile = () => {
                       tabIndex={0}
                       onClick={() => navigate(`/recherche/${search.id}`)}
                       onKeyDown={activateOnKeyDown(() => navigate(`/recherche/${search.id}`))}
-                      className="bg-card rounded-xl border border-border overflow-hidden hover:shadow-lg transition-all cursor-pointer group"
+                      className="bg-card rounded-xl border border-border overflow-hidden hover:shadow-lg transition-all cursor-pointer group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D9BB87]"
                     >
                       <div className="h-32 overflow-hidden bg-white p-2">
                         {search.image_url ? (

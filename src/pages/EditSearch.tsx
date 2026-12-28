@@ -469,7 +469,7 @@ const EditSearch = () => {
                     tabIndex={0}
                     onClick={() => fileInputRef.current?.click()}
                     onKeyDown={activateOnKeyDown(() => fileInputRef.current?.click())}
-                    className="aspect-square border-2 border-dashed border-border rounded-lg flex items-center justify-center hover:border-accent transition-colors cursor-pointer"
+                    className="aspect-square border-2 border-dashed border-border rounded-lg flex items-center justify-center hover:border-accent transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D9BB87]"
                   >
                     <ImageIcon className="w-6 h-6 text-muted-foreground" />
                   </div>
@@ -498,7 +498,7 @@ const EditSearch = () => {
                       tabIndex={0}
                       onClick={() => fileInputRef.current?.click()}
                       onKeyDown={activateOnKeyDown(() => fileInputRef.current?.click())}
-                      className="aspect-square border-2 border-dashed border-border rounded-lg flex items-center justify-center hover:border-accent transition-colors cursor-pointer"
+                      className="aspect-square border-2 border-dashed border-border rounded-lg flex items-center justify-center hover:border-accent transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D9BB87]"
                     >
                       <ImageIcon className="w-6 h-6 text-muted-foreground" />
                     </div>
@@ -510,7 +510,7 @@ const EditSearch = () => {
                   tabIndex={0}
                   onClick={() => fileInputRef.current?.click()}
                   onKeyDown={activateOnKeyDown(() => fileInputRef.current?.click())}
-                  className="border-2 border-dashed border-border rounded-xl p-8 text-center hover:border-accent transition-colors cursor-pointer"
+                  className="border-2 border-dashed border-border rounded-xl p-8 text-center hover:border-accent transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D9BB87]"
                 >
                   <div className="w-14 h-14 rounded-full bg-secondary mx-auto mb-4 flex items-center justify-center">
                     <ImageIcon className="w-7 h-7 text-muted-foreground" />

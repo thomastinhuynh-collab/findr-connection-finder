@@ -134,7 +134,7 @@ const ExpiringSoon = () => {
                 tabIndex={0}
                 onClick={() => navigate(`/recherche/${search.id}`)}
                 onKeyDown={activateOnKeyDown(() => navigate(`/recherche/${search.id}`))}
-                className="group cursor-pointer bg-white rounded-2xl overflow-hidden border border-[#E8E0D4] transition-all duration-200 flex-shrink-0 w-[85%] sm:w-[45%] md:w-auto snap-start"
+                className="group cursor-pointer bg-white rounded-2xl overflow-hidden border border-[#E8E0D4] transition-all duration-200 flex-shrink-0 w-[85%] sm:w-[45%] md:w-auto snap-start focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D9BB87]"
                 style={{ transition: "box-shadow 0.2s ease, transform 0.2s ease" }}
                 onMouseEnter={(e) => { e.currentTarget.style.boxShadow = "0 8px 24px rgba(27,42,74,0.12)"; e.currentTarget.style.transform = "translateY(-3px)"; }}
                 onMouseLeave={(e) => { e.currentTarget.style.boxShadow = "none"; e.currentTarget.style.transform = "translateY(0)"; }}

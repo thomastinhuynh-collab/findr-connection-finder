@@ -59,7 +59,7 @@ const HowItWorks = () => {
                 key={index}
                 role="button"
                 tabIndex={0}
-                className="stagger-item relative group cursor-pointer flex flex-row items-start text-left gap-3.5 md:flex-col md:items-center md:text-center md:gap-0"
+                className="stagger-item relative group cursor-pointer flex flex-row items-start text-left gap-3.5 md:flex-col md:items-center md:text-center md:gap-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D9BB87]"
                 onClick={() => setSelectedStep(index)}
                 onKeyDown={activateOnKeyDown(() => setSelectedStep(index))}
               >
