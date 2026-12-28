@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Share2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -30,6 +29,6 @@ export default function ShareSearchButton({ searchId, title }: { searchId: strin
     } finally { setBusy(false); }
   };
   return <Button type="button" variant="outline" disabled={busy} onClick={share} className="min-h-11 gap-2">
-    <Share2 className="h-4 w-4" aria-hidden="true" />{t("searchShare.button")}
+    {t("searchShare.button")}
   </Button>;
 }
