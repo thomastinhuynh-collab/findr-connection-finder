@@ -78,4 +78,16 @@ describe("rubrique « Mes données »", () => {
     await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("vente en cours"));
     expect(signOut).not.toHaveBeenCalled();
   });
+
+  it("une mise en paiement encore ouverte empêche la suppression", async () => {
+    invoke.mockResolvedValue({ data: null, error: { context: new Response(JSON.stringify({ error: "checkout_in_progress" }), { status: 409 }) } });
+    render(<AccountDataSection />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Supprimer mon compte" }));
+    fireEvent.change(screen.getByLabelText(/supprimer/), { target: { value: "supprimer" } });
+    fireEvent.click(screen.getByRole("button", { name: "Supprimer définitivement" }));
+
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("mise en paiement"));
+    expect(signOut).not.toHaveBeenCalled();
+  });
 });

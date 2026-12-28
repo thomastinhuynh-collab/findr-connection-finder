@@ -2329,6 +2329,7 @@
     "deleting": "Deleting…",
     "saleInProgress": "You have a sale in progress. Finish or cancel it before deleting your account.",
     "disputeOpen": "A dispute is open on one of your sales. Close it before deleting your account.",
+    "checkoutInProgress": "A payment is still open. Finish it, or wait 24 h before deleting your account.",
     "deleteError": "The deletion failed. Try again in a moment.",
     "stripeReminder": "You still need to close your Stripe Connect account."
   },

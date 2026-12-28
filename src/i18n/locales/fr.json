@@ -2329,6 +2329,7 @@
     "deleting": "Suppression en cours…",
     "saleInProgress": "Tu as une vente en cours, termine-la ou annule-la avant de supprimer ton compte.",
     "disputeOpen": "Une réclamation est ouverte sur une de tes ventes. Termine-la avant de supprimer ton compte.",
+    "checkoutInProgress": "Une mise en paiement est encore ouverte. Termine-la, ou attends 24 h avant de supprimer ton compte.",
     "deleteError": "La suppression a échoué. Réessaie dans un instant.",
     "stripeReminder": "Il te reste à clôturer ton compte Stripe Connect."
   },

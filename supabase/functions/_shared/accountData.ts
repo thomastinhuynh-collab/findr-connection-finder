@@ -5,13 +5,36 @@
 /** Statuts de paiement où la vente est close : plus rien n'est attendu des deux parties. */
 export const FINISHED_PAYMENT_STATUSES = ["termine", "annule"] as const;
 
+/** Statut posé par l'ouverture de la caisse : aucune somme n'est encore encaissée. */
+export const PENDING_PAYMENT_STATUS = "en_attente_paiement";
+
+/** Durée de vie par défaut d'une session de caisse Stripe : au-delà, le paiement ne peut plus aboutir. */
+export const CHECKOUT_SESSION_LIFETIME_HOURS = 24;
+
 /**
  * Une vente est « non terminée » dès qu'un paiement est enregistré et n'est ni terminé ni annulé.
  * Une réservation sans paiement n'est pas une vente : c'est une demande d'exclusivité.
+ * L'ouverture de la caisse n'est pas non plus une vente : rien n'est encore encaissé.
  */
 export function isUnfinishedSale(paymentStatus: string | null | undefined): boolean {
   const s = (paymentStatus ?? "").trim();
-  return s !== "" && !(FINISHED_PAYMENT_STATUSES as readonly string[]).includes(s);
+  return s !== "" && s !== PENDING_PAYMENT_STATUS && !(FINISHED_PAYMENT_STATUSES as readonly string[]).includes(s);
+}
+
+/**
+ * Une caisse ouverte depuis moins de 24 h peut encore être payée : elle bloque la suppression,
+ * sinon le paiement aboutirait sur un compte supprimé. Passé ce délai la session est morte,
+ * et la réservation abandonnée ne retient plus personne.
+ */
+export function isBlockingPendingPayment(
+  paymentStatus: string | null | undefined,
+  updatedAt: string | null | undefined,
+  now = Date.now(),
+): boolean {
+  if ((paymentStatus ?? "").trim() !== PENDING_PAYMENT_STATUS) return false;
+  const at = Date.parse(updatedAt ?? "");
+  if (Number.isNaN(at)) return true;
+  return now - at < CHECKOUT_SESSION_LIFETIME_HOURS * HOUR_MS;
 }
 
 /** Statuts de litige qui closent la réclamation. */
@@ -24,14 +47,21 @@ export function isOpenDispute(r: { dispute_open?: boolean | null; dispute_status
   return s !== "" && !(CLOSED_DISPUTE_STATUSES as readonly string[]).includes(s);
 }
 
-export type DeletionBlock = "sale" | "dispute" | null;
+export type DeletionBlock = "sale" | "dispute" | "checkout" | null;
 
 /** Motif de refus de suppression du compte, ou null si rien n'empêche de supprimer. */
 export function deletionBlockReason(
-  reservations: { payment_status?: string | null; dispute_open?: boolean | null; dispute_status?: string | null }[],
+  reservations: {
+    payment_status?: string | null;
+    dispute_open?: boolean | null;
+    dispute_status?: string | null;
+    updated_at?: string | null;
+  }[],
+  now = Date.now(),
 ): DeletionBlock {
   if (reservations.some((r) => isUnfinishedSale(r.payment_status))) return "sale";
   if (reservations.some(isOpenDispute)) return "dispute";
+  if (reservations.some((r) => isBlockingPendingPayment(r.payment_status, r.updated_at, now))) return "checkout";
   return null;
 }
 

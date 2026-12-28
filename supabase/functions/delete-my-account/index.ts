@@ -45,13 +45,14 @@ Deno.serve(async (req) => {
 
   const { data: reservations, error: resErr } = await admin
     .from("reservations")
-    .select("id, search_id, payment_status, dispute_open, dispute_status")
+    .select("id, search_id, payment_status, dispute_open, dispute_status, updated_at")
     .or(`buyr_id.eq.${userId},findr_id.eq.${userId}`);
   if (resErr) return json({ error: "deletion_failed" }, 500);
 
   const block = deletionBlockReason(reservations ?? []);
   if (block === "sale") return json({ error: "sale_in_progress" }, 409);
   if (block === "dispute") return json({ error: "dispute_open" }, 409);
+  if (block === "checkout") return json({ error: "checkout_in_progress" }, 409);
 
   const { data: ownSearches, error: searchErr } = await admin
     .from("searches").select("id").eq("user_id", userId);

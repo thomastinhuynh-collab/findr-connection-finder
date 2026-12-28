@@ -73,7 +73,8 @@ const AccountDataSection = () => {
       setDeleteError(
         code === "sale_in_progress" ? t("accountData.saleInProgress")
           : code === "dispute_open" ? t("accountData.disputeOpen")
-            : t("accountData.deleteError"),
+            : code === "checkout_in_progress" ? t("accountData.checkoutInProgress")
+              : t("accountData.deleteError"),
       );
       return;
     }

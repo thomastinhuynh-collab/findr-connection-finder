@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
   ANONYMOUS_PROFILE_NAME,
+  CHECKOUT_SESSION_LIFETIME_HOURS,
   EXPORT_COLUMNS,
   EXPORT_RATE_LIMIT_HOURS,
+  PENDING_PAYMENT_STATUS,
   anonymizedProfileFields,
   deletionBlockReason,
   exportRateLimitError,
   exportRetryAfterHours,
+  isBlockingPendingPayment,
   isUnfinishedSale,
   isOpenDispute,
   searchIdsToDelete,
@@ -27,6 +30,29 @@ describe("vente non terminée", () => {
     for (const s of ["paye_attente_etiquette", "paye_en_attente_reception", "etiquette_refusee", "expedie", "livre", "versement_en_revue"]) {
       expect(isUnfinishedSale(s)).toBe(true);
     }
+  });
+  it("une caisse ouverte n'est pas une vente : rien n'est encore encaissé", () => {
+    expect(PENDING_PAYMENT_STATUS).toBe("en_attente_paiement");
+    expect(isUnfinishedSale("en_attente_paiement")).toBe(false);
+  });
+});
+
+describe("caisse ouverte", () => {
+  const now = Date.parse("2026-12-28T12:00:00.000Z");
+  it("une caisse de moins de 24 h peut encore être payée, une caisse morte non", () => {
+    expect(CHECKOUT_SESSION_LIFETIME_HOURS).toBe(24);
+    expect(isBlockingPendingPayment("en_attente_paiement", new Date(now - HOUR).toISOString(), now)).toBe(true);
+    expect(isBlockingPendingPayment("en_attente_paiement", new Date(now - 25 * HOUR).toISOString(), now)).toBe(false);
+    expect(isBlockingPendingPayment("expedie", new Date(now - HOUR).toISOString(), now)).toBe(false);
+    expect(isBlockingPendingPayment("en_attente_paiement", null, now)).toBe(true);
+  });
+  it("le motif « checkout » arrive après la vente et après la réclamation", () => {
+    const fresh = { payment_status: "en_attente_paiement", updated_at: new Date(now - HOUR).toISOString() };
+    const dead = { payment_status: "en_attente_paiement", updated_at: new Date(now - 25 * HOUR).toISOString() };
+    expect(deletionBlockReason([fresh], now)).toBe("checkout");
+    expect(deletionBlockReason([dead], now)).toBeNull();
+    expect(deletionBlockReason([fresh, { payment_status: "expedie" }], now)).toBe("sale");
+    expect(deletionBlockReason([fresh, { payment_status: "termine", dispute_open: true }], now)).toBe("dispute");
   });
 });
 
