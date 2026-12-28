@@ -163,3 +163,10 @@
 - [x] 688 tests réussis et compilation OK ; métadonnées parsées sans navigateur, HTTP 200/404 sans session vérifiés. Relecture : accès public confirmé contrairement à l'alerte JWT ; défaut HTML confirmé et liens vers la fonction désactivés. Aucune vérification à l'écran ni écriture de données.
 - [x] Activation des aperçus : fermée par décision de Thomas du 28 décembre 2026, les aperçus restent désactivés et aucun hébergement n'est configuré.
 - [x] Destination findrapp.fr : sans objet tant que les aperçus sont désactivés ; le bouton Partager utilise le site publié Lovable.
+
+# Export et suppression de compte
+
+- [x] Ajouter « Télécharger mes données » et « Supprimer mon compte » dans les paramètres, avec boîte de confirmation.
+- [x] Règles partagées dans `supabase/functions/_shared/accountData.ts`, couvertes par `src/lib/accountData.test.ts` ; 707 tests réussis, compilation OK.
+- [ ] Exécuter `db/manual-migrations/07_data_export_requests.sql` : sans cette table, l'export reste indisponible.
+- [ ] Vérifier à l'écran le téléchargement et la suppression (réservé à Thomas).

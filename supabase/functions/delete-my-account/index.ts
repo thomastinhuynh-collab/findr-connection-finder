@@ -90,10 +90,12 @@ Deno.serve(async (req) => {
     if (del.error) return json({ error: "deletion_failed" }, 500);
   }
 
-  for (const table of ["favorites", "keyword_alerts", "notifications", "data_export_requests"]) {
+  for (const table of ["favorites", "keyword_alerts", "notifications"]) {
     const del = await admin.from(table).delete().eq("user_id", userId);
     if (del.error) return json({ error: "deletion_failed" }, 500);
   }
+  // Le journal d'export est une simple tenue de compte : son absence ne doit jamais empêcher de partir.
+  await admin.from("data_export_requests").delete().eq("user_id", userId);
 
   // Toutes les photos de la personne, dossiers compris.
   const photoPaths: string[] = [];
