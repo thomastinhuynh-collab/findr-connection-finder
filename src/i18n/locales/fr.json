@@ -1,4 +1,9 @@
 {
+  "searchShare": {
+    "button": "Partager",
+    "copied": "Lien de partage copié.",
+    "error": "Impossible de partager le lien. Réessaie."
+  },
   "messaging": {
     "photos": "Photo(s)",
     "viewSearch": "Voir la recherche",

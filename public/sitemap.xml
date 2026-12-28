@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <!-- Les recherches publiques ne sont pas listées statiquement : leurs disponibilités évoluent.
+       Une fonction sitemap dynamique pourrait les ajouter en lisant uniquement les recherches publiques ouvertes. -->
   <url>
     <loc>https://findrapp.fr/</loc>
     <changefreq>weekly</changefreq>

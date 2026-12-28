@@ -30,6 +30,7 @@ import { UserRatingInline } from "@/components/RatingInline";
 import ReservationCard from "@/components/ReservationCard";
 import ReservationBadge from "@/components/ReservationBadge";
 import FavoriteButton from "@/components/FavoriteButton";
+import ShareSearchButton from "@/components/ShareSearchButton";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { useStripeConnect } from "@/hooks/useStripeConnect";
 import { useTranslation } from "react-i18next";
@@ -1244,6 +1245,11 @@ const SearchDetail = () => {
       <main className="pt-28 pb-16">
         <div className="container mx-auto px-4">
           {purchaseBanner}
+          {search.status === "active" && (
+            <div className="mb-4 flex justify-end">
+              <ShareSearchButton searchId={search.id} title={search.title} />
+            </div>
+          )}
           {/* ===== Desktop layout ===== */}
           <div className="hidden lg:grid lg:grid-cols-5 gap-8">
             <motion.div
