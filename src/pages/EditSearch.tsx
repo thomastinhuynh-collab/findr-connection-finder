@@ -453,7 +453,7 @@ const EditSearch = () => {
                   <div className="relative aspect-square rounded-lg overflow-hidden">
                     <img
                       src={existingImageUrl}
-                      alt="Image actuelle"
+                      alt={t("photos.alt.current")}
                       className="w-full h-full object-cover"
                     />
                     <button
@@ -480,7 +480,7 @@ const EditSearch = () => {
                     <div key={index} className="relative aspect-square rounded-lg overflow-hidden">
                       <img
                         src={preview}
-                        alt={`Preview ${index + 1}`}
+                        alt={t("photos.alt.preview", { index: index + 1 })}
                         className="w-full h-full object-cover"
                       />
                       <button

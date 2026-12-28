@@ -49,7 +49,7 @@ describe("conversation sending rules remain unchanged", () => {
     const input = document.querySelector('input[type="file"]');
     if (!input) throw new Error("Missing file input");
     fireEvent.change(input, { target: { files: Array.from({ length: 6 }, (_, i) => new File(["photo"], `${i}.png`, { type: "image/png" })) } });
-    await waitFor(() => expect(screen.getAllByAltText(/preview-/)).toHaveLength(5));
+    await waitFor(() => expect(screen.getAllByAltText(/^Aperçu /)).toHaveLength(5));
   });
   it("warns before sending off-platform contact, and sends only after confirmation", async () => {
     const input = await open();

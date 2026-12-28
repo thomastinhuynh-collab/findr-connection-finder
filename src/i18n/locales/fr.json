@@ -1909,6 +1909,15 @@
   },
   "photos": {
     "fullHint": "Tes photos s'affichent en entier sur l'annonce.",
+    "alt": {
+      "preview": "Aperçu {{index}}",
+      "current": "Image actuelle",
+      "upload": "Photo ajoutée {{index}}",
+      "photo": "Photo {{index}}",
+      "new": "Nouvelle photo {{index}}",
+      "single": "Photo",
+      "dispute": "Photo du problème signalé par le buyr"
+    },
     "open": "Agrandir la photo",
     "viewerTitle": "Photo {{current}} sur {{total}}",
     "close": "Fermer",

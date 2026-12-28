@@ -91,7 +91,7 @@ describe("page de proposition : paiements Stripe", () => {
     const { container } = open({ ...SHIP_FROM, stripe_onboarding_complete: true });
     await screen.findByLabelText(/Prix/);
     fireEvent.change(container.querySelector('input[type="file"]')!, { target: { files: [new File(["x"], "a.jpg", { type: "image/jpeg" })] } });
-    await screen.findByAltText("Upload 1");
+    await screen.findByAltText("Photo ajoutée 1");
     fireEvent.change(container.querySelector("#price")!, { target: { value: "150" } });
     fireEvent.change(container.querySelector("#brand")!, { target: { value: "Kenzo" } });
     fireEvent.click(screen.getByText("etat"));

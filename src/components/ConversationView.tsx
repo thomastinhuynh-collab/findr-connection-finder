@@ -726,7 +726,7 @@ const ConversationView = ({ searchId, withUserId, embedded = false, onDeleted }:
                                   >
                                     <img
                                       src={msgImages[0]}
-                                      alt="photo"
+                                      alt={t("photos.alt.single")}
                                       className="w-full object-contain max-h-[260px]"
                                       loading="lazy"
                                     />
@@ -746,7 +746,7 @@ const ConversationView = ({ searchId, withUserId, embedded = false, onDeleted }:
                                       onClick={() => openLightbox(i)}
                                       className="rounded-[12px] overflow-hidden"
                                     >
-                                      <ContainedPhoto src={src} alt={`photo-${i}`} className="h-40" />
+                                      <ContainedPhoto src={src} alt={t("photos.alt.photo", { index: i + 1 })} className="h-40" />
                                     </button>
                                   ))}
                                 </div>
@@ -762,13 +762,13 @@ const ConversationView = ({ searchId, withUserId, embedded = false, onDeleted }:
                                     onClick={() => openLightbox(0)}
                                     className="row-span-2 rounded-[12px] overflow-hidden"
                                   >
-                                    <ContainedPhoto src={msgImages[0]} alt="photo-0" className="min-h-[200px]" />
+                                    <ContainedPhoto src={msgImages[0]} alt={t("photos.alt.photo", { index: 1 })} className="min-h-[200px]" />
                                   </button>
                                   <button type="button" onClick={() => openLightbox(1)} className="rounded-[12px] overflow-hidden">
-                                    <ContainedPhoto src={msgImages[1]} alt="photo-1" className="h-[98px]" />
+                                    <ContainedPhoto src={msgImages[1]} alt={t("photos.alt.photo", { index: 2 })} className="h-[98px]" />
                                   </button>
                                   <button type="button" onClick={() => openLightbox(2)} className="rounded-[12px] overflow-hidden">
-                                    <ContainedPhoto src={msgImages[2]} alt="photo-2" className="h-[98px]" />
+                                    <ContainedPhoto src={msgImages[2]} alt={t("photos.alt.photo", { index: 3 })} className="h-[98px]" />
                                   </button>
                                 </div>
                               );
@@ -785,7 +785,7 @@ const ConversationView = ({ searchId, withUserId, embedded = false, onDeleted }:
                                       onClick={() => openLightbox(i)}
                                       className="rounded-[12px] overflow-hidden"
                                     >
-                                      <ContainedPhoto src={src} alt={`photo-${i}`} className="h-32" />
+                                      <ContainedPhoto src={src} alt={t("photos.alt.photo", { index: i + 1 })} className="h-32" />
                                     </button>
                                   ))}
                                 </div>
@@ -806,7 +806,7 @@ const ConversationView = ({ searchId, withUserId, embedded = false, onDeleted }:
                                       onClick={() => openLightbox(i)}
                                       className="relative rounded-[12px] overflow-hidden"
                                     >
-                                      <ContainedPhoto src={src} alt={`photo-${i}`} className="h-24" />
+                                      <ContainedPhoto src={src} alt={t("photos.alt.photo", { index: i + 1 })} className="h-24" />
                                       {isLast && (
                                         <div className="absolute inset-0 bg-black/55 flex items-center justify-center">
                                           <span className="text-white font-semibold text-lg">+{remaining}</span>
@@ -918,7 +918,7 @@ const ConversationView = ({ searchId, withUserId, embedded = false, onDeleted }:
                      <div key={i} className="relative h-12 w-12 shrink-0">
                       <img
                         src={src}
-                        alt={`preview-${i}`}
+                        alt={t("photos.alt.preview", { index: i + 1 })}
                         className="w-12 h-12 object-cover rounded-lg border"
                         loading="lazy"
                         style={{ borderColor: "#D9D2C2" }}
@@ -1035,7 +1035,7 @@ const ConversationView = ({ searchId, withUserId, embedded = false, onDeleted }:
 
           <img
             src={lightbox.images[lightbox.index]}
-            alt={`photo-${lightbox.index}`}
+            alt={t("photos.alt.photo", { index: lightbox.index + 1 })}
             className="max-w-[92vw] max-h-[88vh] object-contain rounded-lg shadow-2xl"
             loading="lazy"
             onClick={(e) => e.stopPropagation()}

@@ -240,7 +240,7 @@ const AdminDisputes = () => {
                     <a href={d.dispute_photo_url} target="_blank" rel="noopener noreferrer">
                       <img
                         src={d.dispute_photo_url}
-                        alt="Photo du problème signalé par le buyr"
+                        alt={t("photos.alt.dispute")}
                         className="max-h-56 rounded-lg border object-contain"
                       />
                     </a>

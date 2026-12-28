@@ -428,7 +428,7 @@ const PostSearch = () => {
                           <div key={index} className="relative aspect-square rounded-lg overflow-hidden">
                             <img
                               src={preview}
-                              alt={`Preview ${index + 1}`}
+                              alt={t("photos.alt.preview", { index: index + 1 })}
                               className="w-full h-full object-cover"
                             />
                             <button

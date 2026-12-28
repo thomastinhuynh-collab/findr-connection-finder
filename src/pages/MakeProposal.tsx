@@ -467,7 +467,7 @@ const MakeProposal = () => {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
                 {imageUrls.map((img, index) => (
                   <div key={index} className="relative aspect-square rounded-xl overflow-hidden border border-border">
-                    <img src={img} alt={`Upload ${index + 1}`} className="w-full h-full object-cover" loading="lazy" />
+                    <img src={img} alt={t("photos.alt.upload", { index: index + 1 })} className="w-full h-full object-cover" loading="lazy" />
                     <button
                       type="button"
                       onClick={() => removeImage(index)}

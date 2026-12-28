@@ -1909,6 +1909,15 @@
   },
   "photos": {
     "fullHint": "Your photos are shown in full on the listing.",
+    "alt": {
+      "preview": "Preview {{index}}",
+      "current": "Current image",
+      "upload": "Added photo {{index}}",
+      "photo": "Photo {{index}}",
+      "new": "New photo {{index}}",
+      "single": "Photo",
+      "dispute": "Photo of the issue reported by the buyr"
+    },
     "open": "Enlarge photo",
     "viewerTitle": "Photo {{current}} of {{total}}",
     "close": "Close",

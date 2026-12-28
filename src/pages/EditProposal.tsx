@@ -430,7 +430,7 @@ const EditProposal = () => {
                 {/* Existing images */}
                 {existingImageUrls.map((img, index) => (
                   <div key={`existing-${index}`} className="relative aspect-square rounded-xl overflow-hidden border border-border">
-                    <img src={img} alt={`Photo ${index + 1}`} className="w-full h-full object-cover" loading="lazy" />
+                    <img src={img} alt={t("photos.alt.photo", { index: index + 1 })} className="w-full h-full object-cover" loading="lazy" />
                     <button
                       type="button"
                       onClick={() => removeExistingImage(index)}
@@ -444,7 +444,7 @@ const EditProposal = () => {
                 {/* New images */}
                 {newImagePreviews.map((img, index) => (
                   <div key={`new-${index}`} className="relative aspect-square rounded-xl overflow-hidden border border-accent">
-                    <img src={img} alt={`Nouvelle photo ${index + 1}`} className="w-full h-full object-cover" loading="lazy" />
+                    <img src={img} alt={t("photos.alt.new", { index: index + 1 })} className="w-full h-full object-cover" loading="lazy" />
                     <div className="absolute top-2 left-2 text-xs bg-accent text-accent-foreground px-1.5 py-0.5 rounded">
                        {t("proposalForm.new")}
                     </div>
