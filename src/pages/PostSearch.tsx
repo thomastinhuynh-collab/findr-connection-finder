@@ -3,6 +3,7 @@ import { SHOW_SEARCH_DEADLINE } from "@/lib/featureFlags";
 import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import { activateOnKeyDown } from "@/lib/keyboardActivate";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -441,7 +442,10 @@ const PostSearch = () => {
                         ))}
                         {imagePreviews.length < 5 && (
                           <div
+                            role="button"
+                            tabIndex={0}
                             onClick={() => fileInputRef.current?.click()}
+                            onKeyDown={activateOnKeyDown(() => fileInputRef.current?.click())}
                             className="aspect-square rounded-lg flex items-center justify-center cursor-pointer transition-colors"
                             style={{
                               border: "2px dashed #C9A84C",
@@ -454,7 +458,10 @@ const PostSearch = () => {
                       </div>
                     ) : (
                       <div
+                        role="button"
+                        tabIndex={0}
                         onClick={() => fileInputRef.current?.click()}
+                        onKeyDown={activateOnKeyDown(() => fileInputRef.current?.click())}
                         className="rounded-xl p-8 text-center cursor-pointer transition-colors"
                         style={{
                           border: "2px dashed #C9A84C",

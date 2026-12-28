@@ -170,3 +170,12 @@
 - [x] Règles partagées dans `supabase/functions/_shared/accountData.ts`, couvertes par `src/lib/accountData.test.ts` ; 707 tests réussis, compilation OK.
 - [ ] Exécuter `db/manual-migrations/07_data_export_requests.sql` : sans cette table, l'export reste indisponible.
 - [ ] Vérifier à l'écran le téléchargement et la suppression (réservé à Thomas).
+
+# Vitesse et accessibilité
+
+- [x] Réglages de cache par défaut : 30 s de fraîcheur, pas de rechargement au retour sur la page, une seule tentative.
+- [x] Découpage du bundle : recharts, framer-motion et le client de base dans des fichiers séparés.
+- [x] Zones cliquables activables au clavier : cartes de recherche, zones d'envoi de photo, étapes « Comment ça marche ».
+- [x] Inventaire des images sans texte alternatif.
+- [ ] Vérification à l'écran réservée à Thomas.
+- [x] 714 tests réussis et compilation OK ; aucune vérification à l'écran (demande de Thomas).

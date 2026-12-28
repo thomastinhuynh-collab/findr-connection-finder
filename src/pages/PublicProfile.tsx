@@ -2,6 +2,7 @@ import ContainedPhoto from "@/components/ContainedPhoto";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
+import { activateOnKeyDown } from "@/lib/keyboardActivate";
 import { ArrowLeft, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -205,7 +206,10 @@ const PublicProfile = () => {
                   {searches.map((search) => (
                     <div
                       key={search.id}
+                      role="button"
+                      tabIndex={0}
                       onClick={() => navigate(`/recherche/${search.id}`)}
+                      onKeyDown={activateOnKeyDown(() => navigate(`/recherche/${search.id}`))}
                       className="bg-card rounded-xl border border-border overflow-hidden hover:shadow-lg transition-all cursor-pointer group"
                     >
                       <div className="h-32 overflow-hidden bg-white p-2">

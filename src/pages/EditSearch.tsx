@@ -3,6 +3,7 @@ import { SHOW_SEARCH_DEADLINE } from "@/lib/featureFlags";
 import { useState, useRef, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
+import { activateOnKeyDown } from "@/lib/keyboardActivate";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -464,7 +465,10 @@ const EditSearch = () => {
                     </button>
                   </div>
                   <div
+                    role="button"
+                    tabIndex={0}
                     onClick={() => fileInputRef.current?.click()}
+                    onKeyDown={activateOnKeyDown(() => fileInputRef.current?.click())}
                     className="aspect-square border-2 border-dashed border-border rounded-lg flex items-center justify-center hover:border-accent transition-colors cursor-pointer"
                   >
                     <ImageIcon className="w-6 h-6 text-muted-foreground" />
@@ -490,7 +494,10 @@ const EditSearch = () => {
                   ))}
                   {imagePreviews.length < 5 && (
                     <div
+                      role="button"
+                      tabIndex={0}
                       onClick={() => fileInputRef.current?.click()}
+                      onKeyDown={activateOnKeyDown(() => fileInputRef.current?.click())}
                       className="aspect-square border-2 border-dashed border-border rounded-lg flex items-center justify-center hover:border-accent transition-colors cursor-pointer"
                     >
                       <ImageIcon className="w-6 h-6 text-muted-foreground" />
@@ -499,7 +506,10 @@ const EditSearch = () => {
                 </div>
               ) : (
                 <div 
+                  role="button"
+                  tabIndex={0}
                   onClick={() => fileInputRef.current?.click()}
+                  onKeyDown={activateOnKeyDown(() => fileInputRef.current?.click())}
                   className="border-2 border-dashed border-border rounded-xl p-8 text-center hover:border-accent transition-colors cursor-pointer"
                 >
                   <div className="w-14 h-14 rounded-full bg-secondary mx-auto mb-4 flex items-center justify-center">

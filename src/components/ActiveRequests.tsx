@@ -9,6 +9,7 @@ import FavoriteButton from "@/components/FavoriteButton";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import SearchCardBody from "@/components/SearchCardBody";
+import { activateOnKeyDown } from "@/lib/keyboardActivate";
 
 interface SearchData {
   id: string;
@@ -211,7 +212,10 @@ const ActiveRequests = () => {
             return (
               <div
                 key={search.id}
+                role="button"
+                tabIndex={0}
                 onClick={() => navigate(`/recherche/${search.id}`)}
+                onKeyDown={activateOnKeyDown(() => navigate(`/recherche/${search.id}`))}
                 className="group flex h-full flex-col cursor-pointer bg-white rounded-2xl overflow-hidden border border-[#E8E0D4] transition-all duration-200"
                 style={{ transition: "box-shadow 0.2s ease, transform 0.2s ease" }}
                 onMouseEnter={(e) => { e.currentTarget.style.boxShadow = "0 8px 24px rgba(27,42,74,0.12)"; e.currentTarget.style.transform = "translateY(-3px)"; }}

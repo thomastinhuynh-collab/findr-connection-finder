@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { useScrollReveal, useScrollRevealGroup } from "@/hooks/useScrollReveal";
 import { useTranslation } from "react-i18next";
+import { activateOnKeyDown } from "@/lib/keyboardActivate";
 
 const steps = [
   { icon: Search, step: "01", key: "s1" },
@@ -56,8 +57,11 @@ const HowItWorks = () => {
             {steps.map((step, index) => (
               <div
                 key={index}
+                role="button"
+                tabIndex={0}
                 className="stagger-item relative group cursor-pointer flex flex-row items-start text-left gap-3.5 md:flex-col md:items-center md:text-center md:gap-0"
                 onClick={() => setSelectedStep(index)}
+                onKeyDown={activateOnKeyDown(() => setSelectedStep(index))}
               >
                 {/* Step circle */}
                 <div 
