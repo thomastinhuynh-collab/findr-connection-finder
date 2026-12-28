@@ -152,3 +152,7 @@
 - [x] Liste d'attente déjà fermée aux INSERT directs (migration 0001 et politiques actuelles) ; aucun INSERT front, aucun SQL 07 nécessaire. Douze select("*") remplacés et attributs des images de listes complétés.
 - [x] Compilation OK, 669 tests réussis ; relecture sans problème critique ou majeur. Aucune vérification à l'écran, aucun paiement réel ni modification de données ou app_settings.
 - [ ] Exécution du SQL 06 et suppression du déploiement email-test : réservées à Thomas.
+
+# Contrôles automatiques GitHub
+- [x] Ajouter le workflow push/pull request sur main avec Node 20, cache npm, lint non bloquant, tests et compilation ; YAML validé, fichier npm synchronisé et installation npm ci isolée réussie.
+- [x] Lint : 157 erreurs et 59 avertissements existants, sans correction en masse ; .oj-cache exclu des contrôles. 669 tests réussis, compilation OK ; aucune vérification à l'écran ni modification de données ou app_settings. Premier lancement GitHub à confirmer après push ou pull request sur main.
