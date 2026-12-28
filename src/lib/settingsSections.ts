@@ -1,6 +1,6 @@
 // Rubriques de la page Paramètres, choisies par l'ancre (/parametres#adresse).
-export type SettingsSection = "profil" | "adresse" | "notifications";
-export const SETTINGS_SECTIONS: SettingsSection[] = ["profil", "adresse", "notifications"];
+export type SettingsSection = "profil" | "adresse" | "notifications" | "donnees";
+export const SETTINGS_SECTIONS: SettingsSection[] = ["profil", "adresse", "notifications", "donnees"];
 export const DEFAULT_SETTINGS_SECTION: SettingsSection = "profil";
 
 /** Rubrique désignée par l'ancre ; null sans ancre ou avec une ancre inconnue (liste sur téléphone, première rubrique sur ordinateur). */
@@ -15,6 +15,7 @@ export function settingsPendingCounts(items: { kind: string }[] | null | undefin
     profil: 0,
     adresse: (items || []).filter((it) => it.kind === "shipFrom").length,
     notifications: 0,
+    donnees: 0,
   };
 }
 

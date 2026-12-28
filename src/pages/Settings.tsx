@@ -9,6 +9,7 @@ import ProfileAbout from "@/components/account/ProfileAbout";
 import EditProfileDialog from "@/components/account/EditProfileDialog";
 import ShipFromCard from "@/components/ShipFromCard";
 import MessageEmailPreference from "@/components/MessageEmailPreference";
+import AccountDataSection from "@/components/account/AccountDataSection";
 import { RowSkeletons } from "@/components/MySpaceStates";
 import { ACCOUNT_CARD, ACCOUNT_CARD_STYLE } from "@/components/account/ui";
 import {
@@ -78,6 +79,7 @@ const Settings = () => {
                 <MessageEmailPreference enabled={profile.notify_message_emails ?? true} onSaved={refetch} />
               </div>
             )}
+            {active === "donnees" && <AccountDataSection />}
           </div>
           <EditProfileDialog open={editOpen} onOpenChange={setEditOpen} profile={profile} onSaved={refetch} />
         </div>

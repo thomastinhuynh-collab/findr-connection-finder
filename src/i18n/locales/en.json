@@ -651,6 +651,10 @@
     "cookies": {
       "title": "7. Cookies",
       "text": "Strictly necessary cookies may be used without consent. Other cookies require your prior consent."
+    },
+    "dataAccess": {
+      "title": "8. Accessing and deleting your data",
+      "text": "You can download a copy of your personal data and delete your account directly from your space settings. The copy contains neither Stripe payment identifiers nor the other party's address. Deletion is refused while a sale is unfinished or a dispute is open; accounting data is then kept and your profile is anonymised."
     }
   },
   "translation": {
@@ -2305,8 +2309,28 @@
     "sections": {
       "profil": "My profile",
       "adresse": "Shipping address",
-      "notifications": "Notifications"
+      "notifications": "Notifications",
+      "donnees": "My data"
     }
+  },
+  "accountData": {
+    "title": "Your data",
+    "intro": "You can download a copy of your personal data, or delete your account.",
+    "export": "Download my data",
+    "exporting": "Preparing your file…",
+    "exportRateLimited": "You already downloaded your data less than 24 h ago. Try again later.",
+    "exportError": "The download failed. Try again in a moment.",
+    "delete": "Delete my account",
+    "deleteTitle": "Delete your account",
+    "deleteDescription": "Your unfinished searches, favourites, alerts, notifications and photos will be deleted. If you have completed sales or reviews, your profile is anonymised: accounting rules require transactions to be kept.",
+    "deleteWordLabel": "Type « supprimer » to confirm",
+    "deleteConfirm": "Delete permanently",
+    "cancel": "Cancel",
+    "deleting": "Deleting…",
+    "saleInProgress": "You have a sale in progress. Finish or cancel it before deleting your account.",
+    "disputeOpen": "A dispute is open on one of your sales. Close it before deleting your account.",
+    "deleteError": "The deletion failed. Try again in a moment.",
+    "stripeReminder": "You still need to close your Stripe Connect account."
   },
   "orders": {
     "title": "My orders",

@@ -12,6 +12,7 @@ vi.mock("@/components/account/ProfileAbout", () => ({ default: () => <div data-t
 vi.mock("@/components/account/EditProfileDialog", () => ({ default: () => null }));
 vi.mock("@/components/ShipFromCard", () => ({ default: () => <div data-testid="bloc-adresse" /> }));
 vi.mock("@/components/MessageEmailPreference", () => ({ default: () => <div data-testid="bloc-notifications" /> }));
+vi.mock("@/components/account/AccountDataSection", () => ({ default: () => <div data-testid="bloc-donnees" /> }));
 
 const open = (path: string) => render(<MemoryRouter initialEntries={[path]}><Settings /></MemoryRouter>);
 afterEach(() => { cleanup(); todo.items = []; });
@@ -38,6 +39,11 @@ describe("page Paramètres", () => {
     open("/parametres#profil");
     expect(screen.getByTestId("bloc-profil")).toBeTruthy();
     expect(screen.getByRole("navigation").className).toBe("hidden md:block");
+  });
+  it("#donnees ouvre la rubrique des données", () => {
+    open("/parametres#donnees");
+    expect(screen.getByTestId("bloc-donnees")).toBeTruthy();
+    expect(screen.queryByTestId("bloc-profil")).toBeNull();
   });
   it("adresse manquante : pastille dorée sur la rubrique", () => {
     todo.items = [{ kind: "shipFrom" }];

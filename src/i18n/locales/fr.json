@@ -651,6 +651,10 @@
     "cookies": {
       "title": "7. Cookies",
       "text": "Les cookies strictement nécessaires peuvent être déposés sans consentement. Les autres cookies nécessitent votre consentement préalable."
+    },
+    "dataAccess": {
+      "title": "8. Accès et suppression de tes données",
+      "text": "Vous pouvez télécharger une copie de vos données personnelles et supprimer votre compte directement depuis les paramètres de votre espace. La copie ne contient ni les identifiants de paiement Stripe ni l'adresse de l'autre partie. La suppression est refusée tant qu'une vente n'est pas terminée ou qu'une réclamation est ouverte ; les données comptables sont alors conservées et votre profil est anonymisé."
     }
   },
   "translation": {
@@ -2305,8 +2309,28 @@
     "sections": {
       "profil": "Mon profil",
       "adresse": "Adresse d'expédition",
-      "notifications": "Notifications"
+      "notifications": "Notifications",
+      "donnees": "Mes données"
     }
+  },
+  "accountData": {
+    "title": "Tes données",
+    "intro": "Tu peux télécharger une copie de tes données personnelles, ou supprimer ton compte.",
+    "export": "Télécharger mes données",
+    "exporting": "Préparation de ton fichier…",
+    "exportRateLimited": "Tu as déjà téléchargé tes données il y a moins de 24 h. Réessaie plus tard.",
+    "exportError": "Le téléchargement a échoué. Réessaie dans un instant.",
+    "delete": "Supprimer mon compte",
+    "deleteTitle": "Supprimer ton compte",
+    "deleteDescription": "Tes recherches non conclues, tes favoris, tes alertes, tes notifications et tes photos seront supprimés. Si tu as des ventes terminées ou des avis, ton profil est anonymisé : la comptabilité impose de conserver les transactions.",
+    "deleteWordLabel": "Écris « supprimer » pour confirmer",
+    "deleteConfirm": "Supprimer définitivement",
+    "cancel": "Annuler",
+    "deleting": "Suppression en cours…",
+    "saleInProgress": "Tu as une vente en cours, termine-la ou annule-la avant de supprimer ton compte.",
+    "disputeOpen": "Une réclamation est ouverte sur une de tes ventes. Termine-la avant de supprimer ton compte.",
+    "deleteError": "La suppression a échoué. Réessaie dans un instant.",
+    "stripeReminder": "Il te reste à clôturer ton compte Stripe Connect."
   },
   "orders": {
     "title": "Mes commandes",

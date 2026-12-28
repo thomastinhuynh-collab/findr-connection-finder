@@ -35,6 +35,9 @@ const Privacy = () => {
     <h2>{t("privacy.cookies.title")}</h2>
     <p>{t("privacy.cookies.text")}</p>
 
+    <h2>{t("privacy.dataAccess.title")}</h2>
+    <p>{t("privacy.dataAccess.text")}</p>
+
   </LegalLayout>
   );
 };
