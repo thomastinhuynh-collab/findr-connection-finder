@@ -105,7 +105,11 @@ const AccountDataSection = () => {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{t("accountData.deleteTitle")}</DialogTitle>
-            <DialogDescription>{t("accountData.deleteDescription")}</DialogDescription>
+            <DialogDescription>
+              <span className="block">{t("accountData.deleteDescription1")}</span>
+              <span className="mt-2 block">{t("accountData.deleteDescription2")}</span>
+              <span className="mt-2 block">{t("accountData.deleteDescription3")}</span>
+            </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
             <Label htmlFor="delete-confirmation" className="text-sm">{t("accountData.deleteWordLabel")}</Label>
