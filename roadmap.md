@@ -161,5 +161,5 @@
 - [x] Fonction publique en lecture seule, métadonnées échappées et refus générique hors recherches actives ; réponses HTTP sans authentification vérifiées (200 et 404).
 - [x] Bouton Partager natif/copie et commentaire sitemap sans génération dynamique. Lien direct conservé : le domaine des fonctions impose text/plain et une CSP sandbox.
 - [x] 688 tests réussis et compilation OK ; métadonnées parsées sans navigateur, HTTP 200/404 sans session vérifiés. Relecture : accès public confirmé contrairement à l'alerte JWT ; défaut HTML confirmé et liens vers la fonction désactivés. Aucune vérification à l'écran ni écriture de données.
-- [ ] Activation des aperçus : attend le choix de Thomas d'un hébergement HTML séparé ou d'une migration TanStack Start ; aucune migration ni mise en ligne extérieure entreprise.
-- [ ] Destination findrapp.fr : la fiche demandée répond HTTP 404 ; les liens provisoires utilisent le site publié Lovable. Adresse définitive à confirmer avant activation des aperçus.
+- [x] Activation des aperçus : fermée par décision de Thomas du 28 décembre 2026, les aperçus restent désactivés et aucun hébergement n'est configuré.
+- [x] Destination findrapp.fr : sans objet tant que les aperçus sont désactivés ; le bouton Partager utilise le site publié Lovable.
