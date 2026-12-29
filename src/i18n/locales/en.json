@@ -977,6 +977,13 @@
     "counter": "{{count}}/{{limit}} alerts",
     "limitReached": "You have reached the limit of {{limit}} keywords. Remove an alert to add a new one.",
     "empty": "No alerts yet.",
+    "categoryLabel": "Category",
+    "allCategories": "All categories",
+    "subcategoryLabel": "Subcategory",
+    "allSubcategories": "All subcategories",
+    "keywordOrCategory": "Leave the keyword empty to receive every new search in the category.",
+    "preview_one": "This alert would have matched {{count}} search in the last 30 days",
+    "preview_other": "This alert would have matched {{count}} searches in the last 30 days",
     "noResultsTitle": "No search matches \"{{keyword}}\" for now",
     "createFromSearch": "Create an alert to be notified as soon as a listing matches",
     "signInToCreate": "Sign in to create an alert",
@@ -985,6 +992,7 @@
       "tooShort": "The keyword must be at least 2 characters long.",
       "limit": "You already have 10 keywords saved.",
       "duplicate": "This keyword is already in your alerts.",
+      "needsTarget": "Choose a keyword or a category.",
       "error": "The operation failed. Please try again."
     }
   },

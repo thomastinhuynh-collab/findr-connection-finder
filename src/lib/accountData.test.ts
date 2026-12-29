@@ -128,6 +128,9 @@ describe("contenu de l'export", () => {
     expect(EXPORT_COLUMNS.profile).not.toContain("negative_balance");
     expect(EXPORT_COLUMNS.profile).not.toContain("payout_hold");
   });
+  it("une alerte exportée porte sa catégorie et sa sous-catégorie", () => {
+    expect(EXPORT_COLUMNS.keyword_alerts).toEqual(["id", "keyword", "category", "subcategory", "created_at"]);
+  });
   it("chaque catégorie attendue est présente", () => {
     expect(Object.keys(EXPORT_COLUMNS).sort()).toEqual(
       ["evaluations", "favorites", "keyword_alerts", "messages", "notifications", "profile", "proposals", "reservations", "searches"].sort(),

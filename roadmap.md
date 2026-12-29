@@ -191,3 +191,11 @@
 
 - [x] Bloc « Une bonne recherche » au-dessus du champ description : trois conseils courts et un exemple rédigé repliable, masqué après la première recherche publiée.
 - [x] Textes en français et en anglais, aucune icône ; 4 tests dédiés, 736 tests réussis, compilation OK.
+
+# Alertes findr : catégorie, regroupement quotidien
+
+- [x] Colonnes facultatives `category` et `subcategory` dans `keyword_alerts`, mot-clé plus obligatoire, au moins une cible ; migration manuelle `db/manual-migrations/09_alerts_categories.sql` exécutée par Thomas.
+- [x] `notify_keyword_alerts()` et `enforce_keyword_alert_limit()` reprises : toutes les conditions renseignées doivent correspondre, une notification par recherche et par utilisateur, jamais l'auteur.
+- [x] Email `alert_digest` + fonction `alert-digest` (cron sécurisé), contrôlée par `app_settings.alert_digest_enabled` laissé à false.
+- [x] Page des alertes : sélecteur de catégorie et sous-catégorie, aperçu « Cette alerte aurait déclenché N recherches ces 30 derniers jours ».
+- [x] Lien de notification conservé sur la fiche de recherche, la garde Stripe de la proposition existing suffit.

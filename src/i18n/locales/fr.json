@@ -977,6 +977,13 @@
     "counter": "{{count}}/{{limit}} alertes",
     "limitReached": "Tu as atteint la limite de {{limit}} mots-clés. Supprime une alerte pour en ajouter une nouvelle.",
     "empty": "Aucune alerte pour le moment.",
+    "categoryLabel": "Catégorie",
+    "allCategories": "Toutes les catégories",
+    "subcategoryLabel": "Sous-catégorie",
+    "allSubcategories": "Toutes les sous-catégories",
+    "keywordOrCategory": "Laisse le mot-clé vide pour recevoir toute nouvelle recherche de la catégorie.",
+    "preview_one": "Cette alerte aurait déclenché {{count}} recherche ces 30 derniers jours",
+    "preview_other": "Cette alerte aurait déclenché {{count}} recherches ces 30 derniers jours",
     "noResultsTitle": "Aucune recherche ne correspond à « {{keyword}} » pour l’instant",
     "createFromSearch": "Créer une alerte pour être prévenu dès qu’une annonce correspond",
     "signInToCreate": "Connecte-toi pour créer une alerte",
@@ -985,6 +992,7 @@
       "tooShort": "Le mot-clé doit contenir au moins 2 caractères.",
       "limit": "Tu as déjà 10 mots-clés enregistrés.",
       "duplicate": "Ce mot-clé est déjà dans tes alertes.",
+      "needsTarget": "Choisis un mot-clé ou une catégorie.",
       "error": "L’opération a échoué. Réessaie."
     }
   },

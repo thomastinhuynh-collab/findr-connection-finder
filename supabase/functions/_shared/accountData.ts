@@ -170,7 +170,7 @@ export const EXPORT_COLUMNS = {
     "lost_notified_at", "expired_without_proposal", "created_at", "updated_at",
   ],
   favorites: ["id", "search_id", "created_at"],
-  keyword_alerts: ["id", "keyword", "created_at"],
+  keyword_alerts: ["id", "keyword", "category", "subcategory", "created_at"],
   notifications: ["id", "type", "title", "message", "link", "is_read", "created_at"],
 } as const;
 

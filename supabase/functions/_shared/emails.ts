@@ -160,6 +160,7 @@ export function renderEmail(block: Block): string {
 
 export type EmailType =
   | "message_digest"
+  | "alert_digest"
   | "message_report"
   | "welcome"
   | "new_proposal"
@@ -297,6 +298,56 @@ export function buildEmail(
           cta: { label: en ? "Open my messages" : "Ouvrir ma messagerie", url: inboxUrl },
           footnote: safety,
           footerLink,
+        }),
+      };
+    }
+    case "alert_digest": {
+      const en = data.locale === "en";
+      const count = Math.max(0, Number(data.count) || 0);
+      const one = count === 1;
+      const subject = en
+        ? `${count} new search${one ? "" : "es"} match${one ? "es" : ""} your alerts`
+        : `${count} nouvelle${one ? "" : "s"} recherche${one ? "" : "s"} ${one ? "correspond" : "correspondent"} à tes alertes`;
+      const rows = (Array.isArray(data.searches) ? data.searches : []) as Array<{
+        id: string;
+        title: string;
+        category: string | null;
+      }>;
+      const otherCount = Math.max(0, Number(data.otherCount) || 0);
+      const hi = en ? (first ? `Hi ${first},` : "Hi,") : hello;
+      const card = (s: { id: string; title: string; category: string | null }) =>
+        `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${CREAM};border-radius:10px;margin:0 0 10px 0;"><tr><td style="padding:14px 18px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:${NAVY};"><a href="${SITE_URL}/recherche/${esc(
+          s.id,
+        )}" style="color:${NAVY};font-weight:bold;text-decoration:none;">${esc(s.title)}</a>${
+          s.category ? `<div style="color:#6B7280;font-size:12px;">${esc(s.category)}</div>` : ""
+        }</td></tr></table>`;
+      return {
+        subject,
+        html: renderEmail({
+          lang: en ? "en" : "fr",
+          eyebrow: en ? "New searches" : "Nouvelles recherches",
+          title: subject,
+          paragraphs: [
+            hi,
+            en
+              ? "Here are the searches published since yesterday that match your alerts:"
+              : "Voici les recherches publiées depuis hier qui correspondent à tes alertes :",
+            rows.map(card).join(""),
+            ...(otherCount
+              ? [
+                  en
+                    ? `and ${otherCount} more search${otherCount === 1 ? "" : "es"}`
+                    : otherCount === 1
+                      ? "et 1 autre recherche"
+                      : `et ${otherCount} autres recherches`,
+                ]
+              : []),
+          ],
+          cta: { label: en ? "See all searches" : "Voir toutes les recherches", url: `${SITE_URL}/recherches` },
+          footerLink: {
+            label: en ? "Manage my alerts" : "Gérer mes alertes",
+            url: `${SITE_URL}/favoris`,
+          },
         }),
       };
     }
