@@ -44,7 +44,7 @@ export const useKeywordAlerts = () => {
       .select("id, keyword, category, subcategory, created_at")
       .eq("user_id", user.id)
       .order("created_at", { ascending: false });
-    setAlerts((data ?? []) as KeywordAlert[]);
+    setAlerts((data ?? []) as unknown as KeywordAlert[]);
     setLoading(false);
   }, [user]);
 
@@ -77,11 +77,13 @@ export const useKeywordAlerts = () => {
       if (alerts.some(isSame)) return "duplicate";
 
       setSaving(true);
-      const { data, error } = await supabase
+      // `category` et `subcategory` arrivent avec la migration manuelle 09 : les types générés
+      // ne les connaissent qu'après son exécution, d'où la lecture explicite du résultat.
+      const { data, error } = (await supabase
         .from("keyword_alerts")
-        .insert({ user_id: user.id, keyword: keyword || null, category, subcategory })
+        .insert({ user_id: user.id, keyword: keyword || null, category, subcategory } as any)
         .select("id, keyword, category, subcategory, created_at")
-        .single();
+        .single()) as unknown as { data: KeywordAlert | null; error: { message: string } | null };
       setSaving(false);
 
       if (error) {
@@ -92,7 +94,7 @@ export const useKeywordAlerts = () => {
         if (msg.includes("duplicate key")) return "duplicate";
         return "error";
       }
-      if (data) setAlerts((cur) => [data as KeywordAlert, ...cur]);
+      if (data) setAlerts((cur) => [data, ...cur]);
       return null;
     },
     [user, alerts],
