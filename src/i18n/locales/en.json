@@ -1027,6 +1027,15 @@
     "send": "Send request"
   },
   "postSearch": {
+    "tips": {
+      "title": "A good search",
+      "condition": "Say which condition you accept: new, very good, good, or signs of wear.",
+      "budget": "Keep a realistic budget: findrs search inside your range.",
+      "criteria": "List your 2 must-haves: size, colour, material, year.",
+      "exampleShow": "See a written example",
+      "exampleHide": "Hide the example",
+      "example": "“Oversized 1980s leather jacket, black, size M. Good condition accepted, no visible tears. Budget €80 to €150.”"
+    },
     "publishedTitle": "Search published!",
     "title": "Post your search",
     "subtitle": "Describe your dream item and let the community find it for you",

@@ -186,3 +186,8 @@
 - [x] Propositions en attente et réservations liées non payées annulées au départ ; ventes payées préservées, recherches actives conservées passées à paused, notifications FR/EN aux autres membres. Fonction de suppression déployée.
 - [x] 729 tests réussis, compilation OK et relecture sans constat critique ou majeur ; aucune donnée réelle ni app_settings modifiés et aucune vérification à l’écran.
 - [ ] Confirmation de la finalisation des anciennes ventes bloquées : attend un journal consultable d’une prochaine exécution réelle de la tâche horaire, non déclenchée ici.
+
+# Conseils de rédaction dans le formulaire de recherche
+
+- [x] Bloc « Une bonne recherche » au-dessus du champ description : trois conseils courts et un exemple rédigé repliable, masqué après la première recherche publiée.
+- [x] Textes en français et en anglais, aucune icône ; 4 tests dédiés, 736 tests réussis, compilation OK.

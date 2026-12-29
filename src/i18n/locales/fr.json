@@ -1027,6 +1027,15 @@
     "send": "Envoyer la demande"
   },
   "postSearch": {
+    "tips": {
+      "title": "Une bonne recherche",
+      "condition": "Dis l’état que tu acceptes : neuf, très bon état, bon état ou usures acceptées.",
+      "budget": "Garde un budget réaliste : les findrs cherchent dans ta fourchette.",
+      "criteria": "Note tes 2 critères indispensables : taille, couleur, matière, année.",
+      "exampleShow": "Voir un exemple rédigé",
+      "exampleHide": "Masquer l’exemple",
+      "example": "« Veste en cuir oversize années 80, noire, taille M. Bon état accepté, sans accroc visible. Budget 80 à 150 €. »"
+    },
     "publishedTitle": "Recherche publiée !",
     "title": "Poste ta recherche",
     "subtitle": "Décris l’objet de tes rêves et laisse la communauté le trouver pour toi",

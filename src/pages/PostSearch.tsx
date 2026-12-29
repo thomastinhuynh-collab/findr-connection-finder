@@ -21,6 +21,7 @@ import SubcategorySelect from "@/components/SubcategorySelect";
 import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import { useTranslation } from "react-i18next";
 import { SEARCH_CONDITIONS } from "@/lib/searchCondition";
+import GoodSearchTips from "@/components/GoodSearchTips";
 
 const categories = [...CATEGORIES, { name: OTHER_CATEGORY, slug: OTHER_CATEGORY, status: "active" as const, subcategories: [] }];
 
@@ -387,6 +388,8 @@ const PostSearch = () => {
                   transition={{ duration: 0.25 }}
                   className="space-y-6"
                 >
+                  {user && <GoodSearchTips userId={user.id} />}
+
                   <div className="space-y-2">
                      <Label htmlFor="description">{t("postSearch.description")}</Label>
                     <div className="relative">
