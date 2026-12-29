@@ -7,6 +7,7 @@ import {
   PENDING_PAYMENT_STATUS,
   anonymizedProfileFields,
   deletionBlockReason,
+  exportNotificationLink,
   exportRateLimitError,
   exportRetryAfterHours,
   isBlockingPendingPayment,
@@ -123,10 +124,27 @@ describe("contenu de l'export", () => {
       for (const b of banned) expect(columns, `${table}.${b}`).not.toContain(b);
     }
   });
+  it("les marqueurs de recouvrement ne sont pas exportés", () => {
+    expect(EXPORT_COLUMNS.profile).not.toContain("negative_balance");
+    expect(EXPORT_COLUMNS.profile).not.toContain("payout_hold");
+  });
   it("chaque catégorie attendue est présente", () => {
     expect(Object.keys(EXPORT_COLUMNS).sort()).toEqual(
       ["evaluations", "favorites", "keyword_alerts", "messages", "notifications", "profile", "proposals", "reservations", "searches"].sort(),
     );
+  });
+});
+
+describe("liens de notification dans l'export", () => {
+  it("le paramètre with est retiré, il ne reste que le chemin de la page", () => {
+    expect(exportNotificationLink("/messagerie/2a5a8fec?with=ba7d0f86")).toBe("/messagerie/2a5a8fec");
+    expect(exportNotificationLink("/messagerie/2a5a8fec?with=ba7d0f86&proposition=envoyee")).toBe("/messagerie/2a5a8fec?proposition=envoyee");
+  });
+  it("les liens qui ne nomment personne sont rendus tels quels", () => {
+    expect(exportNotificationLink("/transaction/a72f596e")).toBe("/transaction/a72f596e");
+    expect(exportNotificationLink("/transaction/a72f596e?avis=1")).toBe("/transaction/a72f596e?avis=1");
+    expect(exportNotificationLink("/messagerie")).toBe("/messagerie");
+    expect(exportNotificationLink(null)).toBeNull();
   });
 });
 

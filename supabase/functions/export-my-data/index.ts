@@ -3,7 +3,7 @@
 // sans jamais renvoyer un identifiant Stripe ni l'adresse de l'autre partie.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
-import { EXPORT_COLUMNS, exportRateLimitError, exportRetryAfterHours } from "../_shared/accountData.ts";
+import { EXPORT_COLUMNS, exportNotificationLink, exportRateLimitError, exportRetryAfterHours } from "../_shared/accountData.ts";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -79,7 +79,8 @@ Deno.serve(async (req) => {
       reservations: reservations.data ?? [],
       favorites: favorites.data ?? [],
       keyword_alerts: keywordAlerts.data ?? [],
-      notifications: notifications.data ?? [],
+      // Les liens de notification sont rendus sans l'identifiant de l'autre membre de la conversation.
+      notifications: (notifications.data ?? []).map((n) => ({ ...n, link: exportNotificationLink(n.link) })),
     });
   } catch (e) {
     // Une exportation qui échoue ne doit pas consommer le droit de la personne pour 24 h.

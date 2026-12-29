@@ -131,8 +131,9 @@ export function exportRetryAfterHours(lastRequestedAt: string | null | undefined
 
 /**
  * Colonnes rendues à l'utilisateur connecté.
- * Les identifiants Stripe (stripe_account_id, stripe_payment_intent_id, stripe_transfer_id)
- * et l'adresse de l'autre partie (delivery_address, delivery_relay_point, ship_from) n'y figurent jamais.
+ * Les identifiants Stripe (stripe_account_id, stripe_payment_intent_id, stripe_transfer_id),
+ * l'adresse de l'autre partie (delivery_address, delivery_relay_point, ship_from) et les marqueurs
+ * de recouvrement (negative_balance, payout_hold) n'y figurent jamais.
  */
 export const EXPORT_COLUMNS = {
   profile: [
@@ -140,7 +141,7 @@ export const EXPORT_COLUMNS = {
     "preferred_relay_point", "ship_from_first_name", "ship_from_last_name", "ship_from_street",
     "ship_from_postal_code", "ship_from_city", "ship_from_country", "ship_from_phone", "ship_from_email",
     "ship_from_updated_at", "notify_message_emails", "onboarding_goal", "onboarding_dismissed_at",
-    "negative_balance", "payout_hold", "created_at", "updated_at",
+    "created_at", "updated_at",
   ],
   searches: [
     "id", "title", "description", "category", "subcategory", "brand", "condition", "budget_min", "budget_max",
@@ -172,6 +173,23 @@ export const EXPORT_COLUMNS = {
   keyword_alerts: ["id", "keyword", "created_at"],
   notifications: ["id", "type", "title", "message", "link", "is_read", "created_at"],
 } as const;
+
+/**
+ * Lien de notification tel qu'il est rendu dans l'export.
+ * Le paramètre `with` porte l'identifiant de l'autre membre de la conversation : il est retiré,
+ * et il ne reste que le chemin de la page. Les autres paramètres, qui ne nomment personne, sont conservés.
+ */
+export function exportNotificationLink(link: string | null | undefined): string | null {
+  if (link == null) return null;
+  const queryStart = link.indexOf("?");
+  if (queryStart === -1) return link;
+  const base = link.slice(0, queryStart);
+  const kept = link
+    .slice(queryStart + 1)
+    .split("&")
+    .filter((part) => part !== "" && part !== "with" && !part.startsWith("with="));
+  return kept.length > 0 ? `${base}?${kept.join("&")}` : base;
+}
 
 /**
  * Recherches à supprimer : celles qui n'ont laissé aucune trace (vente, avis ou conversation).
