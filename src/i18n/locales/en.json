@@ -907,6 +907,8 @@
     "add": "Add to favorites"
   },
   "notifications": {
+    "departureProposalTitle": "Proposal cancelled",
+    "departureProposalMessage": "The member has left findr, so the proposal is cancelled.",
     "newMessage": "New message",
     "title": "Notifications",
     "markAllRead": "Mark all as read",

@@ -907,6 +907,8 @@
     "add": "Ajouter aux favoris"
   },
   "notifications": {
+    "departureProposalTitle": "Proposition annulée",
+    "departureProposalMessage": "La personne a quitté findr, la proposition est annulée.",
     "newMessage": "Nouveau message",
     "title": "Notifications",
     "markAllRead": "Tout marquer lu",

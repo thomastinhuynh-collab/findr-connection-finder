@@ -8,6 +8,15 @@ export const FINISHED_PAYMENT_STATUSES = ["termine", "annule"] as const;
 /** Statut posé par l'ouverture de la caisse : aucune somme n'est encore encaissée. */
 export const PENDING_PAYMENT_STATUS = "en_attente_paiement";
 
+export const DEPARTURE_PROPOSAL_STATUSES = ["pending", "accepted_pending"] as const;
+// Statut déjà proposé dans EditSearch : la recherche n'est plus une annonce publique active.
+export const DEPARTURE_SEARCH_STATUS = "paused";
+
+/** Seules les réservations sans paiement enregistré peuvent être annulées au départ. */
+export function isUnpaidReservation(paymentStatus: string | null | undefined): boolean {
+  return paymentStatus == null || paymentStatus === "" || paymentStatus === PENDING_PAYMENT_STATUS;
+}
+
 /** Durée de vie par défaut d'une session de caisse Stripe : au-delà, le paiement ne peut plus aboutir. */
 export const CHECKOUT_SESSION_LIFETIME_HOURS = 24;
 

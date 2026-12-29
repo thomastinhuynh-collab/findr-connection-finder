@@ -216,10 +216,10 @@ const NotificationContent = ({
       }`}
     />
     <div className="flex-1 min-w-0">
-      <p className="text-sm font-medium text-primary">{notification.type === "new_message" ? t("notifications.newMessage") : notification.title}</p>
+      <p className="text-sm font-medium text-primary">{notification.type === "new_message" ? t("notifications.newMessage") : notification.type === "account_departure_proposal_cancelled" ? t("notifications.departureProposalTitle") : notification.title}</p>
       {notification.message && (
         <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">
-          {notification.message}
+          {notification.type === "account_departure_proposal_cancelled" ? t("notifications.departureProposalMessage") : notification.message}
         </p>
       )}
       <p className="text-xs text-muted-foreground mt-1">

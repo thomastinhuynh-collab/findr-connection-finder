@@ -4,6 +4,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3";
+import { closeAccountListings, departureRows } from "../_shared/accountDeparture.ts";
 import {
   FINISHED_PAYMENT_STATUSES,
   anonymizedProfileFields,
@@ -43,34 +44,37 @@ Deno.serve(async (req) => {
 
   const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
-  const { data: reservations, error: resErr } = await admin
+  try {
+  const reservations = await departureRows(() => admin
     .from("reservations")
     .select("id, search_id, payment_status, dispute_open, dispute_status, updated_at")
-    .or(`buyr_id.eq.${userId},findr_id.eq.${userId}`);
-  if (resErr) return json({ error: "deletion_failed" }, 500);
+    .or(`buyr_id.eq.${userId},findr_id.eq.${userId}`));
 
   const block = deletionBlockReason(reservations ?? []);
   if (block === "sale") return json({ error: "sale_in_progress" }, 409);
   if (block === "dispute") return json({ error: "dispute_open" }, 409);
   if (block === "checkout") return json({ error: "checkout_in_progress" }, 409);
 
-  const { data: ownSearches, error: searchErr } = await admin
-    .from("searches").select("id").eq("user_id", userId);
-  if (searchErr) return json({ error: "deletion_failed" }, 500);
+  const ownSearches = await departureRows(() => admin
+    .from("searches").select("id").eq("user_id", userId));
   const searchIds = (ownSearches ?? []).map((s) => s.id as string);
 
   // Une recherche reste si une réservation, un avis ou un message s'y appuie encore.
   const referenced = new Set<string>();
   for (const r of reservations ?? []) if (r.search_id) referenced.add(r.search_id as string);
-  if (searchIds.length > 0) {
-    const [evaluationsOnSearches, messagesOnSearches] = await Promise.all([
-      admin.from("evaluations").select("search_id").in("search_id", searchIds),
-      admin.from("messages").select("search_id").in("search_id", searchIds),
+  for (let i = 0; i < searchIds.length; i += 100) {
+    const batch = searchIds.slice(i, i + 100);
+    const [reservationsOnSearches, evaluationsOnSearches, messagesOnSearches] = await Promise.all([
+      departureRows(() => admin.from("reservations").select("id, search_id").in("search_id", batch)),
+      departureRows(() => admin.from("evaluations").select("id, search_id").in("search_id", batch)),
+      departureRows(() => admin.from("messages").select("id, search_id").in("search_id", batch)),
     ]);
-    for (const row of evaluationsOnSearches.data ?? []) if (row.search_id) referenced.add(row.search_id as string);
-    for (const row of messagesOnSearches.data ?? []) if (row.search_id) referenced.add(row.search_id as string);
+    for (const row of [...reservationsOnSearches, ...evaluationsOnSearches, ...messagesOnSearches]) {
+      if (row.search_id) referenced.add(row.search_id as string);
+    }
   }
   const doomedSearchIds = searchIdsToDelete(searchIds, referenced);
+  await closeAccountListings(admin, userId, searchIds, searchIds.filter((id) => referenced.has(id)));
 
   // Les recherches supprimées entraînent ce qui s'y accroche (clés étrangères), jamais l'inverse.
   if (doomedSearchIds.length > 0) {
@@ -144,4 +148,7 @@ Deno.serve(async (req) => {
     deleted_photos: photoPaths.length,
     stripe_account_to_close: Boolean(stripeRef?.stripe_account_id),
   });
+  } catch {
+    return json({ error: "deletion_failed" }, 500);
+  }
 });

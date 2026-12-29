@@ -226,11 +226,11 @@ const HeaderActions = ({ variant = "navy", favorites = false }: HeaderActionsPro
                       />
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium text-primary">
-                          {n.title}
+                          {n.type === "account_departure_proposal_cancelled" ? t("notifications.departureProposalTitle") : n.title}
                         </p>
                         {n.message && (
                           <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">
-                            {n.message}
+                            {n.type === "account_departure_proposal_cancelled" ? t("notifications.departureProposalMessage") : n.message}
                           </p>
                         )}
                         <p className="text-[11px] text-muted-foreground mt-1">

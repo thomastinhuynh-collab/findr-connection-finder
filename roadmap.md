@@ -179,3 +179,10 @@
 - [x] Inventaire des images sans texte alternatif.
 - [ ] Vérification à l'écran réservée à Thomas.
 - [x] 714 tests réussis et compilation OK ; aucune vérification à l'écran (demande de Thomas).
+
+# Annulations et suppression de compte
+
+- [x] SQL 08 archivé à l’identique, non exécuté ; test de toutes les écritures de statut serveur réussi. Contrainte actuelle confirmée, tâche horaire active ; aucun journal récent consultable.
+- [x] Propositions en attente et réservations liées non payées annulées au départ ; ventes payées préservées, recherches actives conservées passées à paused, notifications FR/EN aux autres membres. Fonction de suppression déployée.
+- [x] 729 tests réussis, compilation OK et relecture sans constat critique ou majeur ; aucune donnée réelle ni app_settings modifiés et aucune vérification à l’écran.
+- [ ] Confirmation de la finalisation des anciennes ventes bloquées : attend un journal consultable d’une prochaine exécution réelle de la tâche horaire, non déclenchée ici.
