@@ -127,6 +127,7 @@ const AdminReports = () => {
           <div className="flex flex-wrap gap-2">
             <Button asChild variant="outline" size="sm"><Link to="/admin/litiges">{t("adminReports.disputesLink")}</Link></Button>
             <Button asChild variant="outline" size="sm"><Link to="/admin/tarifs-port">{t("adminShipping.link")}</Link></Button>
+            <Button asChild variant="outline" size="sm"><Link to="/admin/indicateurs">{t("adminKpis.link")}</Link></Button>
           </div>
         </header>
 

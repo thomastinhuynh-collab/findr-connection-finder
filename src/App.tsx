@@ -40,6 +40,7 @@ const BlogPost = lazy(() => import("./pages/BlogPost"));
 const AdminDisputes = lazy(() => import("./pages/AdminDisputes"));
 const AdminReports = lazy(() => import("./pages/AdminReports"));
 const AdminShippingRates = lazy(() => import("./pages/AdminShippingRates"));
+const AdminKpis = lazy(() => import("./pages/AdminKpis"));
 const Transaction = lazy(() => import("./pages/Transaction"));
 const Earnings = lazy(() => import("./pages/Earnings"));
 const Orders = lazy(() => import("./pages/Orders"));
@@ -115,6 +116,7 @@ const App = () => (
               <Route path="/admin/litiges" element={<ProtectedRoute><AdminDisputes /></ProtectedRoute>} />
               <Route path="/admin/signalements" element={<ProtectedRoute><AdminReports /></ProtectedRoute>} />
               <Route path="/admin/tarifs-port" element={<ProtectedRoute><AdminShippingRates /></ProtectedRoute>} />
+              <Route path="/admin/indicateurs" element={<ProtectedRoute><AdminKpis /></ProtectedRoute>} />
               <Route path="/transaction/:reservationId" element={<ProtectedRoute><Transaction /></ProtectedRoute>} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />

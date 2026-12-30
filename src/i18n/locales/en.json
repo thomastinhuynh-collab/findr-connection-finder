@@ -1814,6 +1814,61 @@
     "line": "Estimated shipping: {{min}} to {{max}} (paid to the carrier, not to findr)",
     "info": "Estimate based on the weight given by the findr and the carriers' public rates. The exact price is the carrier's when you buy the label."
   },
+  "adminKpis": {
+    "title": "Indicators",
+    "link": "Indicators",
+    "intro": "Totals only, with no names or email addresses. This page changes nothing.",
+    "none": "—",
+    "error": "The indicators could not be loaded.",
+    "notInstalled": "The indicators are not installed yet: run the file db/manual-migrations/11_admin_kpis.sql.",
+    "retry": "Try again",
+    "members": {
+      "title": "Members",
+      "total": "Total members",
+      "totalHint": "Existing accounts with a confirmed email address",
+      "new7d": "New in the last 7 days",
+      "unconfirmed": "Sign-ups without a confirmed address"
+    },
+    "activity": {
+      "title": "Searches and proposals",
+      "searchesTotal": "Published searches",
+      "searchesOpen": "Open searches",
+      "searchesOpenHint": "Visible in the public list, excluding reserved searches",
+      "proposals": "Proposals",
+      "rate72h": "Searches with a proposal within 72 h",
+      "rate72hHint": "{{answered}} of {{eligible}} searches published at least 72 h ago",
+      "medianDelay": "Median time to first proposal",
+      "medianDelayHint": "Searches with at least one proposal"
+    },
+    "delay": {
+      "minutes": "{{value}} min",
+      "hours": "{{value}} h",
+      "days": "{{value}} d"
+    },
+    "sales": {
+      "title": "Sales",
+      "status": {
+        "paye_attente_etiquette": "Paid, label awaited",
+        "etiquette_refusee": "Label rejected",
+        "paye_en_attente_reception": "Paid, parcel to send",
+        "expedie": "Shipped",
+        "livre": "Delivered",
+        "versement_en_revue": "Payout under review",
+        "termine": "Completed",
+        "annule": "Cancelled"
+      },
+      "totalPaid": "Total value of completed sales",
+      "totalPaidHint": "Paid by buyrs, fees included",
+      "objectTotal": "Of which item prices"
+    },
+    "reviews": {
+      "title": "Reviews",
+      "total": "Reviews written by members",
+      "average": "Average rating",
+      "automatic": "Automatic reviews",
+      "automaticHint": "5/5 added when the member did not answer, excluded from the average"
+    }
+  },
   "adminShipping": {
     "title": "Shipping rates",
     "intro": "Carriers' public rates, used for the shipping estimate shown to the buyr.",

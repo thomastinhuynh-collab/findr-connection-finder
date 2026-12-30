@@ -1814,6 +1814,61 @@
     "line": "Port estimé : de {{min}} à {{max}} (à régler au transporteur, pas à findr)",
     "info": "Estimation d'après le poids annoncé par le findr et les tarifs publics des transporteurs. Le prix exact est celui du transporteur quand tu achètes l'étiquette."
   },
+  "adminKpis": {
+    "title": "Indicateurs",
+    "link": "Indicateurs",
+    "intro": "Des totaux uniquement, sans nom ni adresse email. Cette page ne modifie rien.",
+    "none": "—",
+    "error": "Les indicateurs n'ont pas pu être chargés.",
+    "notInstalled": "Les indicateurs ne sont pas encore installés : exécute le fichier db/manual-migrations/11_admin_kpis.sql.",
+    "retry": "Réessayer",
+    "members": {
+      "title": "Membres",
+      "total": "Membres au total",
+      "totalHint": "Comptes existants avec une adresse email confirmée",
+      "new7d": "Nouveaux sur 7 jours",
+      "unconfirmed": "Inscriptions sans adresse confirmée"
+    },
+    "activity": {
+      "title": "Recherches et propositions",
+      "searchesTotal": "Recherches publiées",
+      "searchesOpen": "Recherches ouvertes",
+      "searchesOpenHint": "Visibles dans la liste publique, hors recherches réservées",
+      "proposals": "Propositions",
+      "rate72h": "Recherches avec une proposition sous 72 h",
+      "rate72hHint": "{{answered}} sur {{eligible}} parmi les recherches publiées depuis au moins 72 h",
+      "medianDelay": "Délai médian avant la première proposition",
+      "medianDelayHint": "Recherches ayant reçu au moins une proposition"
+    },
+    "delay": {
+      "minutes": "{{value}} min",
+      "hours": "{{value}} h",
+      "days": "{{value}} j"
+    },
+    "sales": {
+      "title": "Ventes",
+      "status": {
+        "paye_attente_etiquette": "Payées, étiquette attendue",
+        "etiquette_refusee": "Étiquette refusée",
+        "paye_en_attente_reception": "Payées, colis à expédier",
+        "expedie": "Expédiées",
+        "livre": "Livrées",
+        "versement_en_revue": "Versement en revue",
+        "termine": "Terminées",
+        "annule": "Annulées"
+      },
+      "totalPaid": "Montant total des ventes terminées",
+      "totalPaidHint": "Payé par les buyrs, frais compris",
+      "objectTotal": "Dont prix des objets"
+    },
+    "reviews": {
+      "title": "Avis",
+      "total": "Avis donnés par les membres",
+      "average": "Note moyenne",
+      "automatic": "Avis automatiques",
+      "automaticHint": "5/5 ajoutés sans réponse du membre, exclus de la moyenne"
+    }
+  },
   "adminShipping": {
     "title": "Tarifs de port",
     "intro": "Tarifs publics des transporteurs, utilisés pour l'estimation du port affichée au buyr.",

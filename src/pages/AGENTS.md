@@ -1,1 +1,2 @@
 - Search page purchased state (ribbon, pill, « Ton achat », Stripe return banner) comes only from `src/lib/purchaseProgress.ts` (tested); the owner's `ProposalList` stays mounted (keyed Collapsible with `forceMount`) and only the visible layout's copy (`active`) answers open requests, so dialogs never open twice.
+- Admin indicators (`/admin/indicateurs`) come only from `admin_kpis()` (admin-checked, totals only; `db/manual-migrations/11_admin_kpis.sql`), never browser queries: aggregates must cover all rows without exposing people.
