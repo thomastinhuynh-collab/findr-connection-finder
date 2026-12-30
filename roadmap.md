@@ -199,3 +199,4 @@
 - [x] Email `alert_digest` + fonction `alert-digest` (cron sécurisé), contrôlée par `app_settings.alert_digest_enabled` laissé à false.
 - [x] Page des alertes : sélecteur de catégorie et sous-catégorie, aperçu « Cette alerte aurait déclenché N recherches ces 30 derniers jours ».
 - [x] Lien de notification conservé sur la fiche de recherche, la garde Stripe de la proposition existing suffit.
+- [ ] Exécuter `db/manual-migrations/10_alerts_keyword_per_category.sql` : autorise le même mot-clé dans plusieurs catégories, refuse seulement les doublons exacts.

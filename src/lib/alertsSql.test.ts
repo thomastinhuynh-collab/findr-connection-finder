@@ -3,6 +3,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const sql = readFileSync("db/manual-migrations/09_alerts_categories.sql", "utf8");
+const uniquenessSql = readFileSync("db/manual-migrations/10_alerts_keyword_per_category.sql", "utf8");
 
 const OWNER = "11111111-1111-1111-1111-111111111111";
 const OTHER = "22222222-2222-2222-2222-222222222222";
@@ -20,6 +21,7 @@ beforeAll(async () => {
       keyword text NOT NULL,
       created_at timestamptz NOT NULL DEFAULT now()
     );
+    CREATE UNIQUE INDEX idx_keyword_alerts_user_keyword ON public.keyword_alerts(user_id, lower(keyword));
     CREATE TABLE public.searches (
       id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
       user_id uuid NOT NULL,
@@ -40,6 +42,7 @@ beforeAll(async () => {
   `);
   // Le fichier SQL crée les fonctions ; les triggers sont posés ensuite, une fonction doit exister avant son trigger.
   await db.exec(sql);
+  await db.exec(uniquenessSql);
   await db.exec(`
     CREATE TRIGGER trg_enforce_keyword_alert_limit BEFORE INSERT ON public.keyword_alerts
       FOR EACH ROW EXECUTE FUNCTION public.enforce_keyword_alert_limit();
@@ -93,6 +96,23 @@ describe("migration manuelle des alertes", () => {
       "SELECT alert_digest_enabled FROM public.app_settings",
     );
     expect((settings.rows as Array<{ alert_digest_enabled: boolean }>).map((r) => r.alert_digest_enabled)).toEqual([false]);
+  });
+
+  it("autorise le même mot-clé seul et dans plusieurs catégories, mais refuse le doublon exact", async () => {
+    await reset();
+    await addAlert({ keyword: "veste" });
+    await addAlert({ keyword: "veste", category: "Mode & Maroquinerie" });
+    await addAlert({ keyword: "veste", category: "Livres & BD" });
+    await addAlert({ keyword: "veste", category: "Mode & Maroquinerie", subcategory: "Vestes & Manteaux" });
+    await expect(addAlert({ keyword: "VESTE", category: "Mode & Maroquinerie" })).rejects.toThrow("duplicate key");
+    const { rows } = await db.query("SELECT count(*)::int AS total FROM public.keyword_alerts");
+    expect((rows as Array<{ total: number }>)[0].total).toBe(4);
+  });
+
+  it("refuse aussi le doublon exact d'une alerte à catégorie seule", async () => {
+    await reset();
+    await addAlert({ keyword: null, category: "Livres & BD" });
+    await expect(addAlert({ keyword: null, category: "Livres & BD" })).rejects.toThrow("duplicate key");
   });
 
   it("motive une alerte à mot-clé seul dans le titre ou la description", async () => {
