@@ -16,6 +16,7 @@ export type Database = {
     Tables: {
       app_settings: {
         Row: {
+          alert_digest_enabled: boolean
           beta_open: boolean
           gamification_enabled: boolean
           id: boolean
@@ -28,6 +29,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          alert_digest_enabled?: boolean
           beta_open?: boolean
           gamification_enabled?: boolean
           id?: boolean
@@ -39,6 +41,7 @@ export type Database = {
           waitlist_invite_enabled?: boolean
         }
         Update: {
+          alert_digest_enabled?: boolean
           beta_open?: boolean
           gamification_enabled?: boolean
           id?: boolean
@@ -245,22 +248,28 @@ export type Database = {
       }
       keyword_alerts: {
         Row: {
+          category: string | null
           created_at: string
           id: string
-          keyword: string
+          keyword: string | null
+          subcategory: string | null
           user_id: string
         }
         ComputedFields: never
         Insert: {
+          category?: string | null
           created_at?: string
           id?: string
-          keyword: string
+          keyword?: string | null
+          subcategory?: string | null
           user_id: string
         }
         Update: {
+          category?: string | null
           created_at?: string
           id?: string
-          keyword?: string
+          keyword?: string | null
+          subcategory?: string | null
           user_id?: string
         }
         Relationships: []
